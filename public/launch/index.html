@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Michael Grimalovsky, Purdue Aerospace Engineering. A portfolio flown as a rocket ascent.">
+<meta name="theme-color" content="#070A12">
+<title>MG-1 Launch Sequence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: fixed canvas sky behind a flight HUD in thirds (telemetry | vehicle | event card + altitude ladder); the flight log scrolls in after orbit. */
+:root{
+  --void:#070A12;
+  --panel:rgba(8,12,21,0.88);
+  --edge:rgba(237,240,243,0.15);
+  --ink:#EDF0F3;
+  --ink-2:#D3D9E0;
+  --dim:#A6B0BC;
+  --faint:#8591A1;
+  --amber:#F2A33A;
+  --amber-ink:#1A1004;
+  --nominal:#93CBAE;
+  --display:'Saira Condensed','Arial Narrow','Roboto Condensed',sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --gut-l:max(24px,env(safe-area-inset-left,0px));
+  --gut-r:max(24px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+@media (max-width:959px){
+  :root{--gut-l:max(16px,env(safe-area-inset-left,0px));--gut-r:max(16px,env(safe-area-inset-right,0px))}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+img{max-width:100%}
+body{background:var(--void);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--void)}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+/* Top bar */
+.topbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px;padding-left:var(--gut-l);padding-right:var(--gut-r);transition:background-color .3s,border-color .3s;border-bottom:1px solid transparent}
+.topbar.solid{background:rgba(7,10,18,0.94);border-bottom-color:var(--edge)}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;min-width:0}
+.brand-mark{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--amber);border:1px solid rgba(242,163,58,.5);padding:3px 6px}
+.brand-name{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;align-items:center;gap:6px}
+.nav a,.nav button{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:none;border:1px solid transparent;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.nav a:hover,.nav button:hover{border-color:var(--edge)}
+.nav button[aria-pressed="true"]{border-color:rgba(242,163,58,.6);color:var(--amber)}
+.snd-bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.snd-bars i{display:block;width:2px;background:currentColor;height:4px}
+.nav button[aria-pressed="true"] .snd-bars i{animation:bar .9s ease-in-out infinite}
+.nav button[aria-pressed="true"] .snd-bars i:nth-child(2){animation-delay:-.3s}
+.nav button[aria-pressed="true"] .snd-bars i:nth-child(3){animation-delay:-.6s}
+@keyframes bar{0%,100%{height:3px}50%{height:12px}}
+
+/* HUD */
+.hud{position:fixed;inset:0;z-index:10;pointer-events:none;transition:opacity .4s,visibility .4s}
+.hud.gone{opacity:0;visibility:hidden}
+.hud .tele,.hud .card,.hud .ladder{pointer-events:auto}
+.tele{position:absolute;left:var(--gut-l);top:calc(112px + env(safe-area-inset-top,0px));width:196px;display:grid;gap:16px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.ti{display:grid;gap:4px;border-top:1px solid var(--edge);padding-top:8px}
+.lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.val{font-family:var(--display);font-size:34px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
+.val small{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:5px;letter-spacing:.06em}
+.thr{height:3px;background:var(--edge);margin-top:6px;overflow:hidden}
+.thr i{display:block;height:100%;width:0;background:var(--ink);transition:background-color .2s}
+.thr.bucket i{background:var(--amber)}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--nominal)}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.warn{color:var(--amber)}
+.status.off{color:var(--dim)}
+
+.card{position:absolute;right:var(--gut-r);top:calc(50% - 34px);transform:translateY(-50%);width:min(390px,calc(60% - 150px));max-height:calc(100% - 244px - env(safe-area-inset-bottom,0px));overflow:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(237,240,243,.25) transparent;background:var(--panel);border:1px solid var(--edge);padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px;transition:opacity .22s ease,transform .32s cubic-bezier(.2,.7,.2,1)}
+.card > *{flex-shrink:0}
+.card-media img{flex-shrink:0}
+.card.swap{opacity:0;transform:translateY(calc(-50% + 12px))}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--edge);padding-bottom:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em}
+.card-code{color:var(--amber)}
+.card-time{color:var(--dim);font-variant-numeric:tabular-nums}
+.card-title{margin:0;font-family:var(--display);font-weight:600;font-size:30px;line-height:1.02;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.card-role{margin:0;color:var(--dim);font-size:13px;line-height:1.45}
+.card-body{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.card-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 16px;border-top:1px solid var(--edge);padding-top:12px}
+.metric{margin:0;display:grid;gap:2px}
+.metric dt{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.metric dd{margin:0;font-family:var(--display);font-size:26px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;justify-content:flex-end}
+.tags li{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--edge);padding:3px 7px}
+.card-cta{align-self:stretch;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:var(--amber);color:var(--amber-ink);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.card-cta:hover{background:#F7B65C}
+.card-media{margin:-20px -22px 0;width:calc(100% + 44px);max-width:calc(100% + 44px);aspect-ratio:2/1;position:relative;overflow:hidden;background:#0D1524;border-bottom:1px solid var(--edge)}
+.card-media img,.card-media svg{display:block;width:100%;height:100%;object-fit:cover}
+.card-media figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink);background:linear-gradient(rgba(5,8,14,0),rgba(5,8,14,.86))}
+.more{border-top:1px solid var(--edge);padding-top:4px}
+.more-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.more-btn:hover{color:var(--amber)}
+.more-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.more-btn svg{transition:transform .25s;flex:none}
+.more-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.more-list{margin:2px 0 0;padding-left:18px;display:grid;gap:8px;color:var(--ink-2);font-size:14px;line-height:1.5}
+.more-list li::marker{color:var(--amber)}
+.more-tools{margin:12px 0 0;display:grid;gap:3px;font-size:13px;color:var(--ink-2)}
+.more-tools span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+.controls{position:absolute;left:40%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:center;pointer-events:auto}
+.ctl-row{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--edge);padding:5px}
+.ctl{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;background:none;border:1px solid transparent;color:var(--ink);font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.ctl:hover:not(:disabled){border-color:var(--edge)}
+.ctl:disabled{color:var(--faint);opacity:.55;cursor:default}
+.ctl.primary{background:var(--amber);color:var(--amber-ink);min-width:172px}
+.ctl.primary:hover{background:#F7B65C}
+.ctl.play[aria-pressed="true"]{border-color:rgba(242,163,58,.6);color:var(--amber)}
+.ctl-count{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--dim);padding:0 10px;font-variant-numeric:tabular-nums;border-left:1px solid var(--edge);border-right:1px solid var(--edge);min-height:32px;display:inline-flex;align-items:center}
+.track{list-style:none;margin:0;padding:0 6px;display:flex;align-items:center;gap:0;border-left:1px solid var(--edge);border-right:1px solid var(--edge);min-height:32px}
+.track .rung button{all:unset;box-sizing:border-box;cursor:pointer;width:24px;height:44px;display:flex;align-items:center;justify-content:center}
+.track .rung-txt{display:none}
+.track .dot{width:8px;height:8px;border:1.5px solid var(--faint);background:transparent}
+.track .rung.passed .dot{background:var(--dim);border-color:var(--dim)}
+.track .rung.active .dot{background:var(--amber);border-color:var(--amber);transform:scale(1.35)}
+.track .rung button:hover .dot{border-color:var(--ink)}
+.track .rung button:focus-visible{outline:2px solid var(--amber);outline-offset:-8px}
+.ctl-help{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-2);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ctl-help kbd{font-family:var(--mono);font-size:11px;border:1px solid rgba(237,240,243,.3);padding:1px 5px;margin:0 2px;color:var(--ink);background:rgba(8,12,21,.6)}
+
+.ladder{position:absolute;right:var(--gut-r);top:calc(108px + env(safe-area-inset-top,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:148px}
+.ladder ol{list-style:none;margin:0;padding:0;height:100%;display:flex;flex-direction:column-reverse;justify-content:space-between;position:relative}
+.ladder ol::before{content:"";position:absolute;right:5px;top:16px;bottom:16px;width:1px;background:var(--edge)}
+.rung button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%;min-height:32px;color:var(--faint);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.rung button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rung-txt{display:grid;text-align:right;gap:1px}
+.rung-txt b{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.rung-txt span{font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;background:var(--void);flex:none;position:relative;z-index:1;transition:transform .25s}
+.rung.passed button{color:var(--dim)}
+.rung.passed .dot{background:var(--dim);border-color:var(--dim)}
+.rung.active button{color:var(--ink)}
+.rung.active .dot{background:var(--amber);border-color:var(--amber);transform:scale(1.25)}
+.rung button:hover{color:var(--ink)}
+.ladder-tick{position:absolute;right:16px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:7px solid var(--amber);top:calc(16px + (1 - var(--p,0)) * (100% - 32px));transform:translateY(-50%);pointer-events:none}
+
+.hint{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.5);transition:opacity .4s}
+.hint.hide{opacity:0}
+.hint svg{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.prog{display:none}
+
+/* Flight spacer */
+.flight{position:relative;z-index:1;height:calc(7 * 88vh + 100vh);height:calc(7 * 88svh + 100svh)}
+
+/* Flight log */
+.log{position:relative;z-index:20;background:var(--void);border-top:1px solid var(--edge)}
+.log-inner{max-width:1100px;margin:0 auto;padding-block:112px 72px;padding-left:var(--gut-l);padding-right:var(--gut-r);display:grid;gap:56px}
+.log-head{display:grid;gap:18px}
+.eyebrow{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.log-head h2{margin:0;font-family:var(--display);font-size:clamp(44px,7vw,76px);font-weight:600;line-height:.95;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.lede{margin:0;max-width:62ch;font-size:17px;line-height:1.6;color:var(--ink-2)}
+.contact{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-family:var(--mono);font-size:13px}
+.contact .k{color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-size:11px;margin-right:8px}
+.contact .v{user-select:all}
+.btn-sm{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:none;border:1px solid var(--edge);min-height:36px;padding:0 10px;cursor:pointer;margin-left:8px}
+.btn-sm:hover{border-color:var(--dim)}
+.contact a{text-decoration:none;border-bottom:1px solid var(--edge);padding-bottom:2px}
+.contact a:hover{border-color:var(--ink)}
+
+.entries{list-style:none;margin:0;padding:0}
+.entry{display:grid;grid-template-columns:190px minmax(0,1fr) 260px;gap:14px 32px;padding-block:28px;border-top:1px solid var(--edge)}
+.entry:last-child{border-bottom:1px solid var(--edge)}
+.entry-meta{grid-column:1;grid-row:1 / span 2;display:grid;gap:4px;align-content:start;font-family:var(--mono);font-size:12px;letter-spacing:.1em}
+.entry-shot{grid-column:3;grid-row:1 / span 2;margin:0;aspect-ratio:4/3;max-width:100%;overflow:hidden;background:#0D1524;align-self:start}
+.entry-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.entry:hover .entry-shot img{transform:scale(1.03)}
+.entry-meta .code{color:var(--amber)}
+.entry-meta .date{color:var(--dim)}
+.entry-main{min-width:0;display:grid;gap:6px}
+.entry-main h3{margin:0;font-family:var(--display);font-size:28px;font-weight:600;line-height:1.05;text-transform:uppercase;text-wrap:balance}
+.entry-role{margin:0;color:var(--dim);font-size:14px}
+.entry-main ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--ink-2);max-width:68ch}
+.entry-main li::marker{color:var(--faint)}
+.entry-main{grid-column:2}
+.entry-tags{grid-column:2;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.entry-tags li{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--edge);padding:3px 7px}
+
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.facts h4{margin:0 0 12px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--edge);padding-bottom:10px}
+.facts ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:var(--ink-2)}
+.facts li b{display:block;color:var(--ink);font-weight:500}
+.facts li span{font-size:14px;color:var(--dim)}
+.log-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--edge);padding-top:24px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim)}
+.replay{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-ink);background:var(--amber);border:none;min-height:44px;padding:0 18px;cursor:pointer}
+.replay:hover{background:#F7B65C}
+
+@media (max-width:959px){
+  .brand-name{font-size:17px}
+  .tele{top:calc(66px + env(safe-area-inset-top,0px));left:var(--gut-l);right:var(--gut-r);width:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .tele .opt{display:none}
+  .val{font-size:22px}
+  .val small{font-size:10px;margin-left:3px}
+  .lbl{font-size:10px;letter-spacing:.1em}
+  .card{left:var(--gut-l);right:var(--gut-r);top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-height:44%;padding:16px 16px 18px;gap:10px}
+  .card.swap{transform:translateY(12px)}
+  .card-media{margin:-16px -16px 0;width:calc(100% + 32px);max-width:calc(100% + 32px);aspect-ratio:21/9}
+  .card-title{font-size:26px}
+  .card-body{font-size:14px}
+  .ladder{display:none}
+  .hint{display:none}
+  .controls{left:var(--gut-l);right:var(--gut-r);transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .ctl-row{width:100%}
+  .ctl-row .ctl{flex:1 1 auto;padding:0 8px}
+  .ctl.primary{min-width:0;flex:2 1 auto}
+  .ctl .ctl-txt{display:none}
+  .track{display:none}
+  .ctl-help{display:none}
+  .entry-meta,.entry-main,.entry-tags,.entry-shot{grid-column:auto;grid-row:auto}
+  .entry-shot{aspect-ratio:16/9}
+  .prog{display:block;position:absolute;left:var(--gut-l);right:var(--gut-r);top:calc(128px + env(safe-area-inset-top,0px));height:2px;background:var(--edge)}
+  .prog i{display:block;height:100%;width:0;background:var(--amber)}
+  .entry{grid-template-columns:minmax(0,1fr);padding-block:22px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .nav .hide-sm{display:none}
+  .brand-mark{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.hint,.hud,.dot{transition:none}
+  .hint svg,.snd-bars i{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" id="brand"><span class="brand-mark">MG-1</span><span class="brand-name">Michael Grimalovsky</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="#resume">Flight log</a>
+    <a class="hide-sm" href="https://www.linkedin.com/in/michael-grimalovsky" target="_blank" rel="noopener">LinkedIn</a>
+    <button id="sound" type="button" aria-pressed="false"><span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundTxt">Sound</span></button>
+  </nav>
+</header>
+
+<div class="hud" id="hud">
+  <div class="tele" aria-label="Telemetry">
+    <div class="ti"><span class="lbl">Mission time</span><span class="val" id="tT">T−00:00:10</span></div>
+    <div class="ti"><span class="lbl">Altitude</span><span class="val"><span id="tAlt">0.0</span><small>KM</small></span></div>
+    <div class="ti"><span class="lbl">Velocity</span><span class="val"><span id="tVel">0</span><small>M/S</small></span></div>
+    <div class="ti"><span class="lbl">Throttle</span><span class="val"><span id="tThr">0</span><small>%</small></span><div class="thr" id="thrBar"><i id="thrFill"></i></div></div>
+    <div class="ti opt"><span class="lbl">Dynamic pressure</span><span class="val"><span id="tQ">0.0</span><small>KPA</small></span></div>
+    <div class="ti opt"><span class="lbl">Stage</span><span class="val"><span id="tStage">1</span><small>OF 2</small></span><span class="status off" id="tStatus">HOLD</span></div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
+
+  <article class="card" id="card" aria-live="polite">
+    <figure class="card-media" id="cMedia" hidden><img id="cImg" alt="" decoding="async"><figcaption id="cCap"></figcaption></figure>
+    <div class="card-head"><span class="card-code" id="cCode">PRE-LAUNCH · 0 KM</span><span class="card-time" id="cTime">T−00:00:10</span></div>
+    <h1 class="card-title" id="cTitle">Michael Grimalovsky</h1>
+    <p class="card-role" id="cRole">Aerospace Engineering · Purdue University, John Martinson Honors College · Class of 2029</p>
+    <p class="card-body" id="cBody">I design, test, and build hardware that flies. Each event in this ascent is a project, and they get bigger the higher you go. Press Launch, scroll, or turn on Autopilot to fly through it.</p>
+    <div class="card-foot">
+      <dl class="metric"><dt id="cMk">Vehicle</dt><dd id="cMv">MG-1</dd></dl>
+    </div>
+    <div class="more">
+      <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel"><span>Mission details</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div id="morePanel" hidden>
+        <ul class="more-list" id="cList"></ul>
+        <p class="more-tools" id="cTools"></p>
+      </div>
+    </div>
+    <a class="card-cta" id="cCta" href="#resume" hidden>Read the full flight log</a>
+  </article>
+
+
+  <div class="controls" role="group" aria-label="Flight controls">
+    <div class="ctl-row">
+      <button class="ctl" id="prevBtn" type="button" aria-label="Previous event" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="ctl-txt">Back</span>
+      </button>
+      <button class="ctl play" id="playBtn" type="button" aria-pressed="false" aria-label="Autopilot: fly through every event automatically">
+        <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span class="ctl-txt" id="playLbl">Autopilot</span>
+      </button>
+      <ol class="track" id="ladder" aria-label="Jump to a flight event"></ol><span class="sr" id="ctlCount">1 / 8</span>
+      <button class="ctl primary" id="nextBtn" type="button">
+        <span id="nextLbl">Launch</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="ctl-help">Scroll, use <kbd>←</kbd> <kbd>→</kbd>, or click a dot to jump</div>
+  </div>
+</div>
+
+<main>
+  <section class="flight" id="flight" aria-label="Launch sequence. Scroll to fly through each project."></section>
+
+  <section class="log" id="resume" aria-labelledby="logTitle">
+    <div class="log-inner">
+      <header class="log-head">
+        <p class="eyebrow">Flight log · Orbit achieved</p>
+        <h2 id="logTitle">Michael Grimalovsky</h2>
+        <p class="lede">Aerospace engineering student at Purdue's John Martinson Honors College. I work across propulsion testing, structures, CAD, CFD, and FEA, and I'm happiest on projects where software meets real hardware.</p>
+        <div class="contact">
+          <span><span class="k">Email</span><span class="v" id="email">michaelgrimalovsky@gmail.com</span><button class="btn-sm" id="copyEmail" type="button">Copy</button></span>
+          <a href="https://www.linkedin.com/in/michael-grimalovsky" target="_blank" rel="noopener">linkedin.com/in/michael-grimalovsky</a>
+          <span><span class="k">Based in</span>West Lafayette, IN</span>
+        </div>
+      </header>
+
+      <ol class="entries">
+        <li class="entry">
+          <div class="entry-meta"><span class="code">SECO · ORBIT</span><span class="date">Aug 2026 to present</span></div>
+          <div class="entry-main">
+            <h3>Purdue Space Program</h3>
+            <p class="entry-role">Propulsion test engineer</p>
+            <ul>
+              <li>Performed leak testing on a faulty purge valve to isolate the failure source.</li>
+              <li>Designed the upper tank support structure and ran wind load calculations to verify structural integrity.</li>
+              <li>Integrating the assembly onto the propellant tanks and contributing to engine mount design.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>Leak testing</li><li>Structures</li><li>Engine mount</li></ul>
+          <figure class="entry-shot"><img src="img/psp.jpg" alt="Michael in safety glasses drilling an aluminum part clamped in a vise in the Purdue Space Program shop" loading="lazy" style="object-position:50% 30%"></figure>
+        </li>
+        <li class="entry">
+          <div class="entry-meta"><span class="code">PAYLOAD CHECK</span><span class="date">Sep 2025 to present</span></div>
+          <div class="entry-main">
+            <h3>SpaceX mentorship</h3>
+            <p class="entry-role">Starship CAD &amp; supply chain researcher · guided by a SpaceX supply engineer</p>
+            <ul>
+              <li>Modeled a Raptor engine turbopump impeller in Fusion 360.</li>
+              <li>Ran CFD and FEA on blade geometry to evaluate pump performance, stress, and manufacturability.</li>
+              <li>Benchmarked aerospace suppliers on manufacturability and compiled findings into a technical portfolio.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>Turbomachinery</li><li>CFD</li><li>FEA</li></ul>
+        </li>
+        <li class="entry">
+          <div class="entry-meta"><span class="code">STAGE 2 BURN</span><span class="date">Jul 2025</span></div>
+          <div class="entry-main">
+            <h3>NASA SEES · Titan airship</h3>
+            <p class="entry-role">Team lead, high-altitude balloon research · Austin, TX</p>
+            <ul>
+              <li>Selected as 1 of 80 from 3,000 applicants to design a Titan airship using Arduino, Fusion 360, and CFD.</li>
+              <li>Led a 5-person mechanical team on the gondola, thrust-vectoring propulsion, and a helium clamp with under 10% loss per day.</li>
+              <li>Ran Earth vs. Titan CFD and presented to NASA engineers and at the AGU conference.</li>
+              <li>Developed a capillary action experiment (Z-Cube) selected for zero-gravity flight testing.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>Fusion 360</li><li>CFD</li><li>Arduino</li></ul>
+          <figure class="entry-shot"><img src="img/sees.jpg" alt="White airship envelope floating near a ceiling with a small blue 3D-printed gondola hanging below" loading="lazy" style="object-position:50% 35%"></figure>
+        </li>
+        <li class="entry">
+          <div class="entry-meta"><span class="code">FAIRING SEP</span><span class="date">Jun 2025 to present</span></div>
+          <div class="entry-main">
+            <h3>Thermal-imaging firefighting drone</h3>
+            <p class="entry-role">Personal build</p>
+            <ul>
+              <li>Built a thermal imaging drone to locate roof hotspots in real time during vertical ventilation operations.</li>
+              <li>Designed camera mounts and antenna supports in Fusion 360. Live call deployment planned.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>Thermal imaging</li><li>Fusion 360</li></ul>
+          <figure class="entry-shot"><img src="img/drone.jpg" alt="Michael soldering wiring on a quadcopter frame with orange motors" loading="lazy"></figure>
+        </li>
+        <li class="entry">
+          <div class="entry-meta"><span class="code">STAGE SEP</span><span class="date">Oct 2025 to present</span></div>
+          <div class="entry-main">
+            <h3>JAKTOOL</h3>
+            <p class="entry-role">Mechanical engineering mentee · Cranbury, NJ</p>
+            <ul>
+              <li>Designed a needle penetration test stand in SolidWorks for a Johnson &amp; Johnson medical device program.</li>
+              <li>Redesigned a needle for a J&amp;J stomach cancer drug to improve penetration performance.</li>
+              <li>Designed a casing shelf to increase production of anti-drone ammunition for the U.S. Army.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>SolidWorks</li><li>Test stands</li><li>DFM</li></ul>
+          <figure class="entry-shot"><img src="img/jaktool.jpg" alt="MTS load frame set up with a needle penetration fixture, wiring, and wrenches on the base" loading="lazy" style="object-position:50% 55%"></figure>
+        </li>
+        <li class="entry">
+          <div class="entry-meta"><span class="code">MAX-Q</span><span class="date">Jul 2024</span></div>
+          <div class="entry-main">
+            <h3>DoD Joint Science &amp; Technology Institute</h3>
+            <p class="entry-role">Research lead, military packaging · Towson, MD</p>
+            <ul>
+              <li>Designed packaging for 3D-printed tank armor, scaled from an 18-ton tank specification.</li>
+              <li>Tested at Aberdeen through vibration, submersion, and 6 ft drop tests, then presented to 200+ DoD engineers.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>Vibration</li><li>Drop test</li></ul>
+          <figure class="entry-shot"><img src="img/jsti.jpg" alt="JSTI East student cohort in purple shirts holding 3D-printed prototypes alongside two mentors" loading="lazy"></figure>
+        </li>
+        <li class="entry">
+          <div class="entry-meta"><span class="code">LIFTOFF</span><span class="date">2022</span></div>
+          <div class="entry-main">
+            <h3>Bio-inspired soft robotic arm</h3>
+            <p class="entry-role">Senior capstone · Edison, NJ</p>
+            <ul>
+              <li>Designed and 3D printed a cable-driven tentacle arm with logarithmic spiral geometry that lifts 260 times its own weight.</li>
+              <li>Integrated YOLO computer vision for responsive, fluid human-robot interaction.</li>
+            </ul>
+          </div>
+          <ul class="entry-tags"><li>3D printing</li><li>YOLO</li></ul>
+          <figure class="entry-shot"><img src="img/arm.jpg" alt="White 3D-printed segmented tentacle arm curling up from a green and white base" loading="lazy"></figure>
+        </li>
+      </ol>
+
+      <div class="facts">
+        <div>
+          <h4>Tools</h4>
+          <ul>
+            <li><b>CAD &amp; analysis</b><span>SolidWorks, NX, Fusion 360, Fusion CAM, CFD, FEA</span></li>
+            <li><b>Shop</b><span>CNC machining, woodworking, Arduino</span></li>
+            <li><b>Code</b><span>Python, C++, C#, Java, SQL, Unreal</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Service</h4>
+          <ul>
+            <li><b>Colonia Fire Department</b><span>Volunteer firefighter, 100+ calls. CPR certified, trained in SCBA, hose lines, and water supply.</span></li>
+            <li><b>Scratch programming tutor</b><span>Tutorials reaching 130,000+ learners.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Recognition</h4>
+          <ul>
+            <li><b>American Geophysical Union</b><span>Selected speaker</span></li>
+            <li><b>NASA App Development Challenge</b><span>Honorable mention, 2024</span></li>
+            <li><b>USACO</b><span>Silver division, 2023</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="log-foot">
+        <span>MG-1 · Purdue University · Class of 2029</span>
+        <button class="replay" id="replay" type="button">Replay launch</button>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const EVENTS = [
+    { code:'PRE-LAUNCH', short:'Pad', t:-10, alt:0, v:0,
+      title:'Michael Grimalovsky',
+      role:'Aerospace Engineering · Purdue University, John Martinson Honors College · Class of 2029',
+      body:'I design, test, and build hardware that flies. Scroll to launch. Each event in this ascent is a project, logged at the point it happened in my career.',
+      metric:['Vehicle','MG-1'], tags:['Propulsion test','CAD · CFD · FEA','Firefighter'] },
+    { code:'LIFTOFF', short:'Liftoff', t:12, alt:2, v:120,
+      title:'Bio-inspired soft robotic arm',
+      role:'Senior capstone · Edison, NJ · 2022',
+      body:'A cable-driven tentacle arm with logarithmic spiral geometry, 3D printed and steered by YOLO computer vision for fluid human-robot interaction. It lifts 260 times its own weight.',
+      metric:['Lift ratio','260x'], tags:['3D printing','YOLO','Cable drive'] },
+    { code:'MAX-Q', short:'Max-Q', t:72, alt:12, v:470,
+      title:'Packaging for 3D-printed tank armor',
+      role:'DoD Joint Science & Technology Institute · Research lead · Jul 2024',
+      body:'Max-Q is the moment of peak structural load, which is exactly what we designed for. Our packaging went through vibration, submersion, and 6 ft drop tests at Aberdeen, and I presented the results to 200+ DoD engineers.',
+      metric:['Drop test','6 ft'], tags:['Vibration','Submersion','Aberdeen'] },
+    { code:'STAGE SEP', short:'Stage sep', t:161, alt:68, v:2150,
+      title:'Titan airship',
+      role:'NASA SEES · Mechanical team lead · Jul 2025',
+      body:'Selected as 1 of 80 from 3,000 applicants. I led a 5-person team on the gondola, thrust-vectoring propulsion, and a helium clamp holding loss under 10% per day, then ran Earth vs. Titan CFD and presented at AGU. Our Z-Cube capillary experiment was picked for zero-g flight.',
+      metric:['Selected','80 / 3,000'], tags:['Fusion 360','CFD','Arduino'] },
+    { code:'FAIRING SEP', short:'Fairing', t:208, alt:110, v:2400,
+      title:'Raptor-style turbopump impeller',
+      role:'SpaceX mentorship · Starship CAD & supply chain research · Sep 2025 to present',
+      body:'Modeled a turbopump impeller in Fusion 360 under the guidance of a SpaceX supply engineer, then ran CFD and FEA on the blade geometry to evaluate performance, stress, and manufacturability.',
+      metric:['Analysis','CFD + FEA'], tags:['Turbomachinery','Fusion 360','FEA'] },
+    { code:'STAGE 2 BURN', short:'Stage 2', t:280, alt:140, v:3600,
+      title:'Medical and defense tooling',
+      role:'JAKTOOL · Mechanical engineering mentee · Oct 2025 to present',
+      body:'Designed a needle penetration test stand in SolidWorks for a Johnson & Johnson device program and redesigned the needle for better penetration. Also designed a casing shelf to raise anti-drone ammunition production for the U.S. Army.',
+      metric:['CAD','SolidWorks'], tags:['Test stands','DFM','Med devices'] },
+    { code:'PAYLOAD CHECK', short:'Payload', t:390, alt:170, v:5600,
+      title:'Thermal-imaging firefighting drone',
+      role:'Personal build · Jun 2025 to present',
+      body:'A drone that finds roof hotspots in real time during vertical ventilation. I designed the camera mounts and antenna supports in Fusion 360, shaped by 100+ calls as a Colonia FD volunteer firefighter. Live call deployment is next.',
+      metric:['Calls run','100+'], tags:['Thermal imaging','Fusion 360','Fireground'] },
+    { code:'SECO · ORBIT', short:'Orbit', t:522, alt:200, v:7800,
+      title:'Purdue Space Program',
+      role:'Propulsion test engineer · Aug 2026 to present',
+      body:'Leak tested a faulty purge valve to isolate the failure, designed the upper tank support structure and verified it with wind load calculations, and am now integrating it onto the propellant tanks while contributing to the engine mount.',
+      metric:['Status','Nominal orbit'], tags:['Leak testing','Structures','Engine mount'], cta:true }
+  ];
+  const N = EVENTS.length - 1;
+
+  const EXTRA = {
+    'PRE-LAUNCH': {
+      body:'I design, test, and build hardware that flies. Each event in this ascent is a project, and they get bigger the higher you go. Press Launch, scroll, or turn on Autopilot to fly through it.',
+      details:[
+        'Aerospace Engineering at Purdue University, John Martinson Honors College, Class of 2029.',
+        'Propulsion test engineer on the Purdue Space Program.',
+        'Volunteer firefighter with the Colonia Fire Department, 100+ calls.',
+        'Built Scratch programming tutorials that have reached 130,000+ learners.'
+      ],
+      tools:'SolidWorks, NX, Fusion 360, CNC machining, Arduino, Python, C++' },
+    'LIFTOFF': {
+      img:'img/arm.jpg', pos:'50% 40%', cap:'The cable-driven tentacle, printed as linked segments.',
+      imgAlt:'White 3D-printed segmented tentacle arm curling up from a green and white base on a desk',
+      details:[
+        'Logarithmic spiral geometry tapers each segment, so the arm wraps tightly at the tip and stays strong at the base.',
+        'Cable driven: tensioning cables bends the printed segments, which keeps the motors in the base instead of on the arm.',
+        'YOLO computer vision tracks people so the arm responds with fluid, natural motion.',
+        'Lifts 260 times its own weight.'
+      ],
+      tools:'3D printing (TPU), cable actuation, YOLO computer vision' },
+    'MAX-Q': {
+      img:'img/jsti.jpg', pos:'50% 40%', cap:'JSTI East cohort with our 3D-printed prototypes.',
+      imgAlt:'JSTI East student cohort in purple shirts holding 3D-printed prototypes alongside two mentors',
+      details:[
+        'Worked with DoD interns to design packaging for 3D-printed tank armor, scaled from an 18-ton, $400K tank specification.',
+        'Validated the designs at Aberdeen with vibration, submersion, and 6 ft drop tests.',
+        'Presented the results to 200+ DoD engineers as research lead.'
+      ],
+      tools:'CAD, 3D printing, environmental and drop testing' },
+    'STAGE SEP': {
+      img:'img/sees.jpg', pos:'50% 30%', cap:'Indoor flight test of our airship, gondola slung under the envelope.',
+      imgAlt:'White airship envelope floating near a ceiling with a small blue 3D-printed gondola hanging below',
+      details:[
+        'Selected as 1 of 80 from 3,000 applicants for the NASA SEES program.',
+        'Led a 5-person mechanical team and designed the gondola, thrust-vectoring propulsion, and a helium clamp that held loss under 10% per day.',
+        'Ran Earth vs. Titan CFD to compare how the airship flies in each atmosphere.',
+        'Presented to NASA engineers and at the AGU conference, which drew 25,000+ attendees.',
+        'Developed a capillary action experiment (Z-Cube) selected for zero-gravity flight testing.'
+      ],
+      tools:'Fusion 360, CFD, Arduino, 3D printing' },
+    'FAIRING SEP': {
+      details:[
+        'Modeled a Raptor engine turbopump impeller in Fusion 360, guided by a SpaceX supply engineer.',
+        'Ran CFD and FEA on blade geometry to evaluate pump performance, stress, and manufacturability.',
+        'Benchmarking aerospace suppliers on manufacturability and compiling the findings into a technical portfolio.'
+      ],
+      tools:'Fusion 360, CFD, FEA, design for manufacturing' },
+    'STAGE 2 BURN': {
+      img:'img/jaktool.jpg', pos:'50% 62%', cap:'Needle penetration testing on an MTS load frame.',
+      imgAlt:'MTS load frame set up with a needle penetration fixture, wiring, and wrenches on the base',
+      details:[
+        'Designed a needle penetration test stand in SolidWorks for a Johnson & Johnson medical device program.',
+        'Redesigned a needle for a J&J stomach cancer drug to improve penetration performance.',
+        'Designed a casing shelf to increase production of anti-drone ammunition for the U.S. Army.'
+      ],
+      tools:'SolidWorks, fixture design, mechanical testing' },
+    'PAYLOAD CHECK': {
+      img:'img/drone.jpg', pos:'50% 45%', cap:'Soldering the flight stack onto the frame.',
+      imgAlt:'Michael soldering wiring on a quadcopter frame with orange motors at a desk',
+      details:[
+        'Built to locate roof hotspots in real time during vertical ventilation, when crews cut openings to release heat and smoke.',
+        'Designed the camera mounts and antenna supports in Fusion 360.',
+        'Shaped by 100+ calls with Colonia FD. CPR certified and trained in SCBA, hose lines, and water supply.',
+        'Live call deployment planned in the coming months.'
+      ],
+      tools:'Fusion 360, thermal imaging, drone electronics, soldering' },
+    'SECO · ORBIT': {
+      img:'img/psp.jpg', pos:'50% 28%', cap:'Drilling aluminum hardware in the PSP shop.',
+      imgAlt:'Michael in safety glasses drilling an aluminum part clamped in a vise in the Purdue Space Program shop',
+      details:[
+        'Performed leak testing on a faulty purge valve to isolate the failure source.',
+        'Designed the upper tank support structure and ran wind load calculations to verify structural integrity.',
+        'Integrating the assembly onto the propellant tanks and contributing to engine mount design.'
+      ],
+      tools:'Leak testing, structural analysis, fabrication' }
+  };
+  EVENTS.forEach(ev => Object.assign(ev, EXTRA[ev.code] || {}));
+  // Flight phases stay fixed; projects are ranked so the ascent builds to the best one at orbit.
+  // Project index: 0 intro, 1 arm, 2 DoD, 3 NASA SEES, 4 SpaceX, 5 JAKTOOL, 6 drone, 7 PSP
+  {
+    const PK = ['code','short','t','alt','v'];
+    const phases = EVENTS.map(ev => Object.fromEntries(PK.map(k => [k, ev[k]])));
+    const projects = EVENTS.map(ev => { const o = Object.assign({}, ev); PK.forEach(k => delete o[k]); return o; });
+    const ORDER = [0, 1, 2, 5, 6, 3, 4, 7];
+    EVENTS.splice(0, EVENTS.length, ...ORDER.map((pi, i) => Object.assign({}, projects[pi], phases[i])));
+  }
+  EVENTS.forEach(ev => { if (ev.img) { const im = new Image(); im.src = ev.img; } });
+
+  function impellerArt(){
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 320 180'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('aria-hidden', 'true');
+    const add = (tag, attrs) => { const el = document.createElementNS(ns, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
+    add('rect', { x:0, y:0, width:320, height:180, fill:'#0D1524' });
+    for (let x = 0; x <= 320; x += 16) add('line', { x1:x, y1:0, x2:x, y2:180, stroke:'rgba(237,240,243,0.05)', 'stroke-width':1 });
+    for (let y = 0; y <= 180; y += 16) add('line', { x1:0, y1:y, x2:320, y2:y, stroke:'rgba(237,240,243,0.05)', 'stroke-width':1 });
+    const cx = 112, cy = 86, r1 = 20, r2 = 64;
+    add('circle', { cx, cy, r:r2 + 4, fill:'none', stroke:'#A6B0BC', 'stroke-width':1.2 });
+    add('circle', { cx, cy, r:r1, fill:'none', stroke:'#EDF0F3', 'stroke-width':1.4 });
+    add('circle', { cx, cy, r:7, fill:'#EDF0F3' });
+    for (let i = 0; i < 9; i++) {
+      const a0 = i * Math.PI * 2 / 9; let d = '';
+      for (let s = 0; s <= 8; s++) {
+        const f = s / 8, r = r1 + (r2 - r1) * f, a = a0 + 1.05 * Math.pow(f, 0.8);
+        d += (s ? ' L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+      }
+      add('path', { d, fill:'none', stroke:'#F2A33A', 'stroke-width':2, 'stroke-linecap':'round' });
+    }
+    add('line', { x1:cx - r2 - 4, y1:166, x2:cx + r2 + 4, y2:166, stroke:'#A6B0BC', 'stroke-width':1 });
+    add('line', { x1:cx - r2 - 4, y1:160, x2:cx - r2 - 4, y2:172, stroke:'#A6B0BC', 'stroke-width':1 });
+    add('line', { x1:cx + r2 + 4, y1:160, x2:cx + r2 + 4, y2:172, stroke:'#A6B0BC', 'stroke-width':1 });
+    const label = (x, y, t, fill) => { const el = add('text', { x, y, fill: fill || '#A6B0BC', 'font-family':'IBM Plex Mono, monospace', 'font-size':9, 'letter-spacing':1.2 }); el.textContent = t; };
+    label(cx - 6, 162, 'D2');
+    label(206, 52, 'CENTRIFUGAL IMPELLER', '#EDF0F3');
+    label(206, 68, 'BACKSWEPT BLADES');
+    label(206, 84, 'TOP VIEW · NOT TO SCALE');
+    return svg;
+  }
+  const IMPELLER = impellerArt();
+
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = $('sky'), ctx = canvas.getContext('2d');
+  const flight = $('flight'), hud = $('hud'), topbar = $('topbar'), card = $('card');
+
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
+  const smooth = t => { t = clamp(t); return t*t*(3-2*t); };
+
+  function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const R = rng(1789);
+
+  // Scene data, normalized so it survives resizes
+  const STARS = Array.from({length:420}, () => ({ x:R(), y:R(), s:R() < 0.08 ? 1.6 : (R() < 0.4 ? 1.1 : 0.7), a:0.35 + R()*0.65, f:0.6 + R()*2.2, p:R()*6.28 }));
+  const LIGHTS = [];
+  for (let c = 0; c < 14; c++) {
+    const cu = R(), cd = 0.05 + R()*0.9, n = 10 + Math.floor(R()*30);
+    for (let i = 0; i < n; i++) LIGHTS.push({ u: cu + (R()-0.5)*0.09, d: clamp(cd + (R()-0.5)*0.08, 0.02, 1), s: R() < 0.2 ? 1.6 : 1, a: 0.4 + R()*0.6 });
+  }
+  const CLOUDS = Array.from({length:26}, (_, i) => {
+    const thin = i > 19;
+    const puffs = Array.from({length: thin ? 3 : 5}, () => ({ ox:(R()-0.5)*(thin ? 260 : 170), oy:(R()-0.5)*(thin ? 10 : 40), r:(thin ? 110 : 70) + R()*90 }));
+    return { a: thin ? 10.5 + R()*1.2 : 6.4 + R()*2.8, x: -0.15 + R()*1.3, puffs, thin, front: !thin && R() < 0.3, alpha: thin ? 0.35 : 0.7 + R()*0.3 };
+  });
+
+  const SKY = [
+    [0,   '#1E3558', '#7A6152'],
+    [6,   '#1B3360', '#66718D'],
+    [20,  '#10224A', '#3D5D90'],
+    [50,  '#060C1E', '#1E3B6C'],
+    [110, '#020309', '#0A1226']
+  ].map(([a, t, h]) => [a, hx(t), hx(h)]);
+  function hx(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+  function mix(a, b, t){ return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`; }
+  function skyAt(alt){
+    let i = 0; while (i < SKY.length - 2 && alt > SKY[i+1][0]) i++;
+    const A = SKY[i], B = SKY[i+1], t = clamp((alt - A[0]) / (B[0] - A[0]));
+    return [mix(A[1], B[1], t), mix(A[2], B[2], t)];
+  }
+
+  function sprite(r, g, b, core = 0.4){
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'); const gr = x.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(core, `rgba(${r},${g},${b},0.5)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0,0,64,64); return c;
+  }
+  const SPR = {
+    hot: sprite(255,244,214,0.3), mid: sprite(255,160,70), cool: sprite(230,90,40),
+    smoke: sprite(196,189,184,0.5), steam: sprite(232,233,237,0.5), puff: sprite(240,244,250,0.35),
+    cloud: sprite(238,229,221,0.55), cloudDark: sprite(70,78,96,0.55)
+  };
+
+  // Flight model
+  function throttle(e){
+    if (e < 0.04) return 0;
+    if (e < 0.12) return lerp(0, 100, (e - 0.04) / 0.08);
+    if (e < 2.86) return 100 - 32 * Math.exp(-((e - 2) ** 2) / (2 * 0.2 * 0.2)); // throttle bucket through Max-Q
+    if (e < 3.2) return 0;                                                     // MECO, separation, coast
+    if (e < 3.36) return lerp(0, 100, (e - 3.2) / 0.16);
+    if (e < 6.9) return 100;
+    if (e < 7) return lerp(100, 0, (e - 6.9) / 0.1);
+    return 0;
+  }
+  function state(e){
+    const i = Math.min(N - 1, Math.max(0, Math.floor(e))), f = clamp(e - i);
+    const A = EVENTS[i], B = EVENTS[i+1];
+    let alt, v, t;
+    if (i === 0) {
+      const g = clamp((f - 0.1) / 0.9);
+      alt = B.alt * Math.pow(g, 2.2); v = B.v * Math.pow(g, 1.4);
+      t = f < 0.1 ? lerp(A.t, 0, f / 0.1) : lerp(0, B.t, g);
+    } else { alt = lerp(A.alt, B.alt, f); v = lerp(A.v, B.v, f); t = lerp(A.t, B.t, f); }
+    const th = throttle(e);
+    const q = 0.5 * 1.225 * Math.exp(-alt / 8.5) * v * v / 1000;
+    return { e, alt, v, t, th, q, sep: Math.max(0, e - 2.9), fair: Math.max(0, e - 3.9), vac: smooth(alt / 90) };
+  }
+
+  // Canvas setup
+  let W = 0, H = 0, DPR = 1, sc = 1, mobile = false, MAXP = 1200;
+  function resize(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    mobile = W < 960;
+    sc = Math.min(H / 900, W / 640);
+    MAXP = reduce ? 0 : (mobile ? 700 : 1200);
+    onScroll();
+  }
+
+  // Particles
+  const P = [];
+  let acc = { fire:0, smoke:0, steam:0 };
+  function emit(kind, n, make){ acc[kind] += n; while (acc[kind] >= 1) { acc[kind] -= 1; if (P.length < MAXP) P.push(make()); } }
+
+  // Drawing helpers
+  function bodyFill(x, w){
+    const g = ctx.createLinearGradient(x - w/2, 0, x + w/2, 0);
+    g.addColorStop(0, '#8E97A2'); g.addColorStop(0.22, '#F3F5F7'); g.addColorStop(0.55, '#D6DBE1'); g.addColorStop(1, '#5D6670');
+    return g;
+  }
+  function darkFill(x, w){
+    const g = ctx.createLinearGradient(x - w/2, 0, x + w/2, 0);
+    g.addColorStop(0, '#22262D'); g.addColorStop(0.3, '#3A3F48'); g.addColorStop(1, '#0F1216');
+    return g;
+  }
+  function nozzle(x, y, wt, wb, h){
+    const g = ctx.createLinearGradient(x - wb/2, 0, x + wb/2, 0);
+    g.addColorStop(0, '#2B2F35'); g.addColorStop(0.35, '#6B6F76'); g.addColorStop(1, '#1A1C20');
+    ctx.fillStyle = g; ctx.beginPath();
+    ctx.moveTo(x - wt/2, y); ctx.lineTo(x + wt/2, y); ctx.lineTo(x + wb/2, y + h); ctx.lineTo(x - wb/2, y + h); ctx.closePath(); ctx.fill();
+  }
+  const S1H = 230;
+  function drawStage1(x, y, w){
+    const h = S1H * sc;
+    ctx.fillStyle = bodyFill(x, w); ctx.fillRect(x - w/2, y, w, h);
+    ctx.fillStyle = darkFill(x, w); ctx.fillRect(x - w/2, y, w, 20*sc);
+    ctx.fillStyle = '#2A2F37';
+    ctx.fillRect(x - w/2 - 4*sc, y + 4*sc, 4*sc, 9*sc); ctx.fillRect(x + w/2, y + 4*sc, 4*sc, 9*sc);
+    ctx.strokeStyle = 'rgba(30,35,42,0.22)'; ctx.lineWidth = 1;
+    for (const f of [0.36, 0.6, 0.82]) { ctx.beginPath(); ctx.moveTo(x - w/2, y + h*f); ctx.lineTo(x + w/2, y + h*f); ctx.stroke(); }
+    ctx.save(); ctx.translate(x + 1*sc, y + 118*sc); ctx.rotate(-Math.PI/2);
+    ctx.fillStyle = 'rgba(18,22,28,0.78)'; ctx.font = `600 ${Math.max(8, 12*sc)}px "Saira Condensed", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MG-1', 0, 0); ctx.restore();
+    ctx.fillStyle = '#262B33';
+    ctx.beginPath(); ctx.moveTo(x - w/2, y + h - 72*sc); ctx.lineTo(x - w/2 - 3*sc, y + h - 6*sc); ctx.lineTo(x - w/2, y + h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + w/2, y + h - 72*sc); ctx.lineTo(x + w/2 + 3*sc, y + h - 6*sc); ctx.lineTo(x + w/2, y + h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = darkFill(x, w); ctx.fillRect(x - w/2, y + h, w, 10*sc);
+    for (const dx of [-8, 0, 8]) nozzle(x + dx*sc, y + h + 10*sc, 5*sc, 8*sc, 12*sc);
+  }
+  function drawStage2(x, yJ, w, attached, th){
+    if (!attached) {
+      nozzle(x, yJ, 9*sc, 22*sc, 30*sc);
+      if (th > 0) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(255,150,70,${0.55 * th / 100})`; ctx.lineWidth = 2*sc;
+        ctx.beginPath(); ctx.moveTo(x - 11*sc, yJ + 30*sc); ctx.lineTo(x + 11*sc, yJ + 30*sc); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    const h = 95*sc;
+    ctx.fillStyle = bodyFill(x, w); ctx.fillRect(x - w/2, yJ - h, w, h);
+    ctx.fillStyle = darkFill(x, w); ctx.fillRect(x - w/2, yJ - h + 8*sc, w, 4*sc);
+    ctx.strokeStyle = 'rgba(30,35,42,0.22)'; ctx.beginPath(); ctx.moveTo(x - w/2, yJ - h*0.5); ctx.lineTo(x + w/2, yJ - h*0.5); ctx.stroke();
+  }
+  function drawPayload(x, base){
+    ctx.fillStyle = '#B98F3E'; ctx.fillRect(x - 9*sc, base - 50*sc, 18*sc, 46*sc);
+    ctx.fillStyle = '#E2BE6A'; ctx.fillRect(x - 9*sc, base - 50*sc, 6*sc, 46*sc);
+    ctx.strokeStyle = 'rgba(60,40,10,0.5)'; ctx.lineWidth = 1;
+    for (const f of [0.3, 0.6]) { ctx.beginPath(); ctx.moveTo(x - 9*sc, base - 50*sc + 46*sc*f); ctx.lineTo(x + 9*sc, base - 50*sc + 46*sc*f); ctx.stroke(); }
+    ctx.fillStyle = '#D8DDE3'; ctx.beginPath(); ctx.ellipse(x, base - 54*sc, 10*sc, 4*sc, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#9AA2AC'; ctx.fillRect(x - 1*sc, base - 62*sc, 2*sc, 8*sc);
+  }
+  function fairingHalf(x, base, fw, fh, side){
+    ctx.beginPath();
+    ctx.moveTo(x, base); ctx.lineTo(x + side*fw/2, base); ctx.lineTo(x + side*fw/2, base - fh*0.38);
+    ctx.quadraticCurveTo(x + side*fw/2, base - fh*0.86, x, base - fh); ctx.closePath();
+  }
+  function drawFairing(x, base, w, sepAmt){
+    const fw = w * 1.14, fh = 74*sc;
+    for (const side of [-1, 1]) {
+      const a = 1 - clamp(sepAmt / 1.1);
+      if (a <= 0) continue;
+      ctx.save(); ctx.globalAlpha = a;
+      if (sepAmt > 0) {
+        ctx.translate(x + side*fw/2 + side*sepAmt*56*sc, base + sepAmt*sepAmt*70*sc);
+        ctx.rotate(side * sepAmt * 0.95);
+        ctx.translate(-(x + side*fw/2), -base);
+      }
+      ctx.fillStyle = bodyFill(x + side*fw/4, fw/2 + 6*sc);
+      fairingHalf(x, base, fw, fh, side); ctx.fill();
+      ctx.restore();
+    }
+    if (sepAmt <= 0) { ctx.strokeStyle = 'rgba(30,35,42,0.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base - fh*0.9); ctx.stroke(); }
+  }
+  function drawCore(nx, ny, wTop, s, attached){
+    if (s.th <= 0) return 0;
+    const t = s.th / 100, fl = reduce ? 1 : 0.93 + Math.random() * 0.1;
+    const len = (attached ? 190 : 140) * sc * (0.55 + 0.45*t) * (1 + s.vac*0.5) * fl;
+    const wb = lerp(wTop * 1.25, wTop * 5.5, s.vac);
+    const dim = lerp(1, 0.6, s.vac);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const b = ctx.createRadialGradient(nx, ny + len*0.15, 0, nx, ny + len*0.15, 130*sc);
+    b.addColorStop(0, `rgba(255,190,110,${0.36*t*dim})`); b.addColorStop(1, 'rgba(255,140,60,0)');
+    ctx.fillStyle = b; ctx.fillRect(nx - 130*sc, ny + len*0.15 - 130*sc, 260*sc, 260*sc);
+    const g = ctx.createLinearGradient(0, ny, 0, ny + len);
+    g.addColorStop(0, `rgba(255,248,232,${0.95*t})`); g.addColorStop(0.22, `rgba(255,216,145,${0.78*t*dim})`);
+    g.addColorStop(0.6, `rgba(255,140,60,${0.34*t*dim})`); g.addColorStop(1, 'rgba(255,90,30,0)');
+    ctx.fillStyle = g; ctx.beginPath();
+    ctx.moveTo(nx - wTop/2, ny);
+    ctx.quadraticCurveTo(nx - wb*0.55, ny + len*0.45, nx - wb*0.16, ny + len);
+    ctx.lineTo(nx + wb*0.16, ny + len);
+    ctx.quadraticCurveTo(nx + wb*0.55, ny + len*0.45, nx + wTop/2, ny);
+    ctx.closePath(); ctx.fill();
+    const md = (1 - smooth(s.alt / 16)) * t;
+    if (md > 0.02) {
+      for (let k = 1; k <= 4; k++) {
+        ctx.fillStyle = `rgba(255,252,236,${0.7 * md * (1 - k/5)})`;
+        ctx.beginPath(); ctx.ellipse(nx, ny + k*len*0.15, wTop*0.42*(1 - k*0.08), 4.5*sc, 0, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    return len;
+  }
+
+  // Main render
+  let time = 0;
+  function render(s, dt, dyWorld){
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const alt = s.alt, k = Math.pow(smooth(alt / 200), 0.55);
+    const cx = mobile ? W/2 : W*0.4;
+    const yJ0 = mobile ? H*0.3 : H*0.34;
+    const yJ = yJ0 + (mobile ? 0.08 : 0.13) * H * smooth((s.e - 2.95) / 0.9);
+    const w = 26 * sc, kNear = 520 * sc;
+    const horizonY = lerp(H*0.62, H*0.9, Math.pow(smooth(alt / 160), 0.7));
+
+    // Sky
+    const [top, hor] = skyAt(alt);
+    const sg = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sg.addColorStop(0, top); sg.addColorStop(1, hor);
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, horizonY + 2);
+
+    // Sunset glow on the western horizon
+    const sun = ctx.createRadialGradient(W*0.06, horizonY, 0, W*0.06, horizonY, Math.max(W, H)*0.6);
+    sun.addColorStop(0, `rgba(255,150,95,${0.3 * (1 - 0.55*k)})`); sun.addColorStop(1, 'rgba(255,150,95,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, W, horizonY + 2);
+
+    // Stars
+    const sa = smooth((alt - 16) / 50);
+    if (sa > 0.01) {
+      for (const st of STARS) {
+        const y = ((st.y + alt * 0.0006) % 1) * horizonY;
+        const tw = reduce ? 1 : 0.75 + 0.25 * Math.sin(time * st.f + st.p);
+        ctx.fillStyle = `rgba(235,240,255,${st.a * sa * tw})`;
+        ctx.fillRect(st.x * W, y, st.s, st.s);
+      }
+    }
+
+    // Earth and limb
+    const Rr = lerp(W*12, Math.max(W, H)*1.2, k);
+    const ex = W/2, ey = horizonY + Rr;
+    const glowA = 0.2 + 0.6 * smooth(alt / 60);
+    const lg = ctx.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0, 'rgba(255,170,110,1)'); lg.addColorStop(0.45, 'rgba(110,170,255,1)'); lg.addColorStop(1, 'rgba(110,170,255,1)');
+    ctx.save(); ctx.strokeStyle = lg;
+    for (const [dr, a, lw] of [[36, 0.08, 30], [18, 0.16, 14], [8, 0.35, 6], [2, 0.8, 2]]) {
+      ctx.globalAlpha = a * glowA; ctx.lineWidth = lw * sc;
+      ctx.beginPath(); ctx.arc(ex, ey, Rr + dr*sc, Math.PI, Math.PI*2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = mix([20,27,38], [9,18,31], k);
+    ctx.beginPath(); ctx.arc(ex, ey, Rr, 0, Math.PI*2); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(ex, ey, Rr, 0, Math.PI*2); ctx.clip();
+    const term = ctx.createRadialGradient(W*0.05, horizonY, 0, W*0.05, horizonY, W*0.7);
+    term.addColorStop(0, `rgba(255,140,80,${0.14 + 0.08*k})`); term.addColorStop(1, 'rgba(255,140,80,0)');
+    ctx.fillStyle = term; ctx.fillRect(0, horizonY - 10, W, H - horizonY + 10);
+    const la = 0.45 + 0.35 * smooth(alt / 80);
+    for (const L of LIGHTS) {
+      const y = horizonY + 3 + Math.pow(L.d, 1.8) * (H - horizonY + 40);
+      const sz = L.s * (0.6 + 0.6 * L.d);
+      ctx.fillStyle = `rgba(255,196,120,${L.a * la * (0.4 + 0.6*L.d)})`;
+      ctx.fillRect(L.u * W, y, sz, sz);
+    }
+    ctx.restore();
+
+    // Clouds behind the vehicle
+    const yRef = H * 0.62;
+    const drawCloud = (c) => {
+      const x = c.x * W, y = yRef + (alt - c.a) * kNear;
+      if (y < -320 || y > H + 320) return;
+      for (const p of c.puffs) {
+        const r = p.r * sc, px = x + p.ox*sc, py = y + p.oy*sc, sy = c.thin ? 0.22 : 1;
+        ctx.globalAlpha = c.alpha * 0.55; ctx.drawImage(SPR.cloudDark, px - r, py - r*sy + r*0.22*sy, r*2, r*2*sy);
+        ctx.globalAlpha = c.alpha; ctx.drawImage(SPR.cloud, px - r, py - r*sy, r*2, r*2*sy);
+      }
+      ctx.globalAlpha = 1;
+    };
+    for (const c of CLOUDS) if (!c.front) drawCloud(c);
+
+    // Launch pad
+    const padY = yJ0 + (S1H + 22) * sc;
+    const groundY = padY + alt * kNear;
+    if (groundY < H + 60) {
+      const gg = ctx.createLinearGradient(0, groundY, 0, H);
+      gg.addColorStop(0, '#1A212C'); gg.addColorStop(1, '#090C12');
+      ctx.fillStyle = gg; ctx.fillRect(0, groundY, W, H - groundY + 60);
+      ctx.fillStyle = '#2A313C'; ctx.fillRect(cx - 160*sc, groundY - 5*sc, 320*sc, 7*sc);
+      ctx.fillStyle = '#05070A'; ctx.fillRect(cx - 24*sc, groundY - 1*sc, 48*sc, 4*sc);
+      // water tower
+      const wx = cx + 210*sc;
+      ctx.strokeStyle = '#2A313C'; ctx.lineWidth = 2*sc;
+      ctx.beginPath(); ctx.moveTo(wx - 14*sc, groundY); ctx.lineTo(wx - 6*sc, groundY - 70*sc); ctx.moveTo(wx + 14*sc, groundY); ctx.lineTo(wx + 6*sc, groundY - 70*sc); ctx.stroke();
+      ctx.fillStyle = '#2E3642'; ctx.beginPath(); ctx.arc(wx, groundY - 84*sc, 18*sc, 0, Math.PI*2); ctx.fill();
+      // service tower
+      const tx = cx - 48*sc, tw = 22*sc, th = 300*sc, tt = groundY - th;
+      ctx.fillStyle = '#1D232C'; ctx.fillRect(tx - tw, tt, tw, th);
+      ctx.strokeStyle = '#3A4350'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let yy = tt; yy < groundY; yy += 22*sc) { ctx.moveTo(tx - tw, yy); ctx.lineTo(tx, yy + 22*sc); ctx.moveTo(tx, yy); ctx.lineTo(tx - tw, yy + 22*sc); }
+      ctx.moveTo(tx - tw, tt); ctx.lineTo(tx - tw, groundY); ctx.moveTo(tx, tt); ctx.lineTo(tx, groundY);
+      ctx.stroke();
+      ctx.fillStyle = '#1D232C'; ctx.fillRect(tx - 3*sc, tt - 26*sc, 2*sc, 26*sc);
+      const armY = groundY - 250*sc;
+      ctx.save(); ctx.translate(tx, armY); ctx.rotate(s.e < 0.04 ? 0 : -0.85 * smooth(s.e / 0.06));
+      ctx.fillStyle = '#2A313C'; ctx.fillRect(0, -3*sc, 34*sc, 6*sc); ctx.restore();
+      if (Math.floor(time / 0.8) % 2 === 0 || reduce) { ctx.fillStyle = '#FF4A3D'; ctx.beginPath(); ctx.arc(tx - 2*sc, tt - 28*sc, 2.2*sc, 0, Math.PI*2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,236,200,0.8)';
+      for (let i = -3; i <= 3; i++) ctx.fillRect(cx + i*48*sc, groundY - 7*sc, 2, 2);
+      if (s.th > 0) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const pg = ctx.createRadialGradient(cx, groundY, 0, cx, groundY, 280*sc);
+        pg.addColorStop(0, `rgba(255,150,70,${0.4 * s.th/100})`); pg.addColorStop(1, 'rgba(255,150,70,0)');
+        ctx.fillStyle = pg; ctx.fillRect(cx - 280*sc, groundY - 280*sc, 560*sc, 560*sc); ctx.restore();
+      }
+    }
+
+    // Vehicle frame
+    const attached = s.sep <= 0;
+    const amp = reduce ? 0 : sc * ((s.th/100) * 1.1 * (1 - s.vac) + clamp(s.q / 32) * 2.4);
+    const sx = (Math.random() - 0.5) * 2 * amp, sy = (Math.random() - 0.5) * 2 * amp;
+    const nx = cx + sx, ny = attached ? yJ + (S1H + 22)*sc + sy : yJ + 30*sc + sy;
+    const wTop = attached ? 22*sc : 18*sc;
+
+    // Emit
+    if (!reduce && dt > 0) {
+      const t = s.th / 100;
+      if (t > 0) {
+        const speed = (attached ? 900 : 700) * sc, spread = lerp(0.07, 0.75, s.vac);
+        emit('fire', (attached ? 260 : 170) * t * dt, () => {
+          const r = Math.random();
+          return { k:0, x: nx + (Math.random()-0.5)*wTop*0.6, y: ny, vx: (Math.random()-0.5)*2*spread*speed, vy: speed*(0.85 + 0.3*r),
+                   life:0, max: lerp(0.32, 0.9, s.vac) * (0.8 + 0.4*Math.random()), size: wTop*(1 + r), grow: lerp(2.6, 7, s.vac), a0: 1 };
+        });
+        if (s.alt < 32) emit('smoke', 46 * t * dt, () => ({ k:1, x: nx + (Math.random()-0.5)*12*sc, y: ny + 150*sc*(attached ? 1 : 0.8), vx: (Math.random()-0.5)*36*sc, vy: 70*sc,
+                   life:0, max: 3.6, size: 34*sc, grow: 3.4, a0: 0.34 * (1 - smooth((s.alt - 18) / 14)) }));
+        if (s.alt < 0.35 && groundY < H + 40) emit('steam', 80 * t * dt, () => { const dir = Math.random() < 0.5 ? -1 : 1; return { k:2, x: cx + (Math.random()-0.5)*60*sc, y: groundY - 6*sc,
+                   vx: dir*(140 + 280*Math.random())*sc, vy: -(20 + 70*Math.random())*sc, life:0, max: 3.2, size: 40*sc, grow: 3.6, a0: 0.5 }; });
+      }
+    }
+
+    // Update particles
+    for (let j = P.length - 1; j >= 0; j--) {
+      const p = P[j]; p.life += dt;
+      if (p.life >= p.max) { P[j] = P[P.length - 1]; P.pop(); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.k === 1 || p.k === 2) { p.y += dyWorld; p.vx *= 0.986; p.vy *= 0.986; }
+      if (p.k === 3) { p.vx *= 0.96; p.vy *= 0.96; }
+    }
+    // Smoke, steam, cold-gas puffs
+    for (const p of P) {
+      if (p.k === 0) continue;
+      const f = p.life / p.max, size = p.size * (1 + p.grow * f);
+      ctx.globalAlpha = p.a0 * (1 - f) * (p.k === 3 ? 1 : Math.min(1, f * 6));
+      ctx.drawImage(p.k === 1 ? SPR.smoke : p.k === 2 ? SPR.steam : SPR.puff, p.x - size/2, p.y - size/2, size, size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Spent first stage
+    if (!attached) {
+      const sp = s.sep, a = 1 - clamp((sp - 0.7) / 0.9);
+      if (a > 0) {
+        ctx.save(); ctx.globalAlpha = a;
+        ctx.translate(cx - sp*34*sc + sx*0.3, yJ + Math.pow(sp*1.2, 1.5)*260*sc + sp*40*sc);
+        ctx.rotate(-sp * 0.55); drawStage1(0, 0, w); ctx.restore();
+      }
+    }
+
+    // Exhaust
+    const coreLen = drawCore(nx, ny, wTop, s, attached);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const dim = lerp(0.55, 0.32, s.vac);
+    for (const p of P) {
+      if (p.k !== 0) continue;
+      const f = p.life / p.max, size = p.size * (1 + p.grow * f);
+      ctx.globalAlpha = Math.pow(1 - f, 1.3) * dim;
+      ctx.drawImage(f < 0.22 ? SPR.hot : f < 0.55 ? SPR.mid : SPR.cool, p.x - size/2, p.y - size/2, size, size);
+    }
+    ctx.restore();
+
+    // Vehicle
+    ctx.save(); ctx.translate(sx, sy);
+    drawStage2(cx, yJ, w, attached, s.th);
+    const fBase = yJ - 95*sc;
+    drawPayload(cx, fBase);
+    drawFairing(cx, fBase, w, s.fair);
+    if (attached) drawStage1(cx, yJ, w);
+    ctx.restore();
+
+    // Vapor cone around Max-Q
+    const va = clamp((s.q - 17) / 14) * (1 - smooth((s.alt - 14) / 6));
+    if (va > 0.01) {
+      const vy0 = yJ + 6*sc + sy, fl = reduce ? 1 : 0.94 + Math.random()*0.12;
+      const vg = ctx.createLinearGradient(0, vy0, 0, vy0 + 120*sc*fl);
+      vg.addColorStop(0, `rgba(240,244,250,${0.55*va})`); vg.addColorStop(1, 'rgba(240,244,250,0)');
+      ctx.fillStyle = vg; ctx.beginPath();
+      ctx.moveTo(cx + sx - w*0.62, vy0);
+      ctx.quadraticCurveTo(cx + sx - w*0.9, vy0 + 50*sc, cx + sx - 74*sc*fl, vy0 + 120*sc*fl);
+      ctx.lineTo(cx + sx + 74*sc*fl, vy0 + 120*sc*fl);
+      ctx.quadraticCurveTo(cx + sx + w*0.9, vy0 + 50*sc, cx + sx + w*0.62, vy0);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Foreground clouds
+    for (const c of CLOUDS) if (c.front) drawCloud(c);
+
+    // Vignette
+    const vg2 = ctx.createRadialGradient(W/2, H/2, Math.min(W, H)*0.42, W/2, H/2, Math.max(W, H)*0.78);
+    vg2.addColorStop(0, 'rgba(3,5,10,0)'); vg2.addColorStop(1, 'rgba(3,5,10,0.5)');
+    ctx.fillStyle = vg2; ctx.fillRect(0, 0, W, H);
+
+    return { cx, yJ, coreLen };
+  }
+
+  // HUD
+  const els = { T:$('tT'), alt:$('tAlt'), vel:$('tVel'), thr:$('tThr'), thrFill:$('thrFill'), thrBar:$('thrBar'), q:$('tQ'), stage:$('tStage'), status:$('tStatus'), prog:$('progFill') };
+  const lastTxt = {};
+  function setTxt(key, val){ if (lastTxt[key] !== val) { lastTxt[key] = val; els[key].textContent = val; } }
+  function fmtT(t){ const sgn = t < 0 ? '−' : '+'; const a = Math.abs(Math.round(t)); return `T${sgn}00:${String(Math.floor(a/60)).padStart(2,'0')}:${String(a%60).padStart(2,'0')}`; }
+  function updateHUD(s){
+    setTxt('T', fmtT(s.t));
+    setTxt('alt', s.alt.toFixed(1));
+    setTxt('vel', Math.round(s.v).toLocaleString('en-US'));
+    setTxt('thr', String(Math.round(s.th)));
+    els.thrFill.style.width = s.th.toFixed(1) + '%';
+    els.thrBar.classList.toggle('bucket', s.e > 1.5 && s.e < 2.6 && s.th < 95);
+    setTxt('q', s.q.toFixed(1));
+    setTxt('stage', s.sep > 0 ? '2' : '1');
+    let st = 'NOMINAL', cls = '';
+    if (s.e < 0.04) { st = 'HOLD'; cls = 'off'; }
+    else if (s.e >= 6.97) { st = 'ORBIT'; }
+    else if (s.q > 27) { st = 'MAX-Q'; cls = 'warn'; }
+    else if (s.e >= 2.86 && s.e < 3.2) { st = s.sep > 0 ? 'STAGE SEP' : 'MECO'; cls = 'warn'; }
+    else if (s.fair > 0 && s.fair < 0.3) { st = 'FAIRING SEP'; cls = 'warn'; }
+    if (lastTxt.status !== st) { lastTxt.status = st; els.status.textContent = st; els.status.className = 'status ' + cls; }
+    els.prog.style.width = (s.e / N * 100).toFixed(2) + '%';
+    ladderEl.style.setProperty('--p', (s.e / N).toFixed(4));
+    setCard(clamp(Math.floor(s.e + 0.4), 0, N));
+  }
+
+  // Event card + ladder
+  const ladderEl = $('ladder');
+  const prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), nextLbl = $('nextLbl'), playBtn = $('playBtn'), playLbl = $('playLbl'), playIcon = $('playIcon'), ctlCount = $('ctlCount');
+  const moreBtn = $('moreBtn'), morePanel = $('morePanel');
+  const rungs = EVENTS.map((ev, i) => {
+    const li = document.createElement('li'); li.className = 'rung';
+    const b = document.createElement('button'); b.type = 'button'; b.title = `${ev.short} · ${ev.alt} km`;
+    b.setAttribute('aria-label', `${ev.code}, ${ev.alt} kilometers: ${ev.title}`);
+    const txt = document.createElement('span'); txt.className = 'rung-txt';
+    const bb = document.createElement('b'); bb.textContent = ev.short;
+    const sm = document.createElement('span'); sm.textContent = `${ev.alt} KM`;
+    txt.append(bb, sm);
+    const dot = document.createElement('i'); dot.className = 'dot';
+    b.append(txt, dot); li.append(b); ladderEl.append(li);
+    b.addEventListener('click', () => scrollToEvent(i));
+    return li;
+  });
+  
+
+  let activeIdx = -1, swapTimer = 0;
+  function fillCard(ev){
+    $('cCode').textContent = `${ev.code} · ${ev.alt} KM`;
+    $('cTime').textContent = fmtT(ev.t);
+    $('cTitle').textContent = ev.title;
+    $('cRole').textContent = ev.role;
+    $('cBody').textContent = ev.body;
+    $('cMk').textContent = ev.metric[0];
+    $('cMv').textContent = ev.metric[1];
+    if ($('cTags')) $('cTags').replaceChildren(...ev.tags.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    $('cCta').hidden = !ev.cta;
+    const media = $('cMedia'), img = $('cImg');
+    if (ev.img) {
+      img.hidden = false; img.src = ev.img; img.alt = ev.imgAlt || ''; img.style.objectPosition = ev.pos || '50% 50%';
+      if (IMPELLER.parentNode) IMPELLER.remove();
+      $('cCap').textContent = ev.cap || ''; media.hidden = false;
+    } else if (ev.art === 'impeller') {
+      img.hidden = true; img.removeAttribute('src');
+      media.insertBefore(IMPELLER, $('cCap'));
+      $('cCap').textContent = ev.cap || ''; media.hidden = false;
+    } else { media.hidden = true; }
+    $('cList').replaceChildren(...(ev.details || []).map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    const tools = $('cTools'); tools.replaceChildren();
+    if (ev.tools) { const k = document.createElement('span'); k.textContent = 'Tools'; tools.append(k, document.createTextNode(ev.tools)); }
+    card.scrollTop = 0;
+  }
+  function updateControls(i){
+    prevBtn.disabled = i === 0;
+    nextLbl.textContent = i === 0 ? 'Launch' : i === N ? 'Flight log' : 'Next · ' + EVENTS[i + 1].short;
+    nextBtn.setAttribute('aria-label', i === N ? 'Go to the flight log' : 'Next event: ' + EVENTS[i + 1].code);
+    ctlCount.textContent = (i + 1) + ' / ' + (N + 1);
+  }
+  function setCard(i){
+    if (i === activeIdx) return;
+    const first = activeIdx < 0; activeIdx = i;
+    updateControls(i);
+    rungs.forEach((r, j) => { r.classList.toggle('active', j === i); r.classList.toggle('passed', j < i); });
+    const ev = EVENTS[i];
+    clearTimeout(swapTimer);
+    if (first || reduce) { fillCard(ev); card.classList.remove('swap'); return; }
+    card.classList.add('swap');
+    swapTimer = setTimeout(() => { fillCard(ev); card.classList.remove('swap'); }, 190);
+  }
+  function flightRange(){ return Math.max(1, flight.offsetHeight - window.innerHeight); }
+  function scrollToEvent(i){
+    window.scrollTo({ top: flight.offsetTop + (i / N) * flightRange() + 1, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  // Scroll
+  let target = 0, hudGone = false;
+  function onScroll(){
+    const y = window.scrollY - flight.offsetTop;
+    target = clamp(y / flightRange()) * N;
+    const end = flight.offsetTop + flightRange();
+    const gone = window.scrollY > end + window.innerHeight * 0.35;
+    if (gone !== hudGone) { hudGone = gone; hud.classList.toggle('gone', gone); }
+    topbar.classList.toggle('solid', window.scrollY > end + window.innerHeight * 0.55);
+  }
+
+  // Sound: filtered brown noise that follows throttle and dynamic pressure
+  let audio = null;
+  const soundBtn = $('sound');
+  soundBtn.addEventListener('click', () => {
+    try {
+      if (!audio) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        const ac = new AC(), len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random()*2 - 1)) / 1.02; d[i] = last * 3.5; }
+        const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+        const g = ac.createGain(); g.gain.value = 0;
+        src.connect(lp).connect(g).connect(ac.destination); src.start();
+        audio = { ac, lp, g, on: true };
+      } else {
+        audio.on = !audio.on;
+        audio.on ? audio.ac.resume() : audio.ac.suspend();
+      }
+      soundBtn.setAttribute('aria-pressed', String(audio.on));
+    } catch (err) { /* audio unavailable */ }
+  });
+  function updateAudio(s){
+    if (!audio || !audio.on) return;
+    const gain = 0.55 * (s.th / 100) * (0.2 + 0.8 * clamp(1 - s.alt / 70));
+    const now = audio.ac.currentTime;
+    audio.g.gain.setTargetAtTime(gain, now, 0.15);
+    audio.lp.frequency.setTargetAtTime(220 + s.q * 28, now, 0.2);
+  }
+
+  // Copy email
+  $('copyEmail').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget, text = $('email').textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents($('email')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  });
+  $('replay').addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  $('brand').addEventListener('click', (ev) => { ev.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+  // Loop
+  let cur = 0, prevE = 0, prevAlt = 0, last = performance.now();
+  function frame(now){
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    cur = reduce ? target : cur + (target - cur) * (1 - Math.exp(-dt * 3.2));
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    const s = state(cur);
+    const dyWorld = (s.alt - prevAlt) * 520 * sc;
+    if (!reduce) {
+      const cxp = mobile ? W/2 : W*0.4, yJp = mobile ? H*0.3 : H*0.34;
+      if (prevE < 2.9 && cur >= 2.9) for (let i = 0; i < 28; i++) { const d = Math.random() < 0.5 ? -1 : 1; if (P.length < MAXP) P.push({ k:3, x: cxp + d*13*sc, y: yJp + 8*sc, vx: d*(60 + 120*Math.random())*sc, vy: (Math.random()-0.5)*80*sc, life:0, max:0.9 + Math.random()*0.4, size: 12*sc, grow: 3, a0: 0.6 }); }
+      if (prevE < 3.9 && cur >= 3.9) for (let i = 0; i < 22; i++) { const d = Math.random() < 0.5 ? -1 : 1; if (P.length < MAXP) P.push({ k:3, x: cxp + d*15*sc, y: yJp + (0.13*H) - 130*sc + Math.random()*60*sc, vx: d*(50 + 110*Math.random())*sc, vy: (Math.random()-0.5)*60*sc, life:0, max:0.8 + Math.random()*0.4, size: 10*sc, grow: 2.6, a0: 0.55 }); }
+    }
+    if (!hudGone) { render(s, dt, dyWorld); updateHUD(s); }
+    updateAudio(s);
+    prevE = cur; prevAlt = s.alt;
+    requestAnimationFrame(frame);
+  }
+
+  // Controls: back, next, autopilot, keyboard, mission details
+  function goNext(){
+    const i = Math.floor(target + 0.05) + 1;
+    if (i > N) { stopAuto(); $('resume').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
+    scrollToEvent(i);
+  }
+  function goPrev(){ scrollToEvent(Math.max(0, Math.ceil(target - 0.05) - 1)); }
+  nextBtn.addEventListener('click', goNext);
+  prevBtn.addEventListener('click', goPrev);
+
+  let auto = false, autoTimer = 0, dwellUntil = 0;
+  function setAutoUI(){
+    playBtn.setAttribute('aria-pressed', String(auto));
+    playLbl.textContent = auto ? 'Pause' : 'Autopilot';
+    playBtn.setAttribute('aria-label', auto ? 'Pause autopilot' : 'Autopilot: fly through every event automatically');
+    playIcon.innerHTML = auto ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  }
+  function startAuto(){
+    auto = true; setAutoUI();
+    if (target >= N - 0.05) window.scrollTo({ top: flight.offsetTop, behavior: 'auto' });
+    dwellUntil = performance.now() + 900;
+    clearInterval(autoTimer); autoTimer = setInterval(autoTick, 200);
+  }
+  function stopAuto(){ if (!auto) return; auto = false; clearInterval(autoTimer); setAutoUI(); }
+  function autoTick(){
+    const now = performance.now();
+    const dwell = moreBtn.getAttribute('aria-expanded') === 'true' ? 9000 : 5200;
+    if (Math.abs(cur - target) > 0.02) { dwellUntil = Math.max(dwellUntil, now + dwell); return; }
+    if (now < dwellUntil) return;
+    const i = Math.floor(target + 0.05) + 1;
+    if (i > N) { stopAuto(); return; }
+    scrollToEvent(i); dwellUntil = now + dwell;
+  }
+  playBtn.addEventListener('click', () => auto ? stopAuto() : startAuto());
+  window.addEventListener('wheel', stopAuto, { passive: true });
+  window.addEventListener('touchstart', (e) => { if (!e.target.closest('.controls')) stopAuto(); }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (hudGone) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
+    else if (['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key)) stopAuto();
+  });
+
+  moreBtn.addEventListener('click', () => {
+    const open = moreBtn.getAttribute('aria-expanded') !== 'true';
+    moreBtn.setAttribute('aria-expanded', String(open));
+    morePanel.hidden = !open;
+    if (open) requestAnimationFrame(() => card.scrollTo({ top: Math.max(0, moreBtn.offsetTop - 12), behavior: reduce ? 'auto' : 'smooth' }));
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', resize);
+  resize();
+  cur = target; prevE = cur; prevAlt = state(cur).alt;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

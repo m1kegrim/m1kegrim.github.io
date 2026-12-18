@@ -97,7 +97,13 @@ a{color:var(--ink)}
 .card-cta{align-self:stretch;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:var(--amber);color:var(--amber-ink);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
 .card-cta:hover{background:#F7B65C}
 .card-media{margin:-20px -22px 0;width:calc(100% + 44px);max-width:calc(100% + 44px);aspect-ratio:2/1;position:relative;overflow:hidden;background:#0D1524;border-bottom:1px solid var(--edge)}
-.card-media img,.card-media svg{display:block;width:100%;height:100%;object-fit:cover}
+.card-media img,.card-media svg,.card-media video{display:block;width:100%;height:100%;object-fit:cover}
+.card-media .fit-contain,.entry-shot .fit-contain{object-fit:contain}
+.gal-nav{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;background:rgba(5,8,14,.78);border:1px solid var(--edge)}
+.gal-nav[hidden]{display:none}
+.gal-nav button{appearance:none;background:none;border:0;color:var(--ink);width:32px;height:30px;padding:0;cursor:pointer;font-family:var(--mono);font-size:15px;line-height:1}
+.gal-nav button:hover,.gal-nav button:focus-visible{color:var(--amber)}
+.gal-nav span{min-width:34px;text-align:center;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .card-media figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink);background:linear-gradient(rgba(5,8,14,0),rgba(5,8,14,.86))}
 .more{border-top:1px solid var(--edge);padding-top:4px}
 .more-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -174,7 +180,9 @@ a{color:var(--ink)}
 .entry{display:grid;grid-template-columns:190px minmax(0,1fr) 260px;gap:14px 32px;padding-block:28px;border-top:1px solid var(--edge)}
 .entry:last-child{border-bottom:1px solid var(--edge)}
 .entry-meta{grid-column:1;grid-row:1 / span 2;display:grid;gap:4px;align-content:start;font-family:var(--mono);font-size:12px;letter-spacing:.1em}
-.entry-shot{grid-column:3;grid-row:1 / span 2;margin:0;aspect-ratio:4/3;max-width:100%;overflow:hidden;background:#0D1524;align-self:start}
+.entry-shot{grid-column:3;grid-row:1 / span 2;margin:0;aspect-ratio:4/3;max-width:100%;overflow:hidden;background:#0D1524;align-self:start;position:relative}
+.entry-shot video{display:block;width:100%;height:100%;object-fit:cover}
+.entry-shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink);background:linear-gradient(rgba(5,8,14,0),rgba(5,8,14,.86))}
 .entry-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .entry:hover .entry-shot img{transform:scale(1.03)}
 .entry-meta .code{color:var(--amber)}
@@ -317,23 +325,25 @@ a{color:var(--ink)}
           <div class="entry-meta"><span class="code">SECO · ORBIT</span><span class="date">Aug 2026 to present</span></div>
           <div class="entry-main">
             <h3>Purdue Space Program</h3>
-            <p class="entry-role">Propulsion test engineer</p>
+            <p class="entry-role">Propulsion test engineer · Responsible engineer for pressurization, igniter, pilot &amp; purge systems</p>
             <ul>
-              <li>Performed leak testing on a faulty purge valve to isolate the failure source.</li>
-              <li>Designed the upper tank support structure and ran wind load calculations to verify structural integrity.</li>
-              <li>Integrating the assembly onto the propellant tanks and contributing to engine mount design.</li>
+              <li>Served as test operator (TOP) for the team's first torch hot-fire.</li>
+              <li>Designed and built the LOX/fuel tank upper support structure at Zucrow Labs, verified it with wind load calculations, and oversaw installation of both tanks.</li>
+              <li>Fabricated and installed major tube runs for the test cell's CO<sub>2</sub> fire suppression system: cut, bent, AN-flared, routed, and supported.</li>
+              <li>Leak-tested a faulty purge valve on the test cell feed system and traced the leak to the valve's dome head.</li>
+              <li>Contributing to engine mount design for 2,500 lbf hot-fire testing, and CNC machined PSP test hardware, including the "Battleship" turbopump impeller.</li>
             </ul>
           </div>
-          <ul class="entry-tags"><li>Leak testing</li><li>Structures</li><li>Engine mount</li></ul>
-          <figure class="entry-shot"><img src="img/psp.jpg" alt="Michael in safety glasses drilling an aluminum part clamped in a vise in the Purdue Space Program shop" loading="lazy" style="object-position:50% 30%"></figure>
+          <ul class="entry-tags"><li>Hot-fire ops</li><li>Fluid systems</li><li>Structures</li></ul>
+          <figure class="entry-shot" data-gallery="psp"><img src="img/psp-hotfire.jpg" alt="Torch igniter firing horizontally from the black test stand inside the PSP test cell" loading="lazy"><figcaption>Torch hot-fire in the PSP test cell.</figcaption></figure>
         </li>
         <li class="entry">
-          <div class="entry-meta"><span class="code">PAYLOAD CHECK</span><span class="date">Sep 2025 to present</span></div>
+          <div class="entry-meta"><span class="code">PAYLOAD CHECK</span><span class="date">Sep 2025 to May 2026</span></div>
           <div class="entry-main">
-            <h3>SpaceX mentorship</h3>
-            <p class="entry-role">Starship CAD &amp; supply chain researcher · guided by a SpaceX supply engineer</p>
+            <h3>Turbopump design mentorship</h3>
+            <p class="entry-role">Independent project · mentored by a SpaceX supply engineer</p>
             <ul>
-              <li>Modeled a Raptor engine turbopump impeller in Fusion 360.</li>
+              <li>Modeled a Raptor-style turbopump impeller in Fusion 360 with design guidance from my mentor.</li>
               <li>Ran CFD and FEA on blade geometry to evaluate pump performance, stress, and manufacturability.</li>
               <li>Benchmarked aerospace suppliers on manufacturability and compiled findings into a technical portfolio.</li>
             </ul>
@@ -369,10 +379,10 @@ a{color:var(--ink)}
           <figure class="entry-shot"><img src="img/drone.jpg" alt="Michael soldering wiring on a quadcopter frame with orange motors" loading="lazy"></figure>
         </li>
         <li class="entry">
-          <div class="entry-meta"><span class="code">STAGE SEP</span><span class="date">Oct 2025 to present</span></div>
+          <div class="entry-meta"><span class="code">STAGE SEP</span><span class="date">Nov 2025 to Feb 2026</span></div>
           <div class="entry-main">
-            <h3>JAKTOOL</h3>
-            <p class="entry-role">Mechanical engineering mentee · Cranbury, NJ</p>
+            <h3>JAKTOOL internship</h3>
+            <p class="entry-role">Mechanical engineering intern · Cranbury, NJ</p>
             <ul>
               <li>Designed a needle penetration test stand in SolidWorks for a Johnson &amp; Johnson medical device program.</li>
               <li>Redesigned a needle for a J&amp;J stomach cancer drug to improve penetration performance.</li>
@@ -469,12 +479,12 @@ a{color:var(--ink)}
       metric:['Selected','80 / 3,000'], tags:['Fusion 360','CFD','Arduino'] },
     { code:'FAIRING SEP', short:'Fairing', t:208, alt:110, v:2400,
       title:'Raptor-style turbopump impeller',
-      role:'SpaceX mentorship · Starship CAD & supply chain research · Sep 2025 to present',
-      body:'Modeled a turbopump impeller in Fusion 360 under the guidance of a SpaceX supply engineer, then ran CFD and FEA on the blade geometry to evaluate performance, stress, and manufacturability.',
+      role:'Independent project · Mentored by a SpaceX supply engineer · Sep 2025 to May 2026',
+      body:'A mentorship project, not a SpaceX role. I modeled a Raptor-style turbopump impeller in Fusion 360 with design guidance from my mentor, then ran CFD and FEA on the blade geometry to evaluate performance, stress, and manufacturability.',
       metric:['Analysis','CFD + FEA'], tags:['Turbomachinery','Fusion 360','FEA'] },
     { code:'STAGE 2 BURN', short:'Stage 2', t:280, alt:140, v:3600,
       title:'Medical and defense tooling',
-      role:'JAKTOOL · Mechanical engineering mentee · Oct 2025 to present',
+      role:'JAKTOOL internship · Mechanical engineering intern · Nov 2025 to Feb 2026',
       body:'Designed a needle penetration test stand in SolidWorks for a Johnson & Johnson device program and redesigned the needle for better penetration. Also designed a casing shelf to raise anti-drone ammunition production for the U.S. Army.',
       metric:['CAD','SolidWorks'], tags:['Test stands','DFM','Med devices'] },
     { code:'PAYLOAD CHECK', short:'Payload', t:390, alt:170, v:5600,
@@ -484,12 +494,24 @@ a{color:var(--ink)}
       metric:['Calls run','100+'], tags:['Thermal imaging','Fusion 360','Fireground'] },
     { code:'SECO · ORBIT', short:'Orbit', t:522, alt:200, v:7800,
       title:'Purdue Space Program',
-      role:'Propulsion test engineer · Aug 2026 to present',
-      body:'Leak tested a faulty purge valve to isolate the failure, designed the upper tank support structure and verified it with wind load calculations, and am now integrating it onto the propellant tanks while contributing to the engine mount.',
-      metric:['Status','Nominal orbit'], tags:['Leak testing','Structures','Engine mount'], cta:true }
+      role:'Propulsion test engineer · Responsible engineer, pressurization, igniter, pilot & purge · Aug 2026 to present',
+      body:'I was test operator for the team\'s first torch hot-fire. Before that I designed and built the upper support structure for the LOX and fuel tanks, and cut, bent, and flared tube runs for the test cell\'s CO2 fire suppression system.',
+      metric:['Status','Nominal orbit'], tags:['Hot-fire ops','Fluid systems','Structures'], cta:true }
   ];
   const N = EVENTS.length - 1;
 
+  const PSP_MEDIA = [
+    { video:'img/psp-hotfire.mp4', poster:'img/psp-hotfire.jpg', cap:'Torch hot-fire in the PSP test cell.',
+      alt:'Torch igniter firing horizontally from the black test stand inside the PSP test cell' },
+    { img:'img/psp-team.jpg', pos:'50% 40%', cap:'The team in the test cell, torch mounted on the stand.',
+      alt:'Propulsion test team members gathered in the test cell around a black test stand with a bolted circular flange' },
+    { img:'img/psp-tanks.jpg', fit:'contain', cap:'The LOX and fuel tanks after installation at Zucrow.',
+      alt:'Team members posing with two tall stainless propellant tanks mounted upright on black stands outside the test cell' },
+    { img:'img/psp-control.jpg', pos:'50% 45%', cap:'In the control room, live sensor data and test cell cameras up.',
+      alt:'Three team members in the control room in front of monitors showing a P&ID, live data plots, and test cell camera feeds' },
+    { img:'img/psp.jpg', pos:'50% 28%', cap:'Drilling aluminum hardware in the PSP shop.',
+      alt:'Michael in safety glasses drilling an aluminum part clamped in a vise in the Purdue Space Program shop' }
+  ];
   const EXTRA = {
     'PRE-LAUNCH': {
       body:'I design, test, and build hardware that flies. Each event in this ascent is a project, and they get bigger the higher you go. Press Launch, scroll, or turn on Autopilot to fly through it.',
@@ -532,7 +554,7 @@ a{color:var(--ink)}
       tools:'Fusion 360, CFD, Arduino, 3D printing' },
     'FAIRING SEP': {
       details:[
-        'Modeled a Raptor engine turbopump impeller in Fusion 360, guided by a SpaceX supply engineer.',
+        'Modeled a Raptor-style turbopump impeller in Fusion 360 with design guidance from my mentor, a SpaceX supply engineer.',
         'Ran CFD and FEA on blade geometry to evaluate pump performance, stress, and manufacturability.',
         'Benchmarking aerospace suppliers on manufacturability and compiling the findings into a technical portfolio.'
       ],
@@ -557,14 +579,16 @@ a{color:var(--ink)}
       ],
       tools:'Fusion 360, thermal imaging, drone electronics, soldering' },
     'SECO · ORBIT': {
-      img:'img/psp.jpg', pos:'50% 28%', cap:'Drilling aluminum hardware in the PSP shop.',
-      imgAlt:'Michael in safety glasses drilling an aluminum part clamped in a vise in the Purdue Space Program shop',
+      media: PSP_MEDIA,
       details:[
-        'Performed leak testing on a faulty purge valve to isolate the failure source.',
-        'Designed the upper tank support structure and ran wind load calculations to verify structural integrity.',
-        'Integrating the assembly onto the propellant tanks and contributing to engine mount design.'
+        'Served as test operator (TOP) for the team\'s first torch hot-fire.',
+        'Designed and built the LOX/fuel tank upper support structure at Zucrow Labs, verified it with wind load calculations, and oversaw installation of both tanks.',
+        'Fabricated and installed major tube runs for the test cell\'s CO2 fire suppression system: cut, bent, AN-flared, routed, and supported.',
+        'Leak-tested a faulty purge valve on the test cell feed system and traced the leak to the valve\'s dome head.',
+        'Contributing to engine mount design for 2,500 lbf hot-fire testing.',
+        'CNC machined PSP test hardware, including the "Battleship" turbopump impeller.'
       ],
-      tools:'Leak testing, structural analysis, fabrication' }
+      tools:'Hot-fire operations, tube fabrication, structural analysis, CNC machining' }
   };
   EVENTS.forEach(ev => Object.assign(ev, EXTRA[ev.code] || {}));
   // Flight phases stay fixed; projects are ranked so the ascent builds to the best one at orbit.
@@ -612,6 +636,44 @@ a{color:var(--ink)}
 
   const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Photo/video gallery for a figure: reuses its <img> and caption, adds a looping muted video and prev/next controls.
+  function makeGallery(fig, imgEl, capEl){
+    const vid = document.createElement('video');
+    vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'metadata'; vid.hidden = true;
+    ['muted', 'loop', 'playsinline'].forEach(a => vid.setAttribute(a, ''));
+    if (reduce) vid.controls = true;
+    fig.insertBefore(vid, capEl);
+    const nav = document.createElement('div'); nav.className = 'gal-nav'; nav.hidden = true;
+    const mk = (txt, label, step) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', label);
+      b.addEventListener('click', e => { e.stopPropagation(); if (!items.length) return; idx = (idx + step + items.length) % items.length; draw(); });
+      return b;
+    };
+    const count = document.createElement('span');
+    let items = [], idx = 0, visible = true;
+    nav.append(mk('\u2039', 'Previous photo', -1), count, mk('\u203A', 'Next photo', 1));
+    fig.append(nav);
+    const play = () => { if (!reduce && visible && !vid.hidden) vid.play().catch(() => {}); };
+    function draw(){
+      const it = items[idx];
+      if (it.video) {
+        imgEl.hidden = true; vid.hidden = false;
+        if (vid.getAttribute('src') !== it.video) { vid.poster = it.poster || ''; vid.src = it.video; }
+        vid.setAttribute('aria-label', it.alt || ''); play();
+      } else {
+        vid.pause(); vid.hidden = true; imgEl.hidden = false;
+        imgEl.src = it.img; imgEl.alt = it.alt || ''; imgEl.style.objectPosition = it.pos || '50% 50%';
+        imgEl.classList.toggle('fit-contain', it.fit === 'contain');
+      }
+      capEl.textContent = it.cap || '';
+      count.textContent = (idx + 1) + ' / ' + items.length;
+    }
+    return {
+      show(list){ items = list; idx = 0; nav.hidden = list.length < 2; draw(); },
+      clear(){ if (!items.length) return; items = []; vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true; nav.hidden = true; imgEl.classList.remove('fit-contain'); },
+      setVisible(v){ visible = v; if (v) play(); else vid.pause(); }
+    };
+  }
   const canvas = $('sky'), ctx = canvas.getContext('2d');
   const flight = $('flight'), hud = $('hud'), topbar = $('topbar'), card = $('card');
 
@@ -1068,6 +1130,13 @@ a{color:var(--ink)}
   
 
   let activeIdx = -1, swapTimer = 0;
+  const cardGal = makeGallery($('cMedia'), $('cImg'), $('cCap'));
+  const logFig = document.querySelector('[data-gallery="psp"]');
+  if (logFig) {
+    const logGal = makeGallery(logFig, logFig.querySelector('img'), logFig.querySelector('figcaption'));
+    logGal.show(PSP_MEDIA); logGal.setVisible(false);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => logGal.setVisible(e.isIntersecting)), { threshold: 0.25 }).observe(logFig);
+  }
   function fillCard(ev){
     $('cCode').textContent = `${ev.code} · ${ev.alt} KM`;
     $('cTime').textContent = fmtT(ev.t);
@@ -1079,6 +1148,12 @@ a{color:var(--ink)}
     if ($('cTags')) $('cTags').replaceChildren(...ev.tags.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
     $('cCta').hidden = !ev.cta;
     const media = $('cMedia'), img = $('cImg');
+    if (ev.media) {
+      if (IMPELLER.parentNode) IMPELLER.remove();
+      media.hidden = false; cardGal.show(ev.media);
+      return finishCard(ev);
+    }
+    cardGal.clear();
     if (ev.img) {
       img.hidden = false; img.src = ev.img; img.alt = ev.imgAlt || ''; img.style.objectPosition = ev.pos || '50% 50%';
       if (IMPELLER.parentNode) IMPELLER.remove();
@@ -1088,6 +1163,9 @@ a{color:var(--ink)}
       media.insertBefore(IMPELLER, $('cCap'));
       $('cCap').textContent = ev.cap || ''; media.hidden = false;
     } else { media.hidden = true; }
+    finishCard(ev);
+  }
+  function finishCard(ev){
     $('cList').replaceChildren(...(ev.details || []).map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
     const tools = $('cTools'); tools.replaceChildren();
     if (ev.tools) { const k = document.createElement('span'); k.textContent = 'Tools'; tools.append(k, document.createTextNode(ev.tools)); }
@@ -1122,7 +1200,7 @@ a{color:var(--ink)}
     target = clamp(y / flightRange()) * N;
     const end = flight.offsetTop + flightRange();
     const gone = window.scrollY > end + window.innerHeight * 0.35;
-    if (gone !== hudGone) { hudGone = gone; hud.classList.toggle('gone', gone); }
+    if (gone !== hudGone) { hudGone = gone; hud.classList.toggle('gone', gone); cardGal.setVisible(!gone); }
     topbar.classList.toggle('solid', window.scrollY > end + window.innerHeight * 0.55);
   }
 

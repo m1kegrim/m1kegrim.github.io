@@ -1,0 +1,92 @@
+{
+ "note": "Every layer uses the same 2400x1080 stage. x,y = top left corner of the image. Draw in this order.",
+ "stage": [
+  2400,
+  1080
+ ],
+ "layers": [
+  {
+   "file": "title-back.webp",
+   "x": 0,
+   "y": 0,
+   "w": 2400,
+   "h": 1080
+  },
+  {
+   "file": "title-charon.webp",
+   "x": 1261,
+   "y": 0,
+   "w": 591,
+   "h": 990
+  },
+  {
+   "file": "title-mist.webp",
+   "x": 705,
+   "y": 642,
+   "w": 1695,
+   "h": 438
+  },
+  {
+   "file": "title-ground.webp",
+   "x": 0,
+   "y": 560,
+   "w": 2400,
+   "h": 520
+  },
+  {
+   "file": "title-chips.webp",
+   "x": 574,
+   "y": 422,
+   "w": 426,
+   "h": 359
+  },
+  {
+   "file": "title-boulder.webp",
+   "x": 924,
+   "y": 493,
+   "w": 410,
+   "h": 379,
+   "centre": [
+    1130,
+    676
+   ],
+   "radius": 197
+  },
+  {
+   "file": "title-coins.webp",
+   "x": 605,
+   "y": 347,
+   "w": 724,
+   "h": 511
+  }
+ ],
+ "logo": {
+  "file": "logo.webp",
+  "x": 490,
+  "y": 60,
+  "w": 700,
+  "h": 223
+ },
+ "calm": [
+  {
+   "what": "buttons, on the dark hill",
+   "x": 480,
+   "y": 905,
+   "w": 1440,
+   "h": 160
+  },
+  {
+   "what": "side column left",
+   "x": 40,
+   "y": 640,
+   "w": 560,
+   "h": 400
+  }
+ ],
+ "safe4x3": [
+  480,
+  0,
+  1440,
+  1080
+ ]
+}

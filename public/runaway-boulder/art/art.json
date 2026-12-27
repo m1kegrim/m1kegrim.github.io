@@ -1,0 +1,518 @@
+{
+ "skins": {
+  "cell": 168,
+  "cols": 8,
+  "frames": 32,
+  "r": 45,
+  "centre": [
+   84,
+   84
+  ],
+  "order": "same as rock.webp",
+  "list": {
+   "styx": {
+    "file": "skin_styx.webp",
+    "tier": "common"
+   },
+   "limestone": {
+    "file": "skin_limestone.webp",
+    "tier": "common"
+   },
+   "slate": {
+    "file": "skin_slate.webp",
+    "tier": "common"
+   },
+   "pumice": {
+    "file": "skin_pumice.webp",
+    "tier": "common"
+   },
+   "talos": {
+    "file": "skin_talos.webp",
+    "tier": "rare"
+   },
+   "amphora": {
+    "file": "skin_amphora.webp",
+    "tier": "rare"
+   },
+   "obsidian": {
+    "file": "skin_obsidian.webp",
+    "tier": "rare"
+   },
+   "paros": {
+    "file": "skin_paros.webp",
+    "tier": "rare"
+   },
+   "nemean": {
+    "file": "skin_nemean.webp",
+    "tier": "rare"
+   },
+   "omphalos": {
+    "file": "skin_omphalos.webp",
+    "tier": "epic"
+   },
+   "cyclops": {
+    "file": "skin_cyclops.webp",
+    "tier": "epic"
+   },
+   "labyrinth": {
+    "file": "skin_labyrinth.webp",
+    "tier": "epic"
+   },
+   "selene": {
+    "file": "skin_selene.webp",
+    "tier": "epic"
+   },
+   "helios": {
+    "file": "skin_helios.webp",
+    "tier": "legendary"
+   },
+   "argus": {
+    "file": "skin_argus.webp",
+    "tier": "legendary"
+   },
+   "discord": {
+    "file": "skin_discord.webp",
+    "tier": "legendary"
+   },
+   "pomegranate": {
+    "file": "skin_pomegranate.webp",
+    "tier": "prize"
+   },
+   "python": {
+    "file": "skin_python.webp",
+    "tier": "prize"
+   },
+   "atlas": {
+    "file": "skin_atlas.webp",
+    "tier": "prize"
+   },
+   "marathon": {
+    "file": "skin_marathon.webp",
+    "tier": "common"
+   },
+   "salt": {
+    "file": "skin_salt.webp",
+    "tier": "common"
+   },
+   "charcoal": {
+    "file": "skin_charcoal.webp",
+    "tier": "common"
+   },
+   "mossy": {
+    "file": "skin_mossy.webp",
+    "tier": "common"
+   },
+   "athena": {
+    "file": "skin_athena.webp",
+    "tier": "rare"
+   },
+   "ariadne": {
+    "file": "skin_ariadne.webp",
+    "tier": "rare"
+   },
+   "mosaic": {
+    "file": "skin_mosaic.webp",
+    "tier": "rare"
+   },
+   "hydria": {
+    "file": "skin_hydria.webp",
+    "tier": "rare"
+   },
+   "trojan": {
+    "file": "skin_trojan.webp",
+    "tier": "rare"
+   },
+   "medusa": {
+    "file": "skin_medusa.webp",
+    "tier": "epic"
+   },
+   "hephaestus": {
+    "file": "skin_hephaestus.webp",
+    "tier": "epic"
+   },
+   "nyx": {
+    "file": "skin_nyx.webp",
+    "tier": "epic"
+   },
+   "ouroboros": {
+    "file": "skin_ouroboros.webp",
+    "tier": "legendary"
+   },
+   "golden": {
+    "file": "skin_golden.webp",
+    "tier": "legendary"
+   }
+  }
+ },
+ "marks": {
+  "note": "see-through, same grid as skins, draw over any skin with the same frame",
+  "bits": [
+   1,
+   2,
+   4,
+   8
+  ]
+ },
+ "files": {
+  "panel_dark": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "panel_paper": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "frame": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "card_common": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "rays_common": {
+   "w": 512,
+   "h": 512
+  },
+  "card_rare": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "rays_rare": {
+   "w": 512,
+   "h": 512
+  },
+  "card_epic": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "rays_epic": {
+   "w": 512,
+   "h": 512
+  },
+  "card_legendary": {
+   "w": 192,
+   "h": 192,
+   "slice": 48
+  },
+  "rays_legendary": {
+   "w": 512,
+   "h": 512
+  },
+  "btn_red": {
+   "w": 192,
+   "h": 96,
+   "slice": 32
+  },
+  "btn_gold": {
+   "w": 192,
+   "h": 96,
+   "slice": 32
+  },
+  "btn_plain": {
+   "w": 192,
+   "h": 96,
+   "slice": 32
+  },
+  "btn_off": {
+   "w": 192,
+   "h": 96,
+   "slice": 32
+  },
+  "ic_play": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_store": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_boulders": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_daily": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_missions": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_settings": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_close": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_back": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_lock": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_check": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_jar": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_clock": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_ad": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_star": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_gift": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_trophy": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_sound": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_music": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_vibration": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_info": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_restore": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_revive": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_upgrades": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_depths": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_chest": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_mute": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_collection": {
+   "w": 96,
+   "h": 96
+  },
+  "ic_card": {
+   "w": 96,
+   "h": 96
+  },
+  "icons": {
+   "w": 672,
+   "h": 384,
+   "cell": 96,
+   "at": {
+    "play": [
+     0,
+     0
+    ],
+    "store": [
+     96,
+     0
+    ],
+    "boulders": [
+     192,
+     0
+    ],
+    "daily": [
+     288,
+     0
+    ],
+    "missions": [
+     384,
+     0
+    ],
+    "settings": [
+     480,
+     0
+    ],
+    "close": [
+     576,
+     0
+    ],
+    "back": [
+     0,
+     96
+    ],
+    "lock": [
+     96,
+     96
+    ],
+    "check": [
+     192,
+     96
+    ],
+    "jar": [
+     288,
+     96
+    ],
+    "clock": [
+     384,
+     96
+    ],
+    "ad": [
+     480,
+     96
+    ],
+    "star": [
+     576,
+     96
+    ],
+    "gift": [
+     0,
+     192
+    ],
+    "trophy": [
+     96,
+     192
+    ],
+    "sound": [
+     192,
+     192
+    ],
+    "music": [
+     288,
+     192
+    ],
+    "vibration": [
+     384,
+     192
+    ],
+    "info": [
+     480,
+     192
+    ],
+    "restore": [
+     576,
+     192
+    ],
+    "revive": [
+     0,
+     288
+    ],
+    "upgrades": [
+     96,
+     288
+    ],
+    "depths": [
+     192,
+     288
+    ],
+    "chest": [
+     288,
+     288
+    ],
+    "mute": [
+     384,
+     288
+    ],
+    "collection": [
+     480,
+     288
+    ],
+    "card": [
+     576,
+     288
+    ]
+   }
+  },
+  "apple": {
+   "w": 128,
+   "h": 128
+  },
+  "obol": {
+   "w": 128,
+   "h": 128
+  },
+  "shard": {
+   "w": 128,
+   "h": 128
+  },
+  "jar": {
+   "w": 1920,
+   "h": 640,
+   "cell": 320,
+   "cols": 6,
+   "frames": 12,
+   "foot": [
+    160,
+    278
+   ],
+   "use": "0 to 3 sealed and shaking (loop), 4 to 7 cracking, 8 lid off, 9 to 11 burst; put the boulder at the middle of 9 to 11"
+  },
+  "drachma": {
+   "w": 112,
+   "h": 109
+  },
+  "pack_1": {
+   "w": 320,
+   "h": 250,
+   "use": "store pack drachmas_1; all six stand on the same line, y 246"
+  },
+  "pack_2": {
+   "w": 320,
+   "h": 250,
+   "use": "store pack drachmas_2; all six stand on the same line, y 246"
+  },
+  "pack_3": {
+   "w": 320,
+   "h": 250,
+   "use": "store pack drachmas_3; all six stand on the same line, y 246"
+  },
+  "pack_4": {
+   "w": 320,
+   "h": 250,
+   "use": "store pack drachmas_4; all six stand on the same line, y 246"
+  },
+  "pack_5": {
+   "w": 320,
+   "h": 250,
+   "use": "store pack drachmas_5; all six stand on the same line, y 246"
+  },
+  "pack_6": {
+   "w": 320,
+   "h": 250,
+   "use": "store pack drachmas_6; all six stand on the same line, y 246"
+  }
+ }
+}

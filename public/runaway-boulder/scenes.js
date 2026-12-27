@@ -12,7 +12,7 @@ const A={
  watchB:['cut/sis_watchB.webp',6,6,296,499,0.1893,0.9825,290.0],
  reliefB:['cut/sis_reliefB.webp',8,4,512,491,0.3786,0.9593,279.6],
  lookB:['cut/sis_lookB.webp',6,3,499,322,0.3588,0.8921,290.0],
- face:['cut/face.webp',24,5,400,400,.5,.5,1,156],pushBig:['cut/sis_push_big.webp',8,4,440,409,.6029,.9949,260],watchBig:['cut/sis_watch_big.webp',6,6,259,446,.1748,.9819,260],reliefBig:['cut/sis_relief_big.webp',8,4,480,456,.3818,.9582,260],lookBig:['cut/sis_look_big.webp',6,3,449,288,.3614,.8921,260],push:['sis_push.webp',8,4,191,178,.5993,.9845,110],heave:['sis_heave.webp',6,6,247,180,.4472,.9735,110],stumble:['sis_stumble.webp',4,4,137,171,.0764,.9371,110],watch:['sis_watch.webp',6,6,115,192,.1953,.9752,110],relief:['sis_relief.webp',8,4,207,198,.379,.97,110],
+ face:['cut/face.webp',7,4,500,500,.5,.5,1,230.3],pushBig:['cut/sis_push_big.webp',8,4,440,409,.6029,.9949,260],watchBig:['cut/sis_watch_big.webp',6,6,259,446,.1748,.9819,260],reliefBig:['cut/sis_relief_big.webp',8,4,480,456,.3818,.9582,260],lookBig:['cut/sis_look_big.webp',6,3,449,288,.3614,.8921,260],push:['sis_push.webp',8,4,191,178,.5993,.9845,110],heave:['sis_heave.webp',6,6,247,180,.4472,.9735,110],stumble:['sis_stumble.webp',4,4,137,171,.0764,.9371,110],watch:['sis_watch.webp',6,6,115,192,.1953,.9752,110],relief:['sis_relief.webp',8,4,207,198,.379,.97,110],
  soil:['ground_shallows.webp'],sky1:['bg/shallows_sky.webp'],sleep:['bg/shallows_sleep.webp'],gate:['bg/shallows_gate.webp'],mist:['bg/mist_pale.webp']
 };
 const pics={},held=new Set();
@@ -32,7 +32,11 @@ function stone(x,y,R,roll,face,lean=0){
  if(face==null){const i=pic('stone');if(!i)return;const f=((Math.round(roll/TAU*48)%48)+48)%48,z=R*k/117*250;c.drawImage(i,f%8*250,(f>>3)*250,250,250,X(x)-z/2,Y(y)-z/2,z,z)}
  else{const n=face.sheet||'wake',i=pic(n);if(!i)return;const q=A[n],w=q[3],r=q[8]||89.9,z=R*k/r*w,f=face.f|0;c.save();c.translate(X(x),Y(y));c.rotate(lean);c.drawImage(i,f%q[2]*w,Math.floor(f/q[2])*w,w,w,-z/2,-z/2,z,z);c.restore()}}
 // far pictures. par 0 = fixed to the screen, 1 = in the world
-function sky(n,par=.03,drop=0,zoom=1){const i=pic(n);if(!i)return;const h=H*1.12*zoom,w=h*i.width/i.height;let x=-((cx*par*k+w*50)%w);const y=(H-h)/2+cy*k*par*.6+drop*H;for(;x<W;x+=w)c.drawImage(i,x,y,w+1,h)}
+const kept=new Map();function still(id,w,h,solid){let q=kept.get(id);if(!q||q.v.width!=w||q.v.height!=h){const v=document.createElement('canvas');v.width=w;v.height=h;q={v,g:v.getContext('2d',{alpha:!solid})};kept.set(id,q)}return q}
+const letGo=()=>{for(const q of kept.values())q.v.width=q.v.height=0;kept.clear()};
+function sky(n,par=.03,drop=0,zoom=1){const i=pic(n);if(!i)return;const h=H*1.12*zoom,w=h*i.width/i.height;let x=-((cx*par*k+w*50)%w);const y=(H-h)/2+cy*k*par*.6+drop*H;
+ const m=Math.ceil(W*.06),q=still('sky'+n+zoom,W+2*m,Math.ceil(H*1.02)+2*m,true);if(q.i!==i||q.h0!=h||Math.abs(x-q.x)>m/2||Math.abs(y-q.y)>m/2){q.i=i;q.h0=h;q.x=x;q.y=y;q.g.imageSmoothingQuality='medium';q.g.fillStyle='#120a0a';q.g.fillRect(0,0,q.v.width,q.v.height);for(let z=x+m-w*Math.ceil((x+m)/w);z<W+2*m;z+=w)q.g.drawImage(i,z,y+m,w+1,h)}
+ c.drawImage(q.v,Math.round(x-q.x)-m,Math.round(y-q.y)-m)}
 function far(n,x,y,wide,par,a=1){const i=pic(n);if(!i)return;const kk=mix(H/22,k,par),w=wide*kk,h=w*i.height/i.width;c.globalAlpha=a;c.drawImage(i,W/2+(x-cx*par)*kk-w/2,H/2-(y-cy*par)*kk-h,w,h);c.globalAlpha=1}
 function shaft(x,w,a,lean=.35){const g=c.createLinearGradient(0,0,0,H*.9);g.addColorStop(0,`rgba(255,238,205,${a})`);g.addColorStop(1,'rgba(255,238,205,0)');c.fillStyle=g;const p=W*x,q=W*w;c.beginPath();c.moveTo(p,0);c.lineTo(p+q,0);c.lineTo(p+q*1.7-H*lean,H*.9);c.lineTo(p-H*lean,H*.9);c.fill()}
 function mist(n,y,a,sp,h=5){const i=pic(n);if(!i)return;const hh=h*k,w=hh*i.width/i.height;let x=-((((cx*k*.5+T*sp*k)%w)+w)%w);c.globalAlpha=a;for(;x<W;x+=w)c.drawImage(i,x,Y(y)-hh/2,w+1,hh);c.globalAlpha=1}
@@ -57,7 +61,8 @@ function motes(n,a=.5,up=.12,col='#f4e3bd'){c.fillStyle=col;for(let j=0;j<n;j++)
 function streaks(a,ang=0){if(a<=0)return;c.save();c.translate(W/2,H/2);c.rotate(ang);c.strokeStyle='#f0e2be';for(let j=0;j<26;j++){const y=(hs(j,9)-.5)*H*1.3,L=W*(.12+.3*hs(j,8)),x=W*.9-((T*(1.8+hs(j,7))*W+hs(j,6)*W*2)%(W*2));c.globalAlpha=a*(.25+.5*hs(j,5));c.lineWidth=Math.max(1,H/420*(.5+hs(j,4)));c.beginPath();c.moveTo(x,y);c.lineTo(x+L,y);c.stroke()}c.restore();c.globalAlpha=1}
 const tint=(col,a)=>{if(a<=0)return;c.globalAlpha=a;c.fillStyle=col;c.fillRect(-W*.05,-H*.05,W*1.1,H*1.1);c.globalAlpha=1};
 const mul=(col,a=1)=>{c.save();c.globalCompositeOperation='multiply';tint(col,a);c.restore()};
-function vignette(a=.75){const r=Math.hypot(W,H)/2,g=c.createRadialGradient(W/2,H/2,r*.45,W/2,H/2,r);g.addColorStop(0,'rgba(18,9,9,0)');g.addColorStop(1,`rgba(18,9,9,${a})`);c.fillStyle=g;c.fillRect(-W*.05,-H*.05,W*1.1,H*1.1)}
+function vignette(a=.75){const m=Math.ceil(W*.05),e=Math.ceil(H*.05),q=still('dark',W+2*m,H+2*e);if(q.a!==a){q.a=a;q.g.setTransform(1,0,0,1,0,0);q.g.clearRect(0,0,q.v.width,q.v.height);q.g.setTransform(1,0,0,1,m,e);corners(q.g,a)}c.drawImage(q.v,-m,-e)}
+function corners(c,a){const r=Math.hypot(W,H)/2,g=c.createRadialGradient(W/2,H/2,r*.45,W/2,H/2,r);g.addColorStop(0,'rgba(18,9,9,0)');g.addColorStop(1,`rgba(18,9,9,${a})`);c.fillStyle=g;c.fillRect(-W*.05,-H*.05,W*1.1,H*1.1)}
 function glow(x,y,r,col,a){if(a<=0)return;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;const g=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),r*k);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(X(x)-r*k,Y(y)-r*k,2*r*k,2*r*k);c.restore()}
 function shake(t,a){if(t<0)return;const d=a*Math.exp(-t*5)*k,z=1+2.2*d/Math.min(W,H);c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2+Math.sin(t*71)*d,-H/2+Math.cos(t*57)*d)}   // a hair larger while it shakes, so no edge of a picture ever shows
 // a dark spike of rock close to the lens: from the floor (h>0) or the roof (h<0). par > 1 passes faster than the world
@@ -112,8 +117,8 @@ const tall=()=>H>W,V=(a,b)=>tall()?b:a;             // V(wide screen, upright ph
 // shot starts
 const S1=3.6,S2=9.2,S3=12.4,S4=18.2,G1=22.2,G2=27.4,G3=30.4,S5=36.2,S6=42.6,S7=50.2,S8=54.2,S9=62,OE=65.6,HW=3.9;   // G1..G3: Persephone. HW: Hades strikes the floor, seconds into his part
 Object.assign(A,{press:['cut/sis_press.webp',32,6,319,325,0.6206,0.9960,195],strain:['cut/sis_strain.webp',10,3,537,404,0.5803,1.4348,360],slip:['cut/sis_slip.webp',24,6,281,400,0.8772,0.8234,190],shove:['cut/sis_shove.webp',18,5,359,353,0.6086,0.9245,190],sits:['cut/sis_sits.webp',14,5,362,386,0.3405,0.9209,215],
- act:['cut/face_act.webp',20,5,400,400,.5,.5,1,157.1],rockB:['cut/rock_big.webp'],hadesO:['cut/hades_one.webp',1,1,582,764,.3775,.9686,86.3],hdim:['cut/hades_dim.webp'],
- fist:['cut/zeus_fist.webp'],blue:['cut/sky_blue.webp'],red:['cut/sky_red.webp'],green:['cut/sky_green.webp'],pale:['cut/sky_pale.webp'],stack:['cut/fg_stack.webp'],slam:['cut/hades_slam.webp',13,5,382,393,.5583,.9538,40],gwat:['cut/god_watch.webp',16,6,307,547,.2622,.9671,150],gtou:['cut/god_touch.webp',14,5,430,542,.4733,.9668,150],gfac:['cut/god_face4.webp',4,4,423,601,.4596,.3767,1],chain:['cut/fg_chain.webp'],pill:['cut/fg_pillar.webp']});
+ act:['cut/face_act.webp',20,5,400,400,.5,.5,1,185.5],rockB:['cut/rock_big.webp'],hadesO:['cut/hades_one.webp',1,1,582,764,.3775,.9686,86.3],hdim:['cut/hades_dim.webp'],
+ fist:['cut/zeus_fist.webp'],blue:['cut/sky_blue.webp'],red:['cut/sky_red.webp'],green:['cut/sky_green.webp'],pale:['cut/sky_pale.webp'],stack:['cut/fg_stack.webp'],slam:['cut/hades_slam.webp',13,5,382,393,.5583,.9538,40],gwat:['cut/god_watch.webp',16,6,321,539,.2601,.9759,150],gtou:['cut/god_touch.webp',14,5,394,483,.4651,.9733,135],gfac:['cut/god_face4.webp',4,4,559,791,.3292,.2453,1],chain:['cut/fg_chain.webp'],pill:['cut/fg_pillar.webp']});
 // ---- depth: things that pass close to the lens, and light in the air behind and in front of him
 const near=(n,x,y,wide,par,sway=0)=>{const i=pic(n);if(!i)return;const kk=mix(H/22,k,par),w=wide*kk,h=w*i.height/i.width;c.save();c.translate(W/2+(x-cx*par)*kk,H/2-(y-cy*par)*kk);c.rotate(sway);c.drawImage(i,-w/2,n=='chain'?0:-h,w,h);c.restore()};
 const beam=(x,w,a,col='255,232,190',lean=.42)=>{const b=a*.30*(.86+.14*Math.sin(T*.9+x*7));c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(0,0,0,H*.95);g.addColorStop(0,`rgba(${col},${b})`);g.addColorStop(.6,`rgba(${col},${b*.45})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;for(const q of[1.25,1,.78,.56,.34]){const m=W*x,s=Math.max(W,H*.8)*w*q;c.beginPath();c.moveTo(m-s*.3,0);c.lineTo(m+s*.3,0);c.lineTo(m+s-H*lean,H*.95);c.lineTo(m-s-H*lean,H*.95);c.fill()}c.restore()};
@@ -197,11 +202,11 @@ draw(t){GR=hill;
   motes(14,.5);vignette(.8);cap(t,G1+.8,G3-.2,'The goddess Persephone felt sorry for him')}
  else if(t<G3){ // her face
   const u=t-G2,hw=H-2*bar,e=sm(u/3);view(0,0,8);hall('blue',.02);beam(V(.40,.34),.30,.34,'190,205,255');mul('#5d6186',.62);
-  const h=Math.max(hw*V(1,.86)*mix(.94,.985,e),0),z=h/601,f=u<.35?0:u<.75?1:u<1.15?2:3,ox=W*V(.55,.52)-z*211-W*.012*e,oy=H-bar-h+hw*.012*Math.sin(T*1.5)+hw*.02,i=pic('gfac');
-  {const gx=ox+z*140,gy=oy+z*190,g=c.createRadialGradient(gx,gy,0,gx,gy,hw*.75);g.addColorStop(0,'rgba(200,180,240,.34)');g.addColorStop(1,'rgba(200,180,240,0)');c.save();c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}
-  if(i){c.drawImage(i,f*423,0,423,601,ox,oy,423*z,601*z);
+  const h=Math.max(hw*V(1,.86)*mix(.94,.985,e),0),z=h/791,f=u<.35?0:u<.75?1:u<1.15?2:3,ox=W*V(.55,.52)-z*279.5-W*.012*e,oy=H-bar-h+hw*.012*Math.sin(T*1.5)+hw*.02,i=pic('gfac');
+  {const gx=ox+z*184,gy=oy+z*250,g=c.createRadialGradient(gx,gy,0,gx,gy,hw*.75);g.addColorStop(0,'rgba(200,180,240,.34)');g.addColorStop(1,'rgba(200,180,240,0)');c.save();c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}
+  if(i){c.drawImage(i,f*559,0,559,791,ox,oy,559*z,791*z);
    // one tear
-   const q=cl((u-1.3)/1.5);if(q>0){const v=q*q,x=ox+z*(127-9*v),y=oy+z*(211+58*v),r=z*3.7*cl(q*5);c.strokeStyle='rgba(235,245,255,.75)';c.lineWidth=z*1.5;c.lineCap='round';c.beginPath();c.moveTo(ox+z*127,oy+z*210);c.quadraticCurveTo(ox+z*126,oy+z*(210+29*v),x,y);c.stroke();c.fillStyle='#eef6ff';c.strokeStyle=INK;c.lineWidth=z*1.1;c.beginPath();c.moveTo(x,y-r*2);c.quadraticCurveTo(x+r*1.25,y,x,y+r*1.1);c.quadraticCurveTo(x-r*1.25,y,x,y-r*2);c.fill();c.stroke();c.lineCap='butt'}}
+   const q=cl((u-1.3)/1.5),y9=z*1.316;if(q>0){const v=q*q,x=ox+y9*(127-9*v),y=oy+y9*(211+58*v),r=y9*3.7*cl(q*5);c.strokeStyle='rgba(235,245,255,.75)';c.lineWidth=y9*1.5;c.lineCap='round';c.beginPath();c.moveTo(ox+y9*127,oy+y9*210);c.quadraticCurveTo(ox+y9*126,oy+y9*(210+29*v),x,y);c.stroke();c.fillStyle='#eef6ff';c.strokeStyle=INK;c.lineWidth=y9*1.1;c.beginPath();c.moveTo(x,y-r*2);c.quadraticCurveTo(x+r*1.25,y,x,y+r*1.1);c.quadraticCurveTo(x-r*1.25,y,x,y-r*2);c.fill();c.stroke();c.lineCap='butt'}}
   vignette(.7);cap(t,G1+.8,G3-.2,'The goddess Persephone felt sorry for him')}
  else if(t<S5){ // her hand on the stone
   const u=t-G3,x=-4.2,[a,b]=on(x),L=ph(u,2.5,4.3),e=ph(u,.2,2.8),go=ph(u,4.6,5.5);PH=.84-arc(x)/CYC;let lo=x+.5,hi=x+5;for(let j=0;j<20;j++){const m=(lo+hi)/2;if(Math.hypot(m-1.27-a,hill(m)-.08+2.44-b)<R*.97)lo=m;else hi=m}const gx=lo,gy=hill(gx)-.08,hx=gx-1.27,hy=gy+2.44;
@@ -356,10 +361,10 @@ draw(t,s){
 })();
 (()=>{// ---- ending: his fire goes out, the door gives, and there is a sky
 const R=1.7,BIG=true;
-Object.assign(A,{hdown:['hades_defeated.webp',14,5,344,463,.3863,.9705,50],hsky:['bg/hades_sky.webp'],hpil:['bg/hades_pillar.webp'],hmist:['bg/hades_mist.webp'],hsoil:['ground_6.webp'],
+Object.assign(A,{hdown:['cut/helm.webp',6,6,321,306,1.095,0.9461,149.5],hsky:['bg/hades_sky.webp'],hpil:['bg/hades_pillar.webp'],hmist:['bg/hades_mist.webp'],hsoil:['ground_6.webp'],
  wsky:['cut/dawn_sky.webp'],zap:['fight_bolt.webp'],dsea:['cut/dawn_sea.webp'],dhill:['cut/dawn_hills.webp'],olym:['cut/olympus.webp'],storm:['cut/storm_cloud.webp'],frame:['cut/exit_frame.webp'],leaf:['cut/exit_leaf.webp'],cavem:['cut/cave_mouth.webp']});
-if(BIG)A.face=['cut/face.webp',24,5,400,400,.5,.5,1,156];
-const OLD={16:2,17:5,18:4,19:9,20:10,21:9,22:4,23:13,0:0,1:1},face=n=>BIG?{sheet:'face',f:n}:{f:OLD[n]??n};
+if(BIG)A.face=['cut/face.webp',7,4,500,500,.5,.5,1,230.3];
+const OLD={16:2,17:5,18:4,19:9,20:10,21:9,22:4,23:13,0:0,1:1},face=n=>BIG?{sheet:'face',f:[16,17,18,19,20,22,23].indexOf(n)}:{f:OLD[n]??n};
 const at=(n,x,y,w,o={})=>{const i=pic(n);if(!i)return;const z=w*k/i.width,h=i.height*z;c.save();c.translate(X(x),Y(y));if(o.flip)c.scale(-1,1);if(o.a!=null)c.globalAlpha=o.a;c.drawImage(i,-(o.px??.5)*w*k,-(o.py??1)*h,w*k*(o.sx??1),h);c.restore()};
 const flash=(u,a)=>u<0?0:a*Math.exp(-u*6);
 // the hall
@@ -392,15 +397,15 @@ function bolt(x,y,len,seed,a){const i=pic('zap');if(a<=.02||!i)return;const z=le
 const E2=5.6,E3=10.2,E4=14,E5=18.6,E6=23.6,E7=26.8,E8=28,E9=31,EE=34;
 RBflash=flash;RBbolt=bolt;
 SC.ending={name:'Ending',dur:EE,need:['stone','zap','face','lookBig','soil','hdown','hsky','hpil','hmist','hsoil','wsky','dsea','dhill','olym','storm','frame','leaf','cavem','sky1','sleep','mist'],
-beats:[[0,'scene start: the hall, green fire guttering'],[.9,'Hades drops onto his hands'],[2.1,'the fire in his helm goes out: near silence'],[3.2,'a deep crack: the great door gives'],[3.5,'great gate opens slowly, stone on stone'],[4.2,'daylight falls across the hall'],[5.5,'the stone starts to roll'],[8.2,'rolling past Hades'],[9.3,'rolling into the doorway'],
+beats:[[0,'scene start: the hall, green fire guttering'],[.55,'the empty helm rolls onto its side: iron on stone'],[2.1,'the fire in the helm goes out: near silence'],[3.2,'a deep crack: the great door gives'],[3.5,'great gate opens slowly, stone on stone'],[4.2,'daylight falls across the hall'],[5.5,'the stone starts to roll'],[8.2,'rolling past the empty helm'],[9.3,'rolling into the doorway'],
  [10.2,'cut to a dark ramp: rolling uphill, echoing'],[12.4,'light grows, music swells'],[13.6,'white: everything drops away for a moment'],
  [14.2,'outside: dawn, wind and birds'],[14.6,'rolls out onto grass'],[17.4,'comes to rest'],[18.6,'cut to close on its face'],[19,'squints'],[20,'eyes open wide'],[21.3,'looks up'],[22.3,'small happy sigh, smile'],
  [23.6,'cut below: the empty hill, quiet'],[24.4,'a ray of light comes down on Sisyphus'],[25.4,'he looks up, soft chuckle'],
  [26.8,'cut back: eyes closed in the sun'],[27.4,'far thunder: eyes open'],[28,'cut to Olympus under a storm: low rumble'],[28.9,'lightning'],[30.1,'second lightning, louder'],
  [31,'cut back: brows down, a grin'],[32.3,'it rolls on, fast'],[33.4,'white, then the results']],
 draw(t){
- if(t<E3){const x=past(t),o=.10*ph(t,3.2,3.5)+.9*ph(t,3.9,7.6),f=ph(t,6.2,9.6),p=ph(t,2.6,4.6);view(mix(mix(-1.2,2.0,p),9.6,f),mix(mix(4.1,4.7,p),4,f),mix(mix(10.4,13.6,p),9.6,f));shake(t-3.2,.10);hall();door(o);tint('#05080a',.42*(1-o));ground(floor,'hsoil','rgba(8,12,16,');
-  mist('hmist',.5,.35,.3,3);const hf=t<2.4?6+t*2.95:13,fire=t<2.1?(.75+.25*Math.sin(t*31)*Math.sin(t*17))*(1-ph(t,.6,2.1)*.75):Math.max(0,.2-(t-2.1)*.6);shadow(0,0,2.6,0,.6);spr('hdown',hf,0,-.06,{s:1.12});glow(-.9,3.4-1.4*ph(t,.2,1.6),3.2,'rgba(70,235,140,1)',fire*.55);
+ if(t<E3){const up=H>W,x=past(t)+(up?1.8*(1-ph(t,6.2,9.6)):0),o=.10*ph(t,3.2,3.5)+.9*ph(t,3.9,7.6),f=ph(t,6.2,9.6),p=ph(t,2.6,4.6);const vx=mix(mix(up?-.55:-.2,up?1.5:2.0,p),9.6,f),vy=mix(mix(1.35,4.7,p),4,f),vh=mix(mix(4.4,13.6,p),9.6,f);view(vx,vy,vh);if(up){const d=(16-X(x-R))/k;if(d>0)view(cx-d*p,vy,vh)}shake(t-3.2,.10);hall();door(o);tint('#05080a',.42*(1-o));ground(floor,'hsoil','rgba(8,12,16,');
+  mist('hmist',.5,.35,.3,3);const hf=t<.55?0:t<1.35?(t-.55)/.8*2.99:t<2.1?3:t<2.6?4:5,fire=t<2.1?(.75+.25*Math.sin(t*31)*Math.sin(t*17))*(1-ph(t,.6,2.1)*.6):Math.max(0,.3-(t-2.1)*.6);shadow(-.72,0,.9,0,.6);spr('hdown',hf,0,-.04);glow(-.80,.55,1.6,'rgba(70,235,140,1)',fire*.6);
   beam(o);shadow(x,.04,1.7,0,.6);rolls(x,R,x+8);for(let j=0;j<5;j++)puffs(t-5.8-j*.42,past(5.8+j*.42)-.7,0,4,-1,j+3,.4,'#7f8f92');chips(t-3.2,DX-.4,8,12,-.5,1,4,.14);
   if(o>0){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,226,160,${.55*sm(o*2)})`;c.lineWidth=.12*k;c.beginPath();c.moveTo(X(DX+3),Y(.03));c.lineTo(X(DX-6-20*o),Y(.03));c.stroke();c.restore()}
   motes(40,.3+.5*o,.12,'#ffe9bd');tint('#ffe2a6',.10*o);vignette(.85-.3*o);tint('#120a0a',1-ph(t,0,.9));tint('#fff3d6',.4*ph(t,9.7,E3))}
@@ -437,11 +442,11 @@ const RBScenes=window.RBScenes={base:'',list:Object.entries(SC).map(([id,s])=>({
  // give a finished scene's pictures back. A picture that another loaded, loading or playing scene also uses stays. load(id) fetches them again
  release(id){if(!SC[id])return 0;held.delete(id);const keep=new Set([...held].flatMap(h=>SC[h].need));let k=0;for(const n of SC[id].need)if(pics[n]&&!keep.has(n)){const p=pics[n];delete pics[n];p.drop();k++}return k},
  draw(id,canvas,t,short){const s=SC[id];GR=null;c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);W=canvas.width;H=canvas.height;c.globalAlpha=1;c.globalCompositeOperation='source-over';bar=H>W?H*.055:H*.135;T=t;c.imageSmoothingQuality='medium';c.fillStyle='#120a0a';c.fillRect(-W*.05,-H*.05,W*1.1,H*1.1);c.save();capQ=[];s.draw(t,!!short);capFlush();c.restore();c.setTransform(1,0,0,1,0,0)},
- play(id,{canvas,done,short,beat}={}){const s=SC[id];let late,soon,over=false,t0=0,raf=0,n=0,held=0,last=0;const end=()=>{if(over)return;over=true;cancelAnimationFrame(raf);clearTimeout(late);clearTimeout(soon);done&&done()};
+ play(id,{canvas,done,short,beat}={}){const s=SC[id];let late,soon,over=false,t0=0,raf=0,n=0,held=0,last=0;const end=()=>{if(over)return;over=true;letGo();cancelAnimationFrame(raf);clearTimeout(late);clearTimeout(soon);done&&done()};
   if(!s){setTimeout(end,0);return{skip:end}}
   const dur=short&&s.short||s.dur,bs=RBScenes.beats(id,short);let ready=false;
   // one picture that never came is left out; the scene is only dropped if most of them are missing
-  const begin=()=>{if(over||ready)return;clearTimeout(late);clearTimeout(soon);const have=s.need.filter(pic).length;if(have<s.need.length)console.warn('scene',id,'plays without',s.need.filter(n=>!pic(n)).join(' '));if(have<s.need.length*.6)return end();ready=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(n=>{t0=n;last=n;go(n)})};
+  const begin=()=>{if(over||ready)return;clearTimeout(late);clearTimeout(soon);const have=s.need.filter(pic).length;if(have<s.need.length)console.warn('scene',id,'plays without',s.need.filter(n=>!pic(n)).join(' '));if(have<s.need.length*.6)return end();const till=performance.now()+4000,go1=()=>{if(over)return;if(window.RBUnpacked&&performance.now()<till&&!RBUnpacked(s.need.map(pic)))return setTimeout(go1,30);ready=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(n=>{t0=n;last=n;go(n)})};if(!begin.on){begin.on=1;go1()}};
   late=setTimeout(begin,LATE*1000);soon=setTimeout(()=>{if(s.need.filter(pic).length>=s.need.length*.85)begin()},9000); // one straggler does not hold it up
   // still loading after a moment: a small diamond that breathes, so a slow phone never looks frozen
   const born=performance.now(),wait=now=>{if(over||ready)return;raf=requestAnimationFrame(wait);const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,u=(now-born)/1000;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#120a0a';g.fillRect(0,0,w,h);if(u<.6)return;const r=Math.min(w,h)*.022*(1+.18*Math.sin(u*4));g.globalAlpha=Math.min(1,(u-.6)*2)*(.6+.4*Math.sin(u*4));g.fillStyle='#ece0bf';g.translate(w/2,h/2);g.rotate(Math.PI/4);g.fillRect(-r,-r,2*r,2*r);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1};raf=requestAnimationFrame(wait);

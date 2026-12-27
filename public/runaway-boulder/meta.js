@@ -403,7 +403,7 @@
         pop('Daily run', [h('b', null, day.name), h('br'), day.text, h('br'), 'The same hills for everyone today'], [['Play', function () { begin({ from: 'shallows' }, true); }], ['Close']]);
         root.querySelector('.rbm-pop .row').before(h('div', { cls: 'scores' }, h('span', null, h('small', null, 'Best today'), h('b', null, best.today ? num(best.today) : '-')), h('span', null, h('small', null, 'Best ever'), h('b', null, best.ever ? num(best.ever) : '-')), P.omenReady() && h('span', null, h('small', null, 'Reach a boss'), amount(P.omenPay))));
       }
-      function begin(o, daily) { if (saved && !RB.save.get('run')) saved = null; if (!saved) return start(o, daily); pop('Replace your run?', null, [['Continue', function () { closeAll(); G.continueRun(); }], ['New run', function () { payOut(); start(o, daily); }]]); }
+      function begin(o, daily) { if (saved && !RB.save.get('run')) saved = null; if (!saved) return start(o, daily); pop('Start a new run?', 'This ends your run at ' + low(saved.name) + '. You keep its drachmas.', [['New run', function () { payOut(); start(o, daily); }], ['Back']]); }
       function start(o, daily) { var P = RB.progress; if (P && P.leaveDaily) { P.leaveDaily(); if (daily) P.setDepth('omen'); } sfx('tap'); closeAll(); if (G) G.start(o || {}); else RB.emit('run_start', o || {}); }
       return h('section', { cls: 'home' + (isNew ? ' first' : '') }, titleArt(), h('img', { cls: 'logo', src: art('logo'), alt: 'Runaway Boulder' }),
         h('div', { cls: 'top' }, !isNew && purse(), btn([ico('settings'), h('span', null, 'Menu'), dot(!isNew && (goalDots().deeds || goalDots().book))], function () { tab.menu = 'settings'; go('menu'); }, 'gear', { 'aria-label': 'Menu' })),

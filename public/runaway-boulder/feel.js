@@ -1,4 +1,4 @@
-/* Runaway Boulder: what a hit feels like. Hit pauses, shake, dust, broken stone, cracks, water, streams of coins and phone vibration.
+/* Runaway Boulder: what a hit feels like. Hit pauses, shake, dust, broken stone, cracks, water, the pay counting up and phone vibration.
    One moment gets one drawn effect, and it always comes from something the player can see. No loose sparks, embers, grit or glows.
    Load after sound.js. The game calls event() and power() as things happen, frame() once a frame, draw() last. See README.md. */
 (function(root){
@@ -11,6 +11,11 @@ const hash=n=>{n=Math.imul(n^n>>>15,0x2c1b3c6d);n=Math.imul(n^n>>>12,0x297a2d39)
 const RANK={tick:0,light:1,medium:2,heavy:3,success:3,warning:3};let lastRank=0;
 function buzz(k){if(set.haptics===false||set.haptics===0)return;const n=performance.now()/1000,r=RANK[k]||0;if(n-buzzAt<(r>lastRank?.05:.12))return;buzzAt=n;lastRank=r;const N=root.RB&&root.RB.native;if(N&&N.vibrate)return N.vibrate(k);try{navigator.userActivation?.hasBeenActive&&navigator.vibrate?.({tick:6,light:12,medium:22,heavy:40,success:[15,60,25],warning:[30,50,30]}[k]||12)}catch{}}
 // ---------- asking for a pause or a shake ----------
+// Big hits only: in a boss fight a clean dive, getting hurt and the great moments shake and pause in full (loud).
+// Small bumps and the powers' own ticks get a light knock, however hard the game itself asks to shake.
+let loud=0,duel=false,wasShake=0,wasFreeze=0;const SOFT=.22;
+// A clean dive, decided by the fight: every hit on a boss carries clean:true or false
+const heavy=e=>!!(e.clean??e.counter);
 // Pauses share a small allowance that refills, so a flurry of hits never turns into stutter
 const stop=(s,force)=>{const v=force?s:Math.min(s,budget);if(v<.012)return;if(!force)budget-=v;freeze=Math.max(freeze,v)},jolt=v=>{shake=Math.max(shake,v)},kick=(x,y)=>{kvx+=x*1.5;kvy+=y*1.5};
 // How far into a paying flight: 0 at AIR0 seconds, 1 at AIR1
@@ -21,7 +26,7 @@ const chips=(x,y,n,o={})=>{const w=o.w||.8,h=o.h||.4,q=o.pow||8;if(lite||root.QU
   bits.push({x:x+(Math.random()-.5)*w,y:y+Math.random()*h,vx:(o.vx||0)*(.4+Math.random()*.8)+(Math.random()-.5)*q,vy:(o.vy??5)*(.4+Math.random())+Math.random()*q*.5,s:(o.s||.4)*(.7+Math.random()*.7),c:o.c||STONE,a:Math.random()*6.3,w:(Math.random()-.5)*16,t:0,d:.9+Math.random()*.7,n:Math.random()*8|0})}};
 // mark: one drawn flash exactly where two things meet
 let rivers=[];const river=x=>rivers.some(q=>x>=q.x0-.5&&x<=q.x1+.5&&(q.y||0)>=0); // no dust off water
-const mark=(x,y,s=2)=>{const l=near('mark',x,2.5,.15);if(l){l.s=Math.max(l.s,s);return}add('mark',x,y,{s,d:.3})},
+const mark=(x,y,s=2,who)=>{const l=near('mark',x,2.5,.15);if(l){l.s=Math.max(l.s,s);l.who=l.who||who;return}add('mark',x,y,{s,d:.3,who})},
   dust=(x,y,s,o)=>{if(river(x)||near('dust',x,2,.15)||fx.filter(f=>f.k=='dust').length>2)return;add('dust',x,y,{s,d:.6,c:DUST,...o})},
   // the gold ring opens round the stone and travels with it
   ring=(x,y,s,o)=>{if(suns.length&&suns[0].t<.2)return;const l=near('ring',x,4,.2);if(l){l.s=Math.max(l.s,s);return}add('ring',x,y,{s,c:GOLD,d:.42,vx:Math.abs(x-stoneX)<3?stoneV*.95:0,...o})},
@@ -32,15 +37,20 @@ const mark=(x,y,s=2)=>{const l=near('mark',x,2.5,.15);if(l){l.s=Math.max(l.s,s);
 const at=(e,S)=>{const o=e.o||e;return[o.x??S.x,o.y??(S.h?S.h(o.x??S.x)+1:S.y)]};
 // a hit on something: one flash where it landed, a knock and a short pause
 const hit=(e,S,s,j,f,up=1,b='heavy')=>{const[x,y]=at(e,S);mark(x,y+up,s);jolt(j);if(f)stop(f);buzz(b)};
+// The boss that is being fought, by name: each has its own row in hits.webp
+const FOE={gut:'eurynomos',giant:'achilles',orion:'orion',hydra:'hydra',fury:'alecto',minos:'minos'},foe=S=>{const b=S&&S.boss;return b?b.id||FOE[b.kind]||(b.giant?FOE.giant:FOE.gut):''};
+// your stone on a boss. A clean dive lands with the whole weight: a real pause, the full shake, the picture driven down. Anything else is a light knock
+const blowOn=(e,S,x,y)=>{if(heavy(e)){loud=1;mark(x,y,4.2,foe(S));jolt(.95);kick(-.25,1.15);stop(.1,true);buzz('heavy')}else{mark(x,y,2,foe(S));jolt(.14);kick(-.1,.12);buzz('light')}},
+  onto=(up=1)=>(e,S)=>{const[x,y]=at(e,S);blowOn(e,S,x,y+up)};
 const EV={
   // ---------- the hill ----------
   land:(e,S)=>{const p=blow(S);if(p<.2)return;dust(S.x,top(S.x,S),.7+p);jolt(.1+p*.35);kick(0,.25+p*.7);buzz(p>.5?'medium':'light')},
   thud:(e,S)=>{const p=blow(S);dust(S.x-1,top(S.x,S),1.3+p*.6);crack(S.x,1+p*.8);jolt(.45+p*.3);kick(0,.9+p*.5);stop(.03);buzz('heavy')},
-  // a perfect dive: the gold ring opens round the stone, dust kicks up, the coins stream in. Wider and heavier with the chain and the drop
+  // a perfect dive: the gold ring opens round the stone, dust kicks up, wider and heavier with the chain and the drop
   perfect:(e,S)=>{const q=tier(S)/4,u=Math.max(flight(aired),clamp(((e.drop||0)-7)/16,0,1)),y=top(S.x,S);ring(S.x,S.y+.95,2.7+q*1.5+u*1.3);dust(S.x-1,y,1+q*.4+u*.5);if(e.n)coins(S.x,y+.5,e.n,{pow:1+q*.4+u*.3});
     jolt(.2+q*.25+u*.25);kick(.1,.5+q*.5+u*.5);stop(.03+q*.03+u*.03);buzz(q>.4||u>.3?'heavy':'medium')},
   opening:(e,S)=>EV.perfect({drop:12},S),dare:(e,S)=>{EV.perfect({n:e.n,drop:24},S);buzz('success')},
-  // big air pays: one sunburst behind the stone and the coins stream in
+  // big air pays: one sunburst behind the stone 
   airpay:(e,S)=>{const u=flight(e.t||aired);if(u>.25||e.how==2)sun(3.4+u*2.6);if(e.n)coins(S.x,top(S.x,S)+.6,e.n,{pow:1+u*.5});jolt(.12+u*.35);kick(0,.25+u*.6);buzz('success')},
   airlost:()=>{jolt(.4);buzz('warning')},pay:(e,S)=>{if(e.n>0&&e.x!=null)coins(e.x,e.y??S.y+1,e.n,{pow:e.big?1.3:1})},
   launch:(e,S)=>{if(S.speed>24){dust(S.x-1.2,S.h(S.x),.8);kick(0,-.25)}},loft:()=>buzz('tick'),coin:()=>buzz('tick'),line:()=>buzz('light'),magnet:()=>buzz('light'),mult:()=>{multAt=t;buzz('success')},snap:()=>buzz('warning'),
@@ -58,50 +68,45 @@ const EV={
   splash:(e,S)=>{splash(S.x,S,2.6);jolt(.45);kick(0,.7);buzz('medium')},surface:(e,S)=>{splash(S.x,S,1.4);buzz('light')},
   // ---------- creatures and minibosses ----------
   flat:(e,S)=>hit(e,S,2.6,.4,.03),again:(e,S)=>hit(e,S,2,.3,0,1,'medium'),bowl:()=>buzz('light'),stomp:(e,S)=>{const[x]=at(e,S);crack(x,1.3);dust(x,S.h(x),1.6);buzz('medium')},
-  gut:(e,S)=>hit(e,S,3,.5,.04,3),heel:(e,S)=>{const h=e.o.heel||e.o;mark(h.x,(h.y??0)+.5,2.8);jolt(.5);stop(.04);buzz('heavy')},clang:(e,S)=>{mark(S.x+1,S.y+1,1.4);buzz('light')},
-  ignite:(e,S)=>{jolt(.35);stop(.02);buzz('medium')},lift:()=>buzz('light'),herd:()=>buzz('medium'),crush:(e,S)=>hit(e,S,2.2,.4,.03),sear:(e,S)=>hit(e,S,3,.5,.04),bitten:()=>bad(),
-  flow:()=>buzz('medium'),drive:(e,S)=>hit(e,S,1.7,.2,0,1,'medium'),shot:(e,S)=>hit(e,S,3,.5,.04,2),clubland:(e,S)=>{const[x]=at(e,S);crack(x,1.8);dust(x,S.h(x),2);jolt(.45);buzz('heavy')},clubbed:()=>bad(),
-  door:(e,S)=>hit(e,S,2.4,.4,.03),hall:()=>buzz('success'),barred:()=>buzz('warning'),forget:()=>buzz('warning'),recall:()=>buzz('success'),white:()=>buzz('light'),black:()=>bad(.6),weigh:(e,S)=>hit(e,S,2.8,.5,.04),
+  gut:onto(3),heel:(e,S)=>{const h=e.o.heel||e.o;blowOn(e,S,h.x,(h.y??0)+.5)},clang:(e,S)=>{mark(S.x+1,S.y+1,1.6,foe(S));jolt(.12);buzz('light')},
+  ignite:(e,S)=>{jolt(.35);stop(.02);buzz('medium')},lift:()=>buzz('light'),herd:()=>buzz('medium'),crush:onto(1),sear:onto(1),bitten:()=>bad(),
+  flow:()=>buzz('medium'),drive:(e,S)=>hit(e,S,1.7,.2,0,1,'medium'),shot:onto(2),quarry:onto(2),glance:(e,S)=>{mark(e.x??S.x+1,e.y??S.y+1,1.6,foe(S));jolt(.12);kick(-.1,.1);buzz('light')},clubland:(e,S)=>{const[x]=at(e,S);crack(x,1.8);dust(x,S.h(x),2);jolt(.45);buzz('heavy')},clubbed:()=>bad(),
+  door:(e,S)=>hit(e,S,2.4,.4,.03),hall:()=>buzz('success'),barred:()=>buzz('warning'),forget:()=>buzz('warning'),recall:()=>buzz('success'),white:()=>buzz('light'),black:()=>bad(.6),weigh:onto(1),
   cake:()=>buzz('light'),fed:()=>buzz('success'),wake:()=>buzz('medium'),wakes:(e,S)=>{const[x]=at(e,S);crack(x,1.8);jolt(.5);buzz('heavy')},lock:()=>buzz('warning'),unlock:()=>buzz('success'),
-  grab:()=>buzz('light'),sling:()=>buzz('medium'),jar:()=>buzz('light'),bird:(e,S)=>hit(e,S,1.6,.15,0,0,'medium'),thrown:()=>bad(.6),scald:()=>bad(.8),struck:()=>bad(),torn:()=>bad(),maul:(e,S)=>hit(e,S,e.k>=1?3.2:2.2,.5,.04),
+  grab:()=>buzz('light'),sling:()=>buzz('medium'),jar:()=>buzz('light'),bird:(e,S)=>hit(e,S,1.6,.15,0,0,'medium'),thrown:()=>bad(.6),scald:()=>bad(.8),struck:()=>bad(),torn:()=>bad(),maul:onto(1),
   stampede:()=>{jolt(.35);buzz('heavy')},gored:()=>bad(.7),mow:()=>buzz('light'),snuffed:()=>{jolt(.35);buzz('warning')},light:()=>buzz('light'),brand:()=>buzz('light'),scorched:()=>bad(.6),lift2:()=>buzz('medium'),
-  slam:(e,S)=>{crack(e.x,2);dust(e.x,S.h(e.x),2);jolt(.7);kick(0,.8);buzz('heavy')},quaked:()=>bad(.7),ride:()=>buzz('success'),
+  slam:(e,S)=>{loud=1;crack(e.x,2);dust(e.x,S.h(e.x),2);jolt(.7);kick(0,.8);buzz('heavy')},quaked:()=>bad(.7),boned:()=>bad(.6),stamp:()=>{jolt(.3);buzz('medium')},slammed:()=>{jolt(.2);buzz('medium')},ride:()=>buzz('success'),
   // ---------- boss fights ----------
-  ram:(e,S)=>{mark(S.boss?(S.x+S.boss.x)/2:S.x+1.5,S.y+1.2,e.counter?4:2.8);jolt(e.counter?.7:.45);kick(-.45,.15);stop(e.counter?.05:.028);buzz('heavy')},
-  bident:(e,S)=>{const[x]=at(e,S);crack(x,2.2);dust(x,S.h(x),2.2);jolt(.6);buzz('heavy')},howl:()=>{jolt(.3);buzz('medium')},dodge:()=>buzz('light'),burst:(e,S)=>{dust(e.x,S.h(e.x),1.8);buzz('heavy')},
+  ram:(e,S)=>blowOn(e,S,S.boss?(S.x+S.boss.x)/2:S.x+1.5,S.y+1.2),
+  bident:(e,S)=>{const[x]=at(e,S);crack(x,2.2);dust(x,S.h(x),2.2);jolt(.6);buzz('heavy')},howl:()=>{jolt(.3);buzz('medium')},dodge:()=>buzz('light'),burst:(e,S)=>{loud=1;dust(e.x,S.h(e.x),1.8);buzz('heavy')},
   bite:()=>bad(),speared:()=>bad(),hand:()=>bad(.6),hurt:e=>bad(e.n>0&&e.n<1?clamp(e.n*4,.3,1):1),broken:()=>bad(.7),kept:()=>buzz('success'),fare:e=>buzz(e.k?'success':'warning'),
   // the four biggest moments: one large drawn effect each
-  phase:(e,S)=>{const o=S.boss||e.o,x=o.x;if(o.kind||o.giant){ring(x,(o.y||0)+3,5,{d:.6,vx:0});jolt(.6);kick(0,.8);stop(.05);buzz('heavy');return}ring(x,o.y+4,8,{d:.7,vx:0});crack(x,2.4);dust(x,S.h(x),3);jolt(1);kick(0,1.3);stop(.09,true);buzz('heavy')},
-  bossdown:(e,S)=>{const[x,y]=at(e,S);mark(x,y+3,6);kick(0,.9);buzz('success')},down:(e,S)=>{const[x,y]=at(e,S);ring(x,y+3,5,{d:.6,vx:0});buzz('success')},win:(e,S)=>{mark(S.boss.x,S.boss.y+3,8);buzz('success')},lose:()=>buzz('warning'),
+  phase:(e,S)=>{loud=1;const o=S.boss||e.o,x=o.x;if(o.kind||o.giant){ring(x,(o.y||0)+3,5,{d:.6,vx:0});jolt(.6);kick(0,.8);stop(.05);buzz('heavy');return}ring(x,o.y+4,8,{d:.7,vx:0});crack(x,2.4);dust(x,S.h(x),3);jolt(1);kick(0,1.3);stop(.09,true);buzz('heavy')},
+  bossdown:(e,S)=>{loud=1;const[x,y]=at(e,S);mark(x,y+3,6,foe(S)||FOE[(e.o||{}).kind]||((e.o||{}).giant?FOE.giant:FOE.gut));kick(0,.9);buzz('success')},down:(e,S)=>{loud=1;const[x,y]=at(e,S);ring(x,y+3,5,{d:.6,vx:0});buzz('success')},win:(e,S)=>{loud=1;mark(S.boss.x,S.boss.y+3,8,foe(S));buzz('success')},lose:()=>buzz('warning'),
 };
-// ---------- eye candy: coins that are drawn into the stone, and the sunburst ----------
+// ---------- eye candy: the pay counting up, and the sunburst ----------
 const tier=S=>{const n=S.chain??S.combo??0;return n>=13?4:n>=9?3:n>=5?2:n>=3?1:0};
-let loot=[],suns=[],tally=null,multAt=-9,grab=0,grabAt=0;
+let owed=0,owedAt=0,suns=[],tally=null,multAt=-9,grab=0,grabAt=0;
 let lite=false,pace=16,seen=0;
 function clock(){const n=root.performance?performance.now():0,d=n-seen;seen=n;if(d>4&&d<250){pace+=(d-pace)*.06;lite=pace>(lite?19:24)}}
 // a dive out of big air gets the sunburst instead of the ring, never both
 const sun=s=>{fx=fx.filter(f=>f.k!='ring'||f.t>.2);const l=suns[0];if(l&&l.t<.2)l.s=Math.max(l.s,s);else suns=[{s,t:0,d:.6}]};
-// n drachmas burst out of a point, hang for a moment, then stream into the stone. One "+n" counts up as they land
-function coins(x,y,n,o={}){if(!(n>0))return;const m=Math.min(Math.max(3,16-loot.length),Math.ceil(n<=5?n:5+Math.sqrt(n-5)*.8),10),pow=o.pow||1;let left=n;
-  for(let i=0;i<m;i++){const v=Math.round(left/(m-i));left-=v;const a=1.57+(i/(m-1||1)*2-1)*.95*(.6+Math.random()*.5),p=(13+Math.random()*11)*pow;loot.push({x,y,vx:Math.cos(a)*p,vy:Math.sin(a)*p,t:0,hang:.3+i*Math.min(.028,.62/m)+Math.random()*.05,v,u:-1,ph:Math.random()*12,s:.62+Math.random()*.16})}}
+// A dive's pay is only counted, never drawn: the one "+n" by the corner counts up. Coins are seen only where the level itself puts them
+function coins(x,y,n){if(n>0)owed+=Math.round(n)}
 function land(v){const n=t;if(n-grabAt>.5)grab=0;grabAt=n;if(!tally||tally.t>.75)tally={n:0,t:0,z:1};tally.n+=v;tally.t=0;tally.z=Math.min(1.5,tally.z+.16);root.RBSound&&root.RBSound.gather&&root.RBSound.gather(grab);if(grab%3==0)buzz('tick');grab++}
 function candy(dt,S){
   for(const q of suns)q.t+=dt;suns=suns.filter(q=>q.t<q.d);
   if(tally){tally.t+=dt;tally.z+=(1-tally.z)*Math.min(1,dt*10);if(tally.t>1)tally=null}
-  if(!S||S.over){for(const p of loot)if(p.t>=0)p.t=99;loot=[];return}
-  // the shower rides along with the stone, so it stays in view at any speed
-  for(const p of loot){p.t+=dt;p.x+=(S.vx||0)*dt*.94;if(p.t<p.hang){p.vy-=30*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const g=S.h?S.h(p.x)+.4:0;if(p.y<g){p.y=g;p.vy=Math.abs(p.vy)*.5}}else{if(p.u<0){p.u=0;p.dx=p.x-S.x;p.dy=p.y-S.y-.95;p.side=(Math.random()-.5)*3}p.u+=dt/.27;const e=1-p.u*p.u,b=Math.sin(p.u*3.14)*p.side;p.x=S.x+p.dx*e-b*.4;p.y=S.y+.95+p.dy*e+b;if(p.u>=1){p.t=99;land(p.v)}}}
-  loot=loot.filter(p=>p.t<90)}
-const drawLoot=(c,X,Y,big,behind)=>{const im=coinPic();c.globalAlpha=1;for(const p of loot){if(p.t<.2!=behind)continue;const x=X(p.x),y=Y(p.y),z=big*p.s*(p.u>0?1-.35*p.u:1)*1.5;if(im){const w=im.height;c.drawImage(im,(Math.floor(t*22+p.ph)%12)*w,0,w,w,x-z/2,y-z/2,z,z)}else{c.fillStyle=GOLD;c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.arc(x,y,z*.4,0,7);c.fill();c.stroke()}}};
+  if(!S||S.over){owed=0;return}
+  if(owed>0&&(owedAt-=dt)<=0){const v=Math.ceil(owed/3);owed-=v;owedAt=.06;land(v)}}
 const sunPic=q=>plate('sun'+(q>2?1:0),512,(c,r)=>{const n=44;for(let i=0;i<n;i++){const a=i/n*6.283,l=r*(.62+.36*hash(i*7+2)),w=(i%2?.030:.052),r0=r*.2;const g=c.createRadialGradient(0,0,r0,0,0,l);g.addColorStop(0,q>2?'rgba(246,150,60,.95)':'rgba(246,206,116,.95)');g.addColorStop(.55,q>2?'rgba(214,92,40,.6)':'rgba(224,160,58,.6)');g.addColorStop(1,'rgba(200,110,40,0)');c.fillStyle=g;c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);c.lineTo(Math.cos(a-w)*l,Math.sin(a-w)*l);c.lineTo(Math.cos(a+w)*l,Math.sin(a+w)*l);c.closePath();c.fill()}
   c.strokeStyle=INK;c.lineWidth=1.4;c.globalAlpha=.5;for(let i=0;i<n;i+=2){const a=i/n*6.283+.05,l=r*(.5+.3*hash(i*7+2));c.beginPath();c.moveTo(Math.cos(a)*r*.24,Math.sin(a)*r*.24);c.lineTo(Math.cos(a)*l,Math.sin(a)*l);c.stroke()}});
 function drawSuns(c,x,y,big){for(const q of suns){const u=q.t/q.d,R=q.s*big*(.6+.5*out(u));if(!pics.sunburst)return;c.save();c.translate(x,y);c.rotate(q.s+u*.35);c.globalAlpha=Math.min(1,(1-u)*1.6);c.drawImage(pics.sunburst,-R,-R,R*2,R*2);c.restore()}}
 function drawCandy(c,g,big){const{X,Y,W,H}=g;
-  drawLoot(c,X,Y,big,false);
   root.RBFeel.box=null;if(tally&&tally.n&&!document.body.classList.contains('felled')){const q=root.SAFE||{l:0,t:0},z0=clamp(H*.055,28,44),z=z0*(1+(tally.z-1)*.35),x=22+q.l,y=(W<700&&H>W?212:H<520?82:W>=1000&&H>=640?122:92)+q.t+z0,hw=z0*.52*(1+String(tally.n).length);root.RBFeel.box=[x,y-z0,x+hw,y+z0*.2];c.globalAlpha=Math.min(1,(1-tally.t)*3);c.font=`${z}px 'IM Fell English SC',Georgia,serif`;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=z*.17;c.strokeStyle=INK;c.strokeText('+'+tally.n,x,y);c.fillStyle='#f6d27a';c.fillText('+'+tally.n,x,y)}}
 const blow=S=>clamp(aired/2.8,0,1)*.5+clamp((fell-9)/24,0,1)*.5;
 // hurt: the screen edge darkens red and everything lurches back
-const bad=(v=1)=>{flare(v>=.8?v:v*.4);jolt(.45+v*.25);kick(-.6,.2);buzz('heavy')};
+const bad=(v=1)=>{loud=1;flare(v>=.8?v:v*.4);jolt(.45+v*.25);kick(-.6,.2);buzz('heavy')};
 // Powers draw themselves (kit_art.js, abilities_draw.js). Here: a nudge and a buzz, nothing drawn on top.
 const HIT=(b,j=0,f=0)=>()=>{if(j)jolt(j);if(f)stop(f);buzz(b)},ONLY=b=>()=>buzz(b);
 const PW={unleash:e=>{if(e.id&&e.id!='fire')buzz('medium')},ready:ONLY('tick'),spill:()=>{},blast:HIT('heavy',.3,.03),erupt:HIT('medium',.15),bolt:HIT('medium',.15),strike:HIT('light'),stone:ONLY('medium'),shatter:HIT('heavy',.35),crack2:HIT('heavy',.3),
@@ -110,7 +115,7 @@ let dmgT=0;
 function event(e,S){if(e.type=='dmg'){if(t-dmgT>.09&&e.n>=6){dmgT=t;if(e.big||e.n>=14)jolt(clamp(.12+e.n*.008,.12,.45))}return}const f=EV[e.type];if(f)f(e,S)}
 function power(e,S){const f=PW[e.type];if(f&&(e.x!=null||/unleash|ready|spill|gallop/.test(e.type)))f(e,S||{})}
 // Call once a frame with real time. S is optional
-function frame(dt,S){t+=dt;clock();budget=Math.min(.16,budget+dt*.12);edge*=Math.exp(-dt*3.4);stoneX=S?S.x:1e9;rivers=S&&S.rivers||[];stoneV=S&&S.vx||0;for(const f of fx){f.t+=dt;if(f.vx)f.x+=f.vx*dt}fx=fx.filter(f=>f.t<f.d);
+function frame(dt,S){t+=dt;duel=!!(S&&S.boss);clock();budget=Math.min(.16,budget+dt*.12);edge*=Math.exp(-dt*3.4);stoneX=S?S.x:1e9;rivers=S&&S.rivers||[];stoneV=S&&S.vx||0;for(const f of fx){f.t+=dt;if(f.vx)f.x+=f.vx*dt}fx=fx.filter(f=>f.t<f.d);
   tremor*=Math.exp(-dt*4.6);for(let n=0,h=Math.min(dt,.05)/3;n<3;n++){kvx+=(-900*kx-40*kvx)*h;kvy+=(-900*ky-40*kvy)*h;kx+=kvx*h;ky+=kvy*h}
   for(const b of bits){b.t+=dt;b.vy-=32*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;const g=S&&S.h?S.h(b.x):-99;if(b.y<g+b.s*.4&&b.vy<0){b.y=g+b.s*.4;b.vy*=-.38;b.vx*=.6;b.w*=.5}}bits=bits.filter(b=>b.t<b.d);
   if(!S||S.over){trail=[];dive=loft=0;candy(dt,null);return}
@@ -126,13 +131,15 @@ const plates={},plate=(key,z,f)=>plates[key]||(plates[key]=(()=>{const v=documen
 const shard=(n,col)=>plate('s'+n+col,56,(c,r)=>{const m=5+n%2,p=[];for(let i=0;i<m;i++){const a=i/m*6.283+hash(n*31+i)*.7,q=r*.9*(.55+.45*hash(n*17+i*3));p.push([Math.cos(a)*q,Math.sin(a)*q*.8])}c.beginPath();p.forEach(q=>c.lineTo(...q));c.closePath();c.fillStyle=col;c.fill();c.save();c.clip();c.strokeStyle=INK;c.lineWidth=2;for(let i=0;i<7;i++){c.beginPath();c.moveTo(-r*.2+i*5,r);c.lineTo(r*.35+i*5,-r*.15);c.stroke()}c.restore();c.lineJoin='round';c.lineWidth=5;c.strokeStyle=INK;c.stroke()});
 // Drawn dust and rubble (art-style/old-etching/deep, sizes in smash.json). If one is missing, nothing is drawn in its place
 const coinPic=()=>pics.drachma_spin;
-const pics={};if(typeof Image!='undefined')for(const n of['dust','rubble','drachma_spin','candy','ring','sunburst','shaft','urn_open','splash']){const i=new Image();i.onload=()=>{if(i.width<2)return;pics[n]=i;
+const ROWS=['eurynomos','achilles','charon','orion','hydra','cerberus','alecto','minos','hades'];
+const pics={};if(typeof Image!='undefined')for(const n of['dust','rubble','drachma_spin','candy','ring','sunburst','shaft','urn_open','splash','hits']){const i=new Image();i.onload=()=>{if(i.width<2)return;pics[n]=i;
   // Everything drawn in play is unpacked now, into a canvas no bigger than a phone can show, so the first big burst doesn't stall
   const z={dust:.5,ring:.5,rubble:1,drachma_spin:1,candy:1,sunburst:1,splash:1}[n];if(!z)return;const v=document.createElement('canvas');v.width=i.width*z;v.height=i.height*z;v.getContext('2d').drawImage(i,0,0,v.width,v.height);pics[n]=v};i.onerror=()=>{};i.src=n+'.webp'}
 const biome=()=>root.RBSound&&root.RBSound.place||'',ROW={phlegethon:2,palace:1,hades:1,tartarus:1},row=c=>c==BRONZE?3:c==STONE||c==RUIN?ROW[biome()]||0:-1;
 const DRAW={
   // drawn in candy.webp: a flash that opens and breaks up
-  mark(c,f,x,y,k,u){if(!pics.candy)return;const z=f.s*k*1.5;c.globalAlpha=1;c.drawImage(pics.candy,Math.min(5,u*6|0)*128,0,128,128,x-z/2,y-z/2,z,z)},
+  // one flash a hit: the boss's own row (hits.webp), or the gold star for everything else
+  mark(c,f,x,y,k,u){const z=f.s*k*1.5,n=Math.min(5,u*6|0),r=pics.hits?ROWS.indexOf(f.who):-1;c.globalAlpha=1;if(r>=0){c.drawImage(pics.hits,n*128,r*128,128,128,x-z/2,y-z/2,z,z);return}if(!pics.candy)return;c.drawImage(pics.candy,Math.min(5,u*6|0)*128,0,128,128,x-z/2,y-z/2,z,z)},
   // splash.webp: 8 frames of 240 by 180, waterline at .867
   splash(c,f,x,y,k,u){const i=pics.splash;if(!i)return;const w=i.width/8,h=i.height,z=f.s*k*1.9;c.globalAlpha=1;c.drawImage(i,Math.min(7,u*8|0)*w,0,w,h,x-z/2,y-z*h/w*.867,z,z*h/w)},
   ring(c,f,x,y,k,u){if(!pics.ring)return;const n=Math.min(7,u*8|0),z=f.s*k*(320/146)*(.8+.2*out(u));c.globalAlpha=1;c.drawImage(pics.ring,(n%4)*160,(n>>2)*160,160,160,x-z/2,y-z/2,z,z)},
@@ -151,7 +158,7 @@ function back(g){const{c,k,W,H}=g;backed=true;
     if(dive>.05&&N>3){c.lineJoin='round';for(const[o,len]of[[-.55,.6],[.05,1],[.6,.75]]){const from=Math.floor((N-1)*(1-len)),L=[],R=[];for(let i=from;i<N;i++){const p=trail[i],q=trail[Math.min(N-1,i+1)],b=trail[Math.max(0,i-1)],dx=q.x-b.x,dy=q.y-b.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,u=(i-from)/(N-1-from),w=.13*u;L.push([p.x+nx*(o+w),p.y+ny*(o+w)]);R.push([p.x+nx*(o-w),p.y+ny*(o-w)])}
       c.beginPath();for(const[x,y]of L.concat(R.reverse()))c.lineTo(g.X(x),g.Y(y));c.closePath();c.globalAlpha=Math.min(1,dive*1.6);c.strokeStyle=INK;c.lineWidth=Math.max(1.4,k*.12);c.stroke();c.fillStyle=PAPER;c.fill()}}}
   // The sunburst and the ring open behind the stone and are always whole: cut along the hill, they looked like half a glow
-  if(here){for(const f of fx)if(f.k=='ring'&&f.t>=0)DRAW.ring(c,f,g.X(f.vx?v.x:f.x),g.Y(f.vx?v.y+.95:f.y),big,f.t/f.d);drawSuns(c,g.X(v.x),g.Y(v.y+.95),big);if(loot.some(p=>p.t<.2))drawLoot(c,g.X,g.Y,big,true);c.globalAlpha=1}
+  if(here){for(const f of fx)if(f.k=='ring'&&f.t>=0)DRAW.ring(c,f,g.X(f.vx?v.x:f.x),g.Y(f.vx?v.y+.95:f.y),big,f.t/f.d);drawSuns(c,g.X(v.x),g.Y(v.y+.95),big);c.globalAlpha=1}
   for(const f of fx){if(f.t<0||f.k!='dust')continue;const x=g.X(f.x),y=g.Y(f.y);if(x<-300||x>W+300)continue;DRAW.dust(c,f,x,y,big,f.t/f.d,g)}
   c.restore()}
 function draw(g){const{c,k,W,H}=g;if(!backed)back(g);backed=false;const big=Math.max(k,Math.min(H,W)/18);c.save();
@@ -199,13 +206,13 @@ function urn(c,x,y,u,open,grow){c.save();c.translate(x,y);const g=.7+.3*out(Math
   c.strokeStyle=INK;c.lineWidth=u*.08;c.fillStyle='#c98a3a';c.save();c.translate(open*u*1.5,-u*1.62-open*u*1.1);c.rotate(open*1.9);c.beginPath();c.ellipse(0,0,u*.58,u*.16,0,0,7);c.fill();c.stroke();c.beginPath();c.arc(0,-u*.2,u*.13,0,7);c.fill();c.stroke();c.restore();c.restore()}
 function load(s){if(s)set={...set,...s}}
 const RB=root.RB;if(RB&&RB.on){if(RB.save)load(RB.save.get('settings',{}));RB.on('settings',load)}
-root.RBFeel={event,power,frame,draw,back,coins,sun,mark,splash,prize,prizeOff:()=>prizeOff(),buzz,settings:load,ring,dust,ripple,crack,flare,
+root.RBFeel={event,power,frame,draw,back,coins,sun,mark,splash,prize,heavy,prizeOff:()=>prizeOff(),buzz,settings:load,ring,dust,ripple,crack,flare,
   // the game's own shake and pause pass through here, so one setting quiets everything
-  takeShake(v){const s=Math.min(1,Math.max(v||0,shake));shake=0;if(calm())return 0;tremor=Math.max(tremor,s);return s},
+  takeShake(v){const g=v||0,quiet=duel&&!loud,fresh=g>wasShake+.001;let s=Math.min(1,Math.max(quiet&&fresh?Math.max(wasShake,Math.min(g,SOFT)):g,quiet?Math.min(shake,SOFT):shake));shake=0;wasShake=calm()?0:s;if(calm())return 0;tremor=Math.max(tremor,s);return s},
   // how far to move the whole picture this frame, in pixels: a shiver plus the knock of the last hit
   sway(H){if(calm())return[0,0];const a=Math.min(H,900)*.03*Math.pow(tremor,1.35),l=Math.min(H,900);return[(Math.sin(t*67)+.5*Math.sin(t*103+1))*a*.7+kx*l,(Math.sin(t*79+2)+.5*Math.sin(t*113))*a*.7+ky*l]},
-  tally(n){if(n>0)land(n)},chips,takeFreeze(v){const s=Math.max(v||0,freeze);freeze=0;return calm()?0:s},
-  reset(){loot=[];suns=[];tally=null;fx=[];bits=[];trail=[];shake=freeze=edge=tremor=kx=ky=kvx=kvy=dive=loft=0},get calm(){return calm()},get state(){return{fx:fx.length,bits:bits.length,loot:loot.length,edge,budget,tremor,dive,loft}},kinds:{EV:Object.keys(EV),PW:Object.keys(PW)}};
+  tally(n){if(n>0)land(n)},chips,takeFreeze(v){const g=v||0,quiet=duel&&!loud,s=Math.max(quiet&&g>wasFreeze?wasFreeze:g,quiet?0:freeze);freeze=0;loud=0;wasFreeze=calm()?0:s;return wasFreeze},
+  reset(){owed=0;suns=[];tally=null;fx=[];bits=[];trail=[];loud=wasShake=wasFreeze=shake=freeze=edge=tremor=kx=ky=kvx=kvy=dive=loft=0},get calm(){return calm()},get state(){return{fx:fx.length,bits:bits.length,owed,edge,budget,tremor,dive,loft}},kinds:{EV:Object.keys(EV),PW:Object.keys(PW)}};
 // Effects never stop the game. If drawing fails, the canvas is put back as it was and the effects start fresh.
 const F=root.RBFeel,said={},note=(k,e)=>{if(!said[k]){said[k]=1;try{console.warn('effects',k,e&&e.message)}catch{}}};
 for(const k of Object.keys(Object.getOwnPropertyDescriptors(F))){const d=Object.getOwnPropertyDescriptor(F,k);if(d.get||typeof d.value!='function')continue;const f=d.value;

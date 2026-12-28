@@ -72,7 +72,8 @@ const PAY={first:{run:200,biome:100,mini:150,boss:200,third:150,win:800},laurel:
 const GIFTS=[{hp:.6,pain:.3},{hp:.7,pain:.4},{hp:.82,pain:.52},{hp:.9,pain:.66},{hp:.96,pain:.82}],GRUDGE=.06,GRUDGE_MAX=.36;
 // Powers met over time. Six are there from the start; the rest join the shop once earned. need: a key in best()
 const UNLOCKS=[
- {id:'gaze',need:'see_charon',text:'Reach Charon'},{id:'wheel',need:'third_charon_1',text:'Break Charon\u2019s first mode'},{id:'pool',need:'mini_achilles',text:'Beat the shade of Achilles'},{id:'orpheus',need:'win_charon',text:'Sink Charon'},{id:'hound',need:'win_cerberus',text:'Beat Cerberus'},{id:'bident',need:'win_hades',text:'Beat Hades'},];
+ {id:'gaze',need:'see_charon',text:'Reach Charon'},{id:'wheel',need:'third_charon_1',text:'Break Charon\u2019s first mode'},{id:'pool',need:'mini_achilles',text:'Beat the shade of Achilles'},{id:'orpheus',need:'win_charon',text:'Sink Charon'},{id:'hound',need:'win_cerberus',text:'Beat Cerberus'},{id:'bident',need:'win_hades',text:'Beat Hades'},
+ {id:'aeolus',need:'run',text:'Finish a run'},{id:'midas',need:'run',text:'Finish a run'},{id:'aegis',need:'see_charon',text:'Reach Charon'},{id:'icarus',need:'mini_eurynomos',text:'Beat Eurynomos'},{id:'ambrosia',need:'third_charon_1',text:'Break Charon\u2019s first mode'},{id:'echo',need:'third_charon_2',text:'Break Charon\u2019s second mode'},];
 
 const BASE=()=>({power:1,ram:1,hp:1,pain:1,fill:1,start:1,perfect:1,reach:1,coins:1,price:1,mini:1,pace:0,rest:true,mix:false,memory:false,stubborn:0,purse:0,rerolls:0,shelf:3,friend:0,relics:0,pairs:1,guard:0,mastery:0,spoils:0,charge:.2,locked:[]});
 let S=Object.assign({tree:{},runs:0,grudge:0,open:0,best:{},made:{},from:'shallows',omen:'',pick:0},load('progress',{}));

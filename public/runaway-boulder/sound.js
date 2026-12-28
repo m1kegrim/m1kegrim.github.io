@@ -52,6 +52,8 @@ const L={
   skip:[.5,{j:.12,gap:.05},()=>fin(mix(splash(.35,1.5),stone(420,.12),0,.5)),()=>fin(mix(splash(.35,1.7),stone(480,.12),0,.5))],
   clean:[.55,{gap:.05,rv:.3},()=>{const o=splash(.7,1.7);mix(o,bell(mtof(81),.7,1.1),0,.4);return fin(o)}],
   splash:[.75,{j:.08,gap:.15,rv:.2},()=>fin(mix(splash(1,.8),thud(.5,120,40,.14),0,.8),.95,1.4)],
+  // into the river of fire: a thick, low gulp and a long hiss
+  lava:[.75,{j:.08,gap:.2,rv:.25},()=>{const o=len(1.4);mix(o,thud(.6,105,36,.17),0,.9);mix(o,nz(1.2,t=>ad(t,.03,.32),t=>900+3000*Math.exp(-t*3.5),.8),.02,.75);mix(o,bubbles(.6,7,160,460),.08,.35);return fin(o,.95,1.5)}],
   surface:[.5,{j:.08,gap:.15},()=>fin(mix(whoosh(.5,300,2200,.5,.8),bubbles(.5,16,400,1600),0,.4))],
   plop:[.18,{j:.3,gap:.09},()=>fin(bubbles(.22,2,350,700)),()=>fin(bubbles(.22,3,450,900))],
   // coins
@@ -76,10 +78,28 @@ const L={
   snarl:[.55,{j:.1,rv:.2,gap:.25},()=>fin(voice(.5,t=>120+70*Math.sin(t*5),t=>hump(t,.5,.2),'e',1.2,.5),.9,1.8)],
   yelp:[.5,{j:.1,rv:.2,gap:.2},()=>fin(voice(.45,t=>260-t*300,t=>ad(t,.02,.14),'a',.5,.2))],
   gutpunch:[.85,{j:.05,rv:.2,duck:.25,gap:.08},()=>{const o=len(1);mix(o,thud(.6,150,40,.17));mix(o,nz(.25,t=>ad(t,.004,.05),420,.8),0,1);mix(o,voice(.6,t=>150-t*150,t=>ad(t-.03,.02,.16),'o',.9,.3),0,.6);return fin(o,.95,2)}],
-  // your stone landing clean on a boss: one deep drum, the crack of rock and a short push of air. Low and short, so it can come round again and again
-  divehit:[1,{j:.03,rv:.22,duck:.45,gap:.12},...[0,1,2].map(q=>()=>{const o=len(1.15);mix(o,thud(1,138-q*6,31+q,.26));mix(o,thud(.3,230-q*12,70,.06),0,.55);mix(o,stone(88+q*5,.4,2.2),.004,.5);mix(o,nz(.3,t=>ad(t,.004,.06),340+q*30,.8),0,.8);mix(o,crumble(.4,7,260),.05,.22);return fin(o,.98,2.1)})],
-  // anything less: a dull knock
-  knock:[.42,{j:.1,gap:.1},...[0,1,2].map(q=>()=>fin(mix(thud(.22,165-q*12,64,.06),nz(.09,t=>ad(t,.002,.022),480+q*60,.8),0,.5),.9,1.3))],
+  // your stone landing clean on a boss, the biggest blow in the fight: a deep drum with a second, lower one under it, the crack of rock, broken stone and a push of air
+  divehit:[1.1,{j:.03,rv:.3,duck:.7,gap:.12},...[0,1,2].map(q=>()=>{const o=len(1.5);mix(o,thud(1.3,142-q*6,29+q,.36));mix(o,thud(.9,72,34,.24),.045,.7);mix(o,thud(.3,240-q*12,70,.06),0,.6);mix(o,stone(84+q*5,.5,2.6),.004,.7);mix(o,nz(.35,t=>ad(t,.003,.07),420+q*30,.8),0,1);mix(o,crumble(.8,16,280),.05,.4);return fin(o,.98,2.8)})],
+  // a power striking the boss with the stone: one low hit each, a few in a row
+  powerhit:[.6,{j:.05,gap:.06,rv:.15},...[0,1].map(q=>()=>{const o=len(.5);mix(o,thud(.4,150-q*10,44,.11));mix(o,nz(.16,t=>ad(t,.003,.04),620+q*80,.8),0,.6);return fin(o,.95,1.7)})],
+  // the giant strings: Heracles's bow, ship ropes, a loom. Drawn down (half a second), let go, or only brushed
+  draw:[.5,{j:.04,gap:.4,rv:.15},()=>{const o=len(.75);for(let i=0;i<9;i++){const u=i/9;mix(o,wood(120+u*130,.12),.5*(1-(1-u)**1.4),.35+u*.5)}mix(o,voice(.6,t=>70+75*t,t=>hump(t,.6,.6),'o',.5,.5),0,.4);return fin(o,.9,1.4)}],
+  twang:[.8,{j:.02,rv:.35,duck:.3,gap:.2},()=>{const o=len(2);mix(o,thud(.5,150,48,.11),0,.8);mix(o,pluck(33,2,.6),0,1);mix(o,pluck(45,1.7,.6),.004,.7);mix(o,pluck(52,1.2,.5),.01,.3);mix(o,whoosh(.4,500,1700,.15,.5),.02,.35);return fin(o,.96,1.7)}],
+  twangdull:[.5,{j:.05,rv:.12,gap:.2},()=>{const o=len(.6);mix(o,pluck(33,.35,.2),0,1);mix(o,thud(.25,130,55,.06),0,.8);mix(o,wood(150,.12),.01,.5);return fin(o,.9,1.3)}],
+  strum:[.32,{j:.08,rv:.2,gap:.2},()=>fin(mix(pluck(45,.6,.3),pluck(52,.5,.25),.03,.5))],
+  // skimming the river of fire, bounce after bounce: a short dry spit
+  spit:[.26,{j:.12,gap:.15},...[0,1].map(q=>()=>{const o=len(.4);mix(o,thud(.18,130-q*12,60,.05),0,.8);mix(o,nz(.34,t=>ad(t,.006,.08),t=>2600-t*3800+q*200,.7),.01,.6);return fin(o,.9,1.1)})],
+  // a knocked beast lands on its side and slides: a dull thump and a dry scrape, quiet
+  skid:[.3,{j:.12,gap:.2},...[0,1].map(q=>()=>{const o=len(.75);mix(o,thud(.25,130-q*14,50,.07),0,.9);mix(o,nz(.6,t=>ad(t,.05,.17)*(.7+.3*Math.sin(t*(58+q*13))),t=>620-t*380,1),.06,.55);return fin(o,.9,1.2)})],
+  // the six newer powers. All short and low but the last
+  gust:[.4,{j:.08,gap:.3,rv:.2},()=>fin(whoosh(.7,240,1500,.3,.6),.9,1.1)],
+  gild:[.32,{gap:.5,rv:.25},()=>{const o=len(1);mix(o,pluck(45,1,.5),0,.9);mix(o,pluck(52,1,.5),.02,.7);mix(o,bronze(196,.7),0,.25);return fin(o)}],
+  block:[.55,{j:.05,gap:.15,rv:.25},()=>{const o=len(1);mix(o,thud(.3,150,55,.08),0,.9);mix(o,bronze(185,.8),0,.8);return fin(o,.95,1.5)}],
+  sip:[.34,{gap:.4,rv:.2},()=>fin(mix(mix(len(.8),bubbles(.35,5,220,520),0,.8),pluck(50,.7,.4),.16,.6))],
+  // once a region: the pyre goes out, a breath, and he rises. A wide low chord with wings under it
+  phoenix:[.85,{gap:3,rv:.55,duck:.5},()=>{const o=len(2.6);mix(o,thud(.9,120,32,.24),0,.9);mix(o,whoosh(1.1,220,1900,.6,.7),.05,.8);[[50,.25],[57,.35],[62,.45],[66,.55]].forEach(([m,t])=>mix(o,voice(1.9,()=>mtof(m),q=>hump(q,1.9,.25),'a',.05,.05),t,.45));mix(o,bronze(147,1.6),.5,.35);return fin(o,.95,1.5)}],
+  // anything less did nothing: a short, dry knock of stone on stone, with no low end at all
+  knock:[.3,{j:.08,gap:.18},...[0,1,2].map(q=>()=>{const o=len(.16);mix(o,modal(.12,310+q*28,[[1,1,.022],[1.83,.5,.014],[3.1,.25,.008]]),0,1);mix(o,nz(.04,t=>ad(t,.001,.009),1100,1),0,.5);return fin(o,.9,1.1)})],
   bodyhit:[.6,{j:.1,gap:.07},()=>fin(mix(thud(.35,150,52,.09),nz(.15,t=>ad(t,.003,.035),650,.8),0,.9),.95,1.7),()=>fin(mix(thud(.35,135,48,.1),nz(.15,t=>ad(t,.003,.035),520,.8),0,.9),.95,1.7)],
   bigroar:[.8,{rv:.5,duck:.5},()=>fin(mix(voice(1.7,t=>70+26*Math.sin(Math.min(1,t)*3)-t*8,t=>hump(t,1.7,.2),'o',1.2,.4),voice(1.7,t=>46-t*4,t=>hump(t,1.7,.25),'a',.9,.3),0,.7),.95,2)],
   pounce:[.4,{j:.08,gap:.15},()=>fin(mix(voice(.35,t=>90+t*260,t=>hump(t,.35,.6),'e',1,.4),whoosh(.4,300,1400,.6),0,.7))],
@@ -101,6 +121,10 @@ const L={
   airpay:[.75,{rv:.4,duck:.3},()=>{const o=len(1.6);[50,57,62,66].forEach((m,i)=>mix(o,pluck(m,1.5,.7),i*.04,.6));mix(o,thud(.6,130,44,.14),0,1);mix(o,whoosh(.5,900,250,.2,.5),0,.4);return fin(o,.95,1.4)}],
   airlost:[.6,{rv:.35},()=>{const o=len(1);[[74,0],[70,.09],[65,.18],[62,.3]].forEach(([m,t])=>mix(o,pluck(m,.6,.7),t,.6));mix(o,thud(.5,110,40,.12),0,.8);return fin(o)}],
   cuelow:[.5,{gap:.3,rv:.25},()=>{const o=len(.8);mix(o,pluck(69,.5,.95),0,.7);mix(o,pluck(57,.7,.95),.1,.95);mix(o,thud(.25,120,60,.06),.1,.5);return fin(o)}],
+  // he is open after a clean dodge: two low strings, dive now
+  chance:[.5,{gap:.8,rv:.2},()=>{const o=len(.9);mix(o,pluck(50,.8,.7),0,.9);mix(o,pluck(57,.9,.7),.09,1);mix(o,thud(.2,150,70,.05),.09,.5);return fin(o,.9,1.2)}],
+  // one dive left in him: a great drum and one long low horn that waits for it
+  laststand:[.8,{gap:2,rv:.5,duck:.5},()=>{const o=len(2.4);mix(o,thud(1.1,120,30,.3),0,1);mix(o,stone(80,.6,3),0,.6);for(const[m,g]of[[38,.8],[45,.6],[50,.4]])mix(o,voice(2,()=>mtof(m),t=>hump(t,2,.18),'a',.05,.04),.12,g);mix(o,thud(.5,110,38,.12),1.1,.5);return fin(o,.95,1.6)}],
   cuehigh:[.5,{gap:.3,rv:.25},()=>{const o=len(.8);mix(o,pluck(69,.5,.95),0,.7);mix(o,pluck(81,.7,.95),.1,.95);mix(o,bell(mtof(93),.4,.8),.1,.25);return fin(o)}],
   kept:[.7,{rv:.5,duck:.3},()=>{const o=swell(2,[[62,0,.5],[66,.08,.5],[69,.16,.6],[74,.24,.7],[78,.32,.7],[81,.4,.7],[86,.5,.7]]);mix(o,thud(.6,120,44,.16),.5,.7);return fin(o)}],
   broken:[.75,{rv:.5,duck:.4},()=>{const o=len(1.8);mix(o,bronze(116.5,1.7),0,.8);mix(o,bronze(123.5,1.7),0,.7);mix(o,crumble(.9,20,500),.02,.6);return fin(o,.95,1.6)}],
@@ -511,7 +535,12 @@ function coin(){const n=ctx?ctx.currentTime:0;if(n-streakT>1)streak=0;streakT=n;
 const tuned=(k,step,o={})=>{const d=home_();play(k,{...o,rate:2**((deg(d.scale,Math.min(step,9)))/12)*2**((((d.root%12)-2+18)%12-6)/12)})};
 const foe=S=>S&&S.boss&&S.boss.id,heavy=e=>root.RBFeel&&root.RBFeel.heavy?root.RBFeel.heavy(e):!!(e.clean??e.counter);
 // the smaller bosses: the same rule, with what he is made of on top
-const hitBy=e=>play(heavy(e)?'divehit':'knock',{vol:heavy(e)?1:1.3});
+const fire=S=>{const R=S&&S.riverAt&&S.riverAt(S.x);return!!(R&&R.q&&R.q.fire)};
+// powers that go off because the stone struck a boss come within a second of the strike
+let struckAt=-9;const now_=()=>performance.now()/1000;
+// how thick the string is: ropes deepest, the loom's threads lightest
+const STRING=e=>({2:.84,5:1,6:1.26})[(e.o||e).lv]||1;
+const hitBy=e=>(struckAt=now_(),play)(heavy(e)?'divehit':'knock',{vol:1});
 // a shower reaching the stone: one handful into the pouch, not a note for each coin
 function gather(i){if(i==0)play('pouch')}
 const EV={
@@ -520,22 +549,22 @@ const EV={
   opening:()=>{play('ruin',{vol:1.1});tuned('airpay',0,{vol:1.1})},dare:(e,S)=>{EV.perfect(e,S);tuned('airpay',0,{vol:1})},
   spear:e=>play('snapwood',{vol:e.hard?.9:.6}),spiked:()=>{play('gutpunch',{vol:.8});play('clang',{vol:.4,rate:1.3})},
   launch:(e,S)=>play('launch',{vol:.5+clamp(((S.speed||0)-14)/18,0,.9)}),
-  skip:()=>play('skip'),clean:e=>{tuned('clean',Math.min(8,(e.n||1)-1))},splash:()=>play('splash'),surface:()=>play('surface'),plop:()=>play('plop'),
+  skip:(e,S)=>fire(S)?play('spit'):play('skip'),clean:(e,S)=>{if(fire(S))return play('hiss',{vol:.8,rate:.75});tuned('clean',Math.min(8,(e.n||1)-1))},splash:(e,S)=>play(fire(S)?'lava':'splash'),surface:(e,S)=>fire(S)?play('lava',{vol:.45,rate:1.25}):play('surface'),plop:()=>play('plop'),
   coin:e=>{coin();if(e.big)play('pouch')},line:()=>play('line'),mult:()=>tuned('mult',0),snap:()=>play('snap'),
   ruin:e=>{const w=(e.w||3)*(e.h||4);if(e.fast===false)return play('topple',{vol:clamp(.6+w/80,.6,1.2)});play('ruin',{vol:clamp(.6+w/70,.65,1.25),rate:clamp(1.3-w/110,.75,1.25)})},rubble:e=>play('rubble',{vol:clamp(.3+(e.s||1)*.25,.3,1),rate:clamp(1.3-(e.s||1)*.15,.7,1.3)}),gift:()=>play('reveal_rare'),
   // the air bonus climbs the scale of the song as it grows, then pays out from as high as it got
   loft:()=>{},airpay:e=>{const u=clamp(((e.t||1.5)-1.3)/2.3,0,1);tuned('airpay',0,{vol:.6+.5*u})},airlost:()=>play('airlost'),magnet:()=>{},
   smash:()=>play('smash'),tomb:()=>play('tomb'),shut:()=>play('shut'),wreck:()=>play('wreck'),skiff:()=>play('wreck'),pier:()=>play('wreck',{vol:.6}),plank:()=>play('back'),lever:()=>{play('wreck');play('pour',{wait:.1})},topple:()=>play('smash',{vol:.4}),bump:()=>play('land'),
   thief:()=>play('growl'),flat:()=>{play('gutpunch');play('pour',{wait:.08,vol:.8})},again:()=>play('gutpunch',{vol:.85}),bounce:()=>play('bodyhit',{vol:.6}),bowl:()=>play('bodyhit'),fright:()=>play('yelp'),away:()=>play('growl',{vol:.6,rate:.8}),crouch:()=>play('growl',{vol:.7,rate:1.15}),pounce:()=>play('pounce'),stomp:()=>play('stomp'),
-  boss:(e,S)=>play({cerberus:'howl',hades:'sentence'}[foe(S)]||'bigroar'),glance:()=>play('knock',{vol:.9}),gut:e=>{hitBy(e);play('pour',{wait:.05,vol:.6})},bossdown:()=>{play('fall');play('felled',{wait:.15});play('pour',{wait:.9})},heel:e=>{hitBy(e);play('clang',{vol:.4,rate:.75})},clang:()=>play('clang'),aim:()=>play('ready',{rate:.75}),stuck:()=>{play('spear');play('splash',{vol:.5})},speared:()=>{play('spear');play('hurt')},skin:()=>play('bodyhit',{rate:.75}),
+  boss:(e,S)=>play({cerberus:'howl',hades:'sentence'}[foe(S)]||'bigroar'),glance:()=>play('knock',{vol:.9}),gut:e=>{hitBy(e);if(heavy(e))play('pour',{wait:.1,vol:.6})},bossdown:()=>{play('fall');play('felled',{wait:.15});play('pour',{wait:.9})},heel:e=>{hitBy(e);if(heavy(e))play('clang',{vol:.4,rate:.75})},clang:()=>play('knock'),aim:()=>play('ready',{rate:.75}),stuck:()=>{play('spear');play('splash',{vol:.5})},speared:()=>{play('spear');play('hurt')},skin:()=>play('knock'),
   bite:()=>{play('snarl');play('hurt')},gulp:()=>play('lost',{vol:.35}),hurt:e=>play('hurt',e.n>0&&e.n<1?{vol:clamp(.45+e.n*2.2,.55,1),rate:clamp(1.25-e.n,1,1.2)}:{}),hand:()=>{play('hurt',{vol:.7});play('moan',{rate:.7})},
   dreams:()=>play('dreams'),false:()=>play('false'),plutus:()=>{play('bless');play('pour',{wait:.2})},
   cling:()=>play('moan',{vol:.7}),free:()=>play('bless'),fare:e=>e.k?(play('pour'),play('bless',{vol:.7})):play('lost'),nofare:()=>play('dodge'),lost:()=>play('moan',{vol:.8,rate:.85}),sink:()=>play('splash',{vol:.6}),trapped:()=>play('moan'),slide:()=>play('erupt'),
   // Tartarus
-  grab:()=>play('chain'),sling:e=>{play('sling');tuned('chord',Math.min(8,e.n||1))},drop:()=>play('launch'),slip:()=>play('chain',{vol:.7,rate:.8}),wheel:()=>{play('chain',{rate:.7});play('wheel')},turn:()=>play('creak'),jar:()=>play('jarbreak'),bird:()=>{play('screech',{vol:.8});play('bodyhit')},thrown:()=>{play('sentence',{vol:.6});play('hurl')},heat:()=>play('hiss'),scald:()=>{play('burn',{vol:2.5});play('hurt')},tell:()=>play('screech',{rate:.85}),stoop:()=>play('wings'),struck:()=>play('hurt'),torn:()=>{play('screech');play('hurt')},maul:e=>{hitBy(e);play('screech',{rate:.75})},
+  grab:()=>play('chain'),sling:e=>{play('sling');tuned('chord',Math.min(8,e.n||1))},drop:()=>play('launch'),slip:()=>play('chain',{vol:.7,rate:.8}),wheel:()=>{play('chain',{rate:.7});play('wheel')},turn:()=>play('creak'),jar:()=>play('jarbreak'),bird:()=>{play('screech',{vol:.8});play('bodyhit')},thrown:()=>{play('sentence',{vol:.6});play('hurl')},heat:()=>play('hiss'),scald:()=>{play('burn',{vol:2.5});play('hurt')},tell:()=>play('screech',{rate:.85}),stoop:()=>play('wings'),struck:()=>play('hurt'),torn:()=>{play('screech');play('hurt')},maul:e=>{hitBy(e);if(heavy(e))play('screech',{rate:.75})},
   // the Asphodel Meadows and the House of Hades
   flow:e=>tuned('sling',Math.min(8,(e.n||1)-1)),shade:()=>play('moan',{vol:.6}),flush:()=>play('hooves',{rate:1.2}),stag:()=>play('hooves'),drive:()=>{play('bodyhit');play('hooves',{wait:.08})},shot:e=>{hitBy(e);play('clang',{vol:.3,rate:.7})},short:()=>play('land'),quarry:e=>e.clean!=null?hitBy(e):play('ready'),wind:()=>play('growl',{rate:.8,vol:1.2}),club:()=>play('hurl',{vol:1.3}),clubland:()=>{play('stomp',{vol:1.2});play('clang',{vol:.5,rate:.5})},clubbed:()=>play('hurt'),
-  door:e=>{play('door');tuned('chord',Math.min(8,e.n||1))},hall:()=>play('kept'),barred:()=>{play('shut');play('clang',{vol:.7,rate:.5})},forget:()=>play('forget'),recall:()=>play('bless'),shake:()=>play('lots'),lots:()=>play('lots',{rate:1.2}),white:()=>play('claim'),black:()=>play('broken',{vol:.7}),weigh:e=>{hitBy(e);play('door',{vol:.55,rate:.8})},
+  door:e=>{play('door');tuned('chord',Math.min(8,e.n||1))},hall:()=>play('kept'),barred:()=>{play('shut');play('clang',{vol:.7,rate:.5})},forget:()=>play('forget'),recall:()=>play('bless'),shake:()=>play('lots'),lots:()=>play('lots',{rate:1.2}),white:()=>play('claim'),black:()=>play('broken',{vol:.7}),weigh:e=>{hitBy(e);if(heavy(e))play('door',{vol:.55,rate:.8})},
   // Cerberus and Hades
   guard:()=>play('clang'),stubborn:()=>play('shut'),
   cake:()=>play('claim'),fed:()=>{play('jaws',{vol:.7});play('bless',{wait:.2,vol:.7})},wake:()=>{play('growl',{rate:.9});play('bark',{wait:.3})},down:()=>{play('kept');play('growl',{rate:.55,vol:.8})},wakes:()=>{play('howl');play('stomp')},lock:()=>{play('chain',{rate:.8});play('door',{vol:.5})},unlock:()=>{play('chain',{rate:1.2});play('ready',{wait:.08})},
@@ -545,15 +574,16 @@ const EV={
   light:()=>play('torch'),brand:()=>{play('hurl');play('torch',{vol:.7})},scorched:()=>{play('burn',{vol:2});play('hurt',{vol:.7})},lift2:()=>{play('scales');play('cuehigh',{wait:.9})},slam:()=>play('panslam'),// Achilles stamps the water and throws a javelin, Eurynomos flings a bone, and the guests and servants of Hades's house
   stamp:()=>{play('stomp');play('splash',{vol:.6})},javelin:()=>play('hurl',{vol:1.2,rate:1.15}),hurl:()=>play('growl',{vol:.8}),bone:()=>play('hurl',{vol:1.1,rate:.85}),boned:()=>{play('snapwood');play('hurt',{vol:.7})},
   scatter:()=>play('yelp',{vol:.4,rate:.75}),slammed:()=>play('door',{vol:.6}),
+  openup:()=>play('chance',{wait:.05}),sliver:()=>play('laststand'),rise:()=>play('surface',{vol:.6}),sinkin:()=>play('splash',{vol:.4}),dodged:()=>play('dodge'),skid:()=>play('skid'),string:e=>play('draw',{rate:STRING(e)}),twang:e=>play(e.clean?'twang':'twangdull',{rate:STRING(e)}),strum:e=>play('strum',{rate:STRING(e)}),
   quaked:()=>{play('stomp');play('hurt',{vol:.8})},ride:()=>{play('chord',{vol:1});play('pouch',{vol:1.2})},bark:()=>play('bark'),howl:()=>play('howl'),jaws:()=>play('jaws'),bident:()=>play('bident'),vanish:()=>play('vanish'),appear:()=>play('appear'),sentence:()=>play('sentence'),
   // the river of fire and what comes after
-  back:()=>play('bodyhit'),dive:()=>{},ignite:e=>{play('blast',{vol:.75,rate:1.1});tuned('chord',Math.min(8,(e.n||1)+1))},lift:()=>play('launch',{vol:1.3,rate:1.15}),herd:()=>play('gallop',{vol:.8,rate:.8}),crush:e=>hitBy(e),sear:e=>{play('burn',{vol:2});hitBy(e)},regrow:()=>{play('growl',{rate:1.3});play('petrify',{vol:.4,rate:1.5})},rear:()=>play('snarl',{vol:.6,rate:.85}),snapjaw:()=>play('bite',{rate:.8,vol:1.2}),bitten:()=>{play('bite',{rate:.8});play('hurt')},shove:()=>play('bodyhit'),cooled:()=>play('burn',{vol:1.4,rate:.7}),spent:()=>play('burn',{vol:1.6}),surface2:()=>play('surface'),
+  back:()=>play('bodyhit'),dive:()=>{},ignite:e=>{play('blast',{vol:.75,rate:1.1});tuned('chord',Math.min(8,(e.n||1)+1))},lift:()=>play('launch',{vol:1.3,rate:1.15}),herd:()=>play('gallop',{vol:.8,rate:.8}),crush:e=>hitBy(e),sear:e=>{hitBy(e);if(heavy(e))play('burn',{vol:2})},regrow:()=>{play('growl',{rate:1.3});play('petrify',{vol:.4,rate:1.5})},rear:()=>play('snarl',{vol:.6,rate:.85}),snapjaw:()=>play('bite',{rate:.8,vol:1.2}),bitten:()=>{play('bite',{rate:.8});play('hurt')},shove:()=>play('bodyhit'),cooled:()=>play('burn',{vol:1.4,rate:.7}),spent:()=>play('burn',{vol:1.6}),surface2:()=>play('surface'),
   swear:()=>play('oath'),kept:()=>play('kept'),broken:()=>play('broken'),
   // a clean dive has one heavy sound for every boss, and he answers it. Any other touch is a knock
-  ram:(e,S)=>{if(!heavy(e))return play('knock');const f=foe(S);play('divehit');if(f=='cerberus')play('yelp',{wait:.09,vol:.7,rate:.7});else if(f=='charon')play('wreck',{wait:.03,vol:.45})},phase:(e,S)=>{const f=foe(S);if(f=='cerberus'){play('howl');play('stomp')}else if(f=='hades'){play('sentence');play('bident',{vol:.7})}else play('phase')},open:()=>play('open'),burst:()=>play('scatter'),dodge:()=>play('dodge'),win:(e,S)=>{const f=foe(S);if(f=='cerberus'){play('fall');play('howl',{wait:.1,rate:.8})}else if(f=='hades'){play('sentence',{rate:.8});play('fall',{wait:.5,vol:.8});play('vanish',{wait:.7,vol:.8});play('helmdrop',{wait:1.38})}else play('sink');if(f=='hades')scene('none');setTimeout(()=>{scene('none');play('win')},f=='hades'?2080:1080)},lose:()=>{hush();scene('none');play('lose',{wait:.15})},
+  ram:(e,S)=>{struckAt=now_();if(!heavy(e))return play('knock');const f=foe(S);play('divehit');if(f=='cerberus')play('yelp',{wait:.09,vol:.7,rate:.7});else if(f=='charon')play('wreck',{wait:.03,vol:.45})},phase:(e,S)=>{const f=foe(S);if(f=='cerberus'){play('howl');play('stomp')}else if(f=='hades'){play('sentence');play('bident',{vol:.7})}else play('phase')},open:()=>play('open'),burst:()=>play('scatter'),dodge:()=>play('dodge'),win:(e,S)=>{const f=foe(S);if(f=='cerberus'){play('fall');play('howl',{wait:.1,rate:.8})}else if(f=='hades'){play('sentence',{rate:.8});play('fall',{wait:.5,vol:.8});play('vanish',{wait:.7,vol:.8});play('helmdrop',{wait:1.38})}else play('sink');if(f=='hades')scene('none');setTimeout(()=>{scene('none');play('win')},f=='hades'?2080:1080)},lose:()=>{hush();scene('none');play('lose',{wait:.15})},
 };
 // The same word means different things from a power and from the level, so they are kept apart
-const PW={ready:()=>play('ready'),unleash:e=>{if(e.id&&e.id!='fire')play('invoke',{rate:({wings:1.12,'bolt+wings':1.12,bolt:1.19,pool:.84,'hunger+pool':.79,hunger:.84,stones:.89,gaze:1.06,wheel:1,sun:.94})[e.id]||(e.id.includes('+')?.89:1),vol:e.id.includes('+')?1.1:.85});if(/stones/.test(e.id||'')&&!/pool|gaze/.test(e.id))play('wake',{wait:.12})},spill:()=>play('spill'),blast:()=>play('blast'),erupt:()=>play('erupt'),burn:()=>play('burn'),bolt:()=>play('bolt'),strike:()=>play('strike'),stone:()=>play('petrify'),shatter:()=>play('shatter'),crack2:()=>play('shatter',{vol:.9}),gulp:()=>play('gulp'),gallop:()=>play('gallop'),trample:()=>play('trample'),wheel:()=>play('wheel'),grind:()=>play('grind'),pool:()=>play('pool'),clash:()=>play('clash'),bite:()=>play('bite'),born:()=>play('born'),cleave:()=>play('cleave'),hurl:()=>play('hurl'),rock:()=>play('rock')};
+const PW={gust:()=>play('gust'),gild:()=>play('gild'),block:()=>play('block'),sip:()=>play('sip'),echo:()=>play('dodge',{vol:.6,rate:.8}),phoenix:()=>play('phoenix'),ready:()=>play('ready'),unleash:e=>{if(/^(aegis|ambrosia|icarus|aeolus|midas)$/.test(e.id||''))return;if(e.id!='fire'&&now_()-struckAt<1.2)return play('powerhit',{rate:/stones|gaze|pool/.test(e.id||'')?.9:/wings|bolt/.test(e.id||'')?1.1:1});if(e.id&&e.id!='fire')play('invoke',{rate:({wings:1.12,'bolt+wings':1.12,bolt:1.19,pool:.84,'hunger+pool':.79,hunger:.84,stones:.89,gaze:1.06,wheel:1,sun:.94})[e.id]||(e.id.includes('+')?.89:1),vol:e.id.includes('+')?1.1:.85});if(/stones/.test(e.id||'')&&!/pool|gaze/.test(e.id))play('wake',{wait:.12})},spill:()=>play('spill'),blast:()=>play('blast'),erupt:()=>play('erupt'),burn:()=>play('burn'),bolt:()=>play('bolt'),strike:()=>play('strike'),stone:()=>play('petrify'),shatter:()=>play('shatter'),crack2:()=>play('shatter',{vol:.9}),gulp:()=>play('gulp'),gallop:()=>play('gallop'),trample:()=>play('trample'),wheel:()=>play('wheel'),grind:()=>play('grind'),pool:()=>play('pool'),clash:()=>play('clash'),bite:()=>play('bite'),born:()=>play('born'),cleave:()=>play('cleave'),hurl:()=>play('hurl'),rock:()=>play('rock')};
 // Charon's attacks as they come up: he announces each one
 const ATK_={sweep:'oar',pole:'pole',hands:'callup',dead:'crowd',flood:'flood',charge:'charge',
   under:'jaws',over:'growl',bark:'bark',leap:'pounce',block:'snarl',      // Cerberus

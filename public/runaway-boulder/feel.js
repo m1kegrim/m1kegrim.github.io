@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const INK='#1f1412',PAPER='#e6d6b2',GOLD='#dfa23a',BLOOD='#9c3322',PALE='#cfdcc4',STONE='#a79b86',DUST='#b3a486',RUIN='#c9bb9c',BRONZE='#a8793c',FIRE='#ee8c2c';
-let set={haptics:true,reduceMotion:false},fx=[],bits=[],trail=[],tremor=0,kx=0,ky=0,kvx=0,kvy=0,dive=0,loft=0,aired=0,fell=0,stoneX=1e9,stoneV=0,shake=0,freeze=0,budget=.16,edge=0,t=0,buzzAt=-9,seed=1;
+let pressT=0,flying=false,set={haptics:true,reduceMotion:false},fx=[],bits=[],trail=[],tremor=0,kx=0,ky=0,kvx=0,kvy=0,dive=0,loft=0,aired=0,fell=0,stoneX=1e9,stoneV=0,shake=0,freeze=0,budget=.16,edge=0,t=0,buzzAt=-9,seed=1;
 const sys=()=>typeof matchMedia!='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches,calm=()=>set.reduceMotion===true||sys();
 const hash=n=>{n=Math.imul(n^n>>>15,0x2c1b3c6d);n=Math.imul(n^n>>>12,0x297a2d39);return((n^n>>>15)>>>0)/4294967296},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),out=u=>1-(1-u)**3;
 // ---------- vibration ----------
@@ -26,7 +26,7 @@ const chips=(x,y,n,o={})=>{const w=o.w||.8,h=o.h||.4,q=o.pow||8;if(lite||root.QU
   bits.push({x:x+(Math.random()-.5)*w,y:y+Math.random()*h,vx:(o.vx||0)*(.4+Math.random()*.8)+(Math.random()-.5)*q,vy:(o.vy??5)*(.4+Math.random())+Math.random()*q*.5,s:(o.s||.4)*(.7+Math.random()*.7),c:o.c||STONE,a:Math.random()*6.3,w:(Math.random()-.5)*16,t:0,d:.9+Math.random()*.7,n:Math.random()*8|0})}};
 // mark: one drawn flash exactly where two things meet
 let rivers=[];const river=x=>rivers.some(q=>x>=q.x0-.5&&x<=q.x1+.5&&(q.y||0)>=0); // no dust off water
-const mark=(x,y,s=2,who)=>{const l=near('mark',x,2.5,.15);if(l){l.s=Math.max(l.s,s);l.who=l.who||who;return}add('mark',x,y,{s,d:.3,who})},
+const mark=(x,y,s=2,who,vx)=>{const l=near('mark',x,2.5,.15);if(l){l.s=Math.max(l.s,s);l.who=l.who||who;return}add('mark',x,y,{s,d:who&&s<4?.22:.3,who,vx})},
   dust=(x,y,s,o)=>{if(river(x)||near('dust',x,2,.15)||fx.filter(f=>f.k=='dust').length>2)return;add('dust',x,y,{s,d:.6,c:DUST,...o})},
   // the gold ring opens round the stone and travels with it
   ring=(x,y,s,o)=>{if(suns.length&&suns[0].t<.2)return;const l=near('ring',x,4,.2);if(l){l.s=Math.max(l.s,s);return}add('ring',x,y,{s,c:GOLD,d:.42,vx:Math.abs(x-stoneX)<3?stoneV*.95:0,...o})},
@@ -44,7 +44,7 @@ const FOE={gut:'eurynomos',giant:'achilles',orion:'orion',hydra:'hydra',fury:'al
 // your stone on a boss. A clean dive is the biggest blow in the fight: a real pause, the full shake, the picture driven down.
 // Anything else did nothing, and must look like it: no flash, no pause, no shake
 const bump=()=>{dull=1;buzz('light')};
-const blowOn=(e,S,x,y)=>{if(heavy(e)){loud=1;mark(x,y,4.8,foe(S));jolt(1);kick(-.3,1.35);stop(.13,true);buzz('heavy')}else bump()},
+const blowOn=(e,S,x,y)=>{if(heavy(e)){loud=1;mark(e.px??x,e.py??y,3.3,foe(S),foe(S)=='orion'?S.boss.v:0);jolt(1);kick(-.3,1.35);stop(.13,true);buzz('heavy')}else{if(e.px!=null)mark(e.px,e.py,1.6);bump()}},
   onto=(up=1)=>(e,S)=>{const[x,y]=at(e,S);blowOn(e,S,x,y+up)};
 const EV={
   // ---------- the hill ----------
@@ -125,8 +125,8 @@ function frame(dt,S){t+=dt;duel=!!(S&&S.boss);clock();budget=Math.min(.16,budget
   for(const b of bits){b.t+=dt;b.vy-=32*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;const g=S&&S.h?S.h(b.x):-99;if(b.y<g+b.s*.4&&b.vy<0){b.y=g+b.s*.4;b.vy*=-.38;b.vx*=.6;b.w*=.5}}bits=bits.filter(b=>b.t<b.d);
   if(!S||S.over){trail=[];dive=loft=0;candy(dt,null);return}
   candy(dt,S);
-  const up=!S.ground&&!S.wet&&!S.hang;if(up){aired=S.loft??S.air??0;fell=Math.max(0,-(S.vy||0))}
-  const falling=up&&S.vy<0&&S.vx&&fell>7;dive+=((falling?clamp(fell/26,.25,1):0)-dive)*(1-Math.exp(-dt*(falling?9:6)));loft+=((up?flight(aired):0)-loft)*(1-Math.exp(-dt*(up?8:7)));
+  const up=!S.ground&&!S.wet&&!S.hang,rush=(S.rush||0)>0&&S.speed>31&&!S.wet&&!S.hang;flying=up||rush;if(up){aired=S.loft??S.air??0;fell=Math.max(0,-(S.vy||0))}
+  const falling=(rush||up&&(S.hold||S.held>0&&S.rel==0)&&(S.air??1)>.1)&&S.vx;pressT=falling?pressT+dt:0;dive+=((falling?clamp(.45+fell/40,.45,1):0)-dive)*(1-Math.exp(-dt*(falling?40:14)));loft+=((up?flight(aired):0)-loft)*(1-Math.exp(-dt*(up?8:7)));
 }
 // ---------- drawing ----------
 // a stroke that is thick in the middle and sharp at both ends, like a burin cut
@@ -159,8 +159,8 @@ let backed=false;
 function back(g){const{c,k,W,H}=g;backed=true;
   const big=Math.max(k,Math.min(H,W)/18);c.save();const v=g.view||g.S,here=g.S&&!g.S.over&&v;
   // While it dives, three cut strokes stream off the stone. They start behind it and end in points, so no edge ever shows
-  if(here&&(dive>.03||trail.length)){trail.push({x:v.x,y:v.y+.95,t});while(trail.length&&t-trail[0].t>.32)trail.shift();const N=trail.length;
-    if(dive>.05&&N>3){c.lineJoin='round';for(const[o,len]of[[-.55,.6],[.05,1],[.6,.75]]){const from=Math.floor((N-1)*(1-len)),L=[],R=[];for(let i=from;i<N;i++){const p=trail[i],q=trail[Math.min(N-1,i+1)],b=trail[Math.max(0,i-1)],dx=q.x-b.x,dy=q.y-b.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,u=(i-from)/(N-1-from),w=.13*u;L.push([p.x+nx*(o+w),p.y+ny*(o+w)]);R.push([p.x+nx*(o-w),p.y+ny*(o-w)])}
+  if(here&&(flying||dive>.03||trail.length)){trail.push({x:v.x,y:v.y+.95,t});while(trail.length&&t-trail[0].t>.32)trail.shift();const N=trail.length;
+    if(dive>.05&&N>3){c.lineJoin='round';for(const[o,len]of[[-.55,.6],[.05,1],[.6,.75]]){const from=Math.floor((N-1)*(1-len*(pressT?Math.min(1,.3+pressT*4):Math.min(1,dive*1.6)))),L=[],R=[];for(let i=from;i<N;i++){const p=trail[i],q=trail[Math.min(N-1,i+1)],b=trail[Math.max(0,i-1)],dx=q.x-b.x,dy=q.y-b.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,u=(i-from)/(N-1-from),w=.13*u;L.push([p.x+nx*(o+w),p.y+ny*(o+w)]);R.push([p.x+nx*(o-w),p.y+ny*(o-w)])}
       c.beginPath();for(const[x,y]of L.concat(R.reverse()))c.lineTo(g.X(x),g.Y(y));c.closePath();c.globalAlpha=Math.min(1,dive*1.6);c.strokeStyle=INK;c.lineWidth=Math.max(1.4,k*.12);c.stroke();c.fillStyle=PAPER;c.fill()}}}
   // The sunburst and the ring open behind the stone and are always whole: cut along the hill, they looked like half a glow
   if(here){for(const f of fx)if(f.k=='ring'&&f.t>=0)DRAW.ring(c,f,g.X(f.vx?v.x:f.x),g.Y(f.vx?v.y+.95:f.y),big,f.t/f.d);drawSuns(c,g.X(v.x),g.Y(v.y+.95),big);c.globalAlpha=1}
@@ -215,7 +215,7 @@ root.RBFeel={event,power,frame,draw,back,coins,sun,mark,splash,prize,heavy,prize
   // the game's own shake and pause pass through here, so one setting quiets everything
   takeShake(v){const g=v||0,quiet=duel&&!loud,fresh=g>wasShake+.001;let s=Math.min(1,Math.max(quiet&&fresh?Math.max(wasShake,Math.min(g,dull?.04:SOFT)):g,quiet?Math.min(shake,dull?.04:SOFT):shake));shake=0;wasShake=calm()?0:s;if(calm())return 0;tremor=Math.max(tremor,s);return s},
   // how far to move the whole picture this frame, in pixels: a shiver plus the knock of the last hit
-  sway(H){if(calm())return[0,0];const a=Math.min(H,900)*.03*Math.pow(tremor,1.35),l=Math.min(H,900);return[(Math.sin(t*67)+.5*Math.sin(t*103+1))*a*.7+kx*l,(Math.sin(t*79+2)+.5*Math.sin(t*113))*a*.7+ky*l]},
+  sway(H){if(calm())return[0,0];const a=Math.min(H,900)*.018*Math.pow(tremor,1.35),l=Math.min(H,900);return[(Math.sin(t*67)+.5*Math.sin(t*103+1))*a*.7+kx*l,(Math.sin(t*79+2)+.5*Math.sin(t*113))*a*.7+ky*l]},
   tally(n){if(n>0)land(n)},chips,takeFreeze(v){const g=v||0,quiet=duel&&!loud,s=Math.max(quiet&&g>wasFreeze?wasFreeze:g,quiet?0:freeze);freeze=0;loud=dull=0;wasFreeze=calm()?0:s;return wasFreeze},
   reset(){owed=0;suns=[];tally=null;fx=[];bits=[];trail=[];loud=wasShake=wasFreeze=shake=freeze=edge=tremor=kx=ky=kvx=kvy=dive=loft=0},get calm(){return calm()},get state(){return{fx:fx.length,bits:bits.length,owed,edge,budget,tremor,dive,loft}},kinds:{EV:Object.keys(EV),PW:Object.keys(PW)}};
 // Effects never stop the game. If drawing fails, the canvas is put back as it was and the effects start fresh.

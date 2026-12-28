@@ -58,7 +58,7 @@ html,body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none;-web
 #pause{position:fixed;inset:0;display:grid;place-items:center;background:#1f141299;z-index:9}#pause[hidden]{display:none}#pause>div{background:var(--paper);color:var(--ink);border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:18px 34px 24px;text-align:center;display:grid;gap:10px;min-width:260px}
 #count{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:110px 'IM Fell English SC',serif;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;z-index:9}
 #coach{position:fixed;left:0;right:0;top:17%;text-align:center;pointer-events:none;opacity:0;transition:opacity .16s;color:var(--paper);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;z-index:4}#coach.on{opacity:1}#coach .big{font-size:clamp(44px,13vh,84px)}#coach p{margin:0;font-size:clamp(21px,5.4vh,32px)}#coach.press .big{animation:press .7s ease-in-out infinite alternate}@keyframes press{to{transform:scale(1.09)}}
-body.film #slots{opacity:0}#slots{transition:opacity .4s}#fade{position:fixed;inset:0;background:#1f1412;opacity:0;pointer-events:none;z-index:8}
+body.film #slots{opacity:0}#slots{transition:opacity .4s}@keyframes resin{from{opacity:0}}@keyframes papin{from{opacity:0;transform:translateY(18px)}}#rbm:has(>.result){animation:resin .4s ease-out}#rbm>.result>.paper{animation:papin .4s .12s ease-out backwards}#fade{position:fixed;inset:0;background:#1f1412;opacity:0;pointer-events:none;z-index:8}
 #load{position:fixed;inset:0;background:#2b1814;display:grid;place-content:center;gap:18px;text-align:center;z-index:30;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}#load .bar{width:min(320px,60vw);height:10px;border:1.5px solid var(--paper);margin:auto}#lbar{display:block;height:100%;background:var(--paper);transform:scaleX(0);transform-origin:0 0}
 @media(max-height:520px){#boss b{font-size:18px;line-height:1}#hp{height:17px}#boss small{font-size:14px;margin-top:1px;line-height:1.1}#boss{padding:2px 10px 5px;top:calc(8px + var(--st))}#hud{top:calc(8px + var(--st))}#menu{top:calc(8px + var(--st));width:46px;height:46px}#slots span{font-size:15px;padding:2px 8px 2px 3px}#slots span .pic,#slots span .ic{zoom:.75}#plate{bottom:62px;padding:5px 20px 6px}#plate .big{font-size:25px}#plate p{font-size:16px}
 .item .tx>span:not(.p):not(.mk){font-size:13.5px;line-height:1.08}#shop{background-size:cover;background-position:center}#shop:before{flex:0 0 7px}#shop>div{width:calc(100% - 20px);padding:5px 12px 6px;margin:0;display:flex;flex-direction:column;height:calc(100% - 15px - var(--sb))}#shop header{flex-wrap:nowrap;gap:12px}#shop header .big{font-size:23px;white-space:nowrap}#purse{font-size:26px;padding-right:4px}#own{flex-wrap:nowrap;overflow:hidden;gap:6px}#own span{min-height:32px;font-size:13.5px;line-height:1;padding:1px 7px 1px 3px;gap:5px}#own span.no{padding:1px 8px}.item:disabled .mk{display:none}#own.many span:not(.no){font-size:0;gap:0;padding:1px 5px}#own.many span.no{font-size:12px}#own .pic{zoom:.72}
@@ -68,7 +68,7 @@ body.film #slots{opacity:0}#slots{transition:opacity .4s}#fade{position:fixed;in
 #say i{display:none!important;width:34px;height:34px;border:3px solid var(--paper);border-radius:50%;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink);background:rgba(31,20,18,.5);position:relative}#say.big i{width:46px;height:46px}#say.press i,#say.lift i{display:block}#say i:before{content:'';position:absolute;inset:20%;border-radius:50%;background:#dfa23a}#say.press i:before{animation:thumb .5s ease-in-out infinite alternate}#say.lift i:before{background:none;border:3px solid var(--paper);animation:lift .6s ease-out infinite}@keyframes thumb{from{transform:scale(.6)}to{transform:scale(1.25)}}@keyframes lift{from{transform:scale(1);opacity:1}to{transform:scale(1.9);opacity:0}}
 #sign{position:fixed;left:calc(16px + var(--sl));bottom:calc(12px + var(--sb));width:63px;height:90px;background:0 0/800% 100% no-repeat;opacity:0;transition:opacity .1s;pointer-events:none;z-index:7;filter:drop-shadow(0 0 5px rgba(20,12,10,.9))}#say.on.press~#sign{opacity:1;background-image:url(sign_press.webp);animation:sign 1s steps(8) infinite}#say.on.lift~#sign{opacity:1;background-image:url(sign_letgo.webp);animation:sign 1s steps(8) infinite}@keyframes sign{to{background-position-x:114.2857%}}@media(max-width:640px){#sign{width:77px;height:110px;bottom:calc(20px + var(--sb))}}body.film #sign,body:has(#shop:not([hidden])) #sign,body:has(#pick:not([hidden])) #sign,body:has(#card:not([hidden])) #sign,body:has(#pause:not([hidden])) #sign{opacity:0!important}
 body.film #say,body.panning #say,body:has(#shop:not([hidden])) #say,body:has(#pick:not([hidden])) #say,body:has(#card:not([hidden])) #say,body:has(#pause:not([hidden])) #say{opacity:0}
-#ring{position:fixed;z-index:6;border:3px solid #dfa23a;border-radius:8px;box-shadow:0 0 0 2px var(--ink),0 0 0 200vmax rgba(20,12,10,.55);pointer-events:none;animation:ring .5s ease-in-out infinite alternate}#ring[hidden]{display:none}@keyframes ring{from{outline:0 solid #dfa23a}to{outline:5px solid rgba(223,162,58,.35)}}
+#ring{position:fixed;z-index:6;border:3px solid #dfa23a;border-radius:8px;box-shadow:0 0 0 2px var(--ink),0 0 0 200vmax rgba(20,12,10,.2);pointer-events:none;animation:ring .5s ease-in-out infinite alternate}#ring[hidden]{display:none}@keyframes ring{from{outline:0 solid #dfa23a}to{outline:5px solid rgba(223,162,58,.35)}}
 #teach{left:auto!important;right:calc(16px + var(--sr))!important;top:calc(66px + var(--st))!important;bottom:auto!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;background:none!important;display:block!important}#teach[hidden]{display:none!important}#teach b,#teach p,#teach .pips{display:none!important}#teach button{min-height:44px;padding:0 16px;font-size:18px;opacity:.85}
 #slots{left:auto!important;right:calc(16px + var(--sr));justify-content:flex-end}#slots span{font-size:0!important;gap:0!important;padding:3px!important}#slots .go{animation:go .8s ease-out}@keyframes go{0%{transform:scale(1)}18%{transform:scale(1.65);box-shadow:0 0 0 5px #f3d78f}100%{transform:scale(1)}}
 #shop #stock .item{display:grid;grid-template-columns:auto 1fr!important;grid-template-rows:auto 1fr auto!important;gap:2px 10px!important;padding:8px!important;align-content:stretch!important;text-align:left;position:relative;overflow:hidden}#shop #stock .item .tx{display:contents!important}#stock .pf{position:relative;grid-area:1/1/5/2;align-self:center;width:var(--pw,99px);height:calc(var(--pw,99px)*1.333);display:block}#shop #stock .pf .pl{width:100%!important;height:100%!important;display:grid;place-items:center;overflow:hidden}#stock .pf u{position:absolute;right:-5px;bottom:-4px;min-width:28px;height:28px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center;text-decoration:none;font:19px/1 'IM Fell English SC',serif;background:#9c3322;color:#f3e6c6;border:2px solid var(--ink);border-radius:15px}
@@ -175,7 +175,7 @@ window.loadRest=()=>{open=true;pump()};
 // what the next fight needs jumps the queue
 window.RBHurry=re=>{hot=re;pump()};
 // a turning coin whenever pictures are still on their way, so nothing ever looks stuck
-window.RBWait=(()=>{let e,at=-1e9,on=0;const see=()=>{if(performance.now()-at>250){e.hidden=true;on=0}else setTimeout(see,120)};return()=>{at=performance.now();if(!e){e=document.createElement('div');e.id='waitcoin';document.body.append(e)}if(!on){on=1;e.hidden=false;see()}}})();
+window.RBWait=(()=>{let e,at=-1e9,on=0;const see=()=>{if(performance.now()-at>250){e.hidden=true;on=0}else setTimeout(see,120)};return()=>{at=performance.now();if(!e){e=document.createElement('div');e.id='waitcoin';document.body.append(e)}if(!on){on=1;e.hidden=true;setTimeout(()=>{if(on&&performance.now()-at<250)e.hidden=false},450);see()}}})();
 window.Image=function(w,h){const i=new O(w,h);let tries=0,over=false,url='',tm=0,free=null;
   const end=()=>{over=true;clearTimeout(tm);free&&free();free=null},set=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!over&&!i.complete)i.dispatchEvent(new Event('error'))},40000);D.set.call(i,url)};
   i.addEventListener('load',e=>{if(over)return e.stopImmediatePropagation();if(e.isTrusted&&i.naturalWidth*i.naturalHeight>9e4){const u=new URL(url,location.href).pathname;i.key=u;ALL.set(u,ref(i));if(pinned(u)&&!QD.has(u)&&!BITS.has(u)){e.stopImmediatePropagation();free&&free();free=null;const at=url;let told=false;const tell=()=>{QD.delete(u);if(told||over)return;told=true;i.dispatchEvent(new Event('load'))};QD.add(u);WARM.push([i,u,()=>at==url,tell,rank(u)]);if(!warming)warm();return}}end()});
@@ -203,7 +203,7 @@ const M_DRAIN_BELOW=12,M_DRAIN=.09,M_FILL_ABOVE=15,M_FILL=.12,M_HAND=.1,M_SPLASH
 const SMASH_SPEED=12,SMASH_BURST=.5,SMASH_FAIL_KEEP=.9,HAND_KEEP=.7;
 const RAMP_SPEED=24,RAMP_BLEND=.5,RAMP_MIN=22,RAMP_MAX=29,LEVER_REACH=2.9,LEVER_Y=5.2,LEVER_ARM=6;
 // Charon: he rows ahead on the river behind the hills. Catch him to ram him; abilities do the rest.
-const C_HP=1800,C_HP_POWER=350,C_PAIN=.26,C_PAIN_UP=.07,C_CALM=1.4,C_FLOOD=3.3,C_FLOODS=3,C_POLE=2.4,C_COUNTER=16,C_DODGE_FILL=.03,C_HILL=15,C_CAKE=8,C_NAP=24,C_DOWN=5.5,H_STRUCK=.06,C_HILL_V=.3,C_AHEAD=95,C_WET=8,C_RAM_PUSH=4,C_RAM_FILL=.02,C_DODGE_PUSH=3,C_FLOW=38,DODGE_LAND_KEEP=.95,C_WATER=3.4,C_PACE=23,C_TAIL=26,C_TAIL_PUSH=11,C_CLIMB=.55,C_LOFT=.5,C_LAND_KEEP=.92,C_HURT_KEEP=.76,C_SPLASH_KEEP=.85,C_WET_MIN=17,C_FAR=15,C_RAM_CD=1.1,C_OPEN=4,C_FARE=30,D_HOLD=.1,D_FALL=-8.5,D_CHUNK={charon:.04,cerberus:.03,hades:.031},D_POW={charon:.76,cerberus:.78,hades:.8},D_REST=2.4,D_PAIN={charon:1,cerberus:.8,hades:.85},D_OPEN=3.4,D_EVERY=5,D_LAST=.03,D_WAIT=6,HURT_COINS=40,HURT_MOMENTUM=.2,HURT_SAFE=1.1;
+const C_PRESS=.075,C_BOUNCE=9.5,C_HP=1800,C_HP_POWER=350,C_PAIN=.26,C_PAIN_UP=.07,C_CALM=1.4,C_FLOOD=3.3,C_FLOODS=3,C_POLE=2.4,C_COUNTER=16,C_DODGE_FILL=.03,C_HILL=15,C_CAKE=8,C_NAP=24,C_DOWN=5.5,H_STRUCK=.06,C_HILL_V=.3,C_AHEAD=95,C_WET=8,C_RAM_PUSH=4,C_RAM_FILL=.02,C_DODGE_PUSH=3,C_FLOW=38,DODGE_LAND_KEEP=.95,C_WATER=3.4,C_PACE=23,C_TAIL=26,C_TAIL_PUSH=11,C_CLIMB=.55,C_LOFT=.5,C_LAND_KEEP=.92,C_HURT_KEEP=.76,C_SPLASH_KEEP=.85,C_WET_MIN=17,C_FAR=15,C_RAM_CD=1.1,C_OPEN=4,C_FARE=30,D_HOLD=.1,D_FALL=-8.5,D_CHUNK={charon:.037,cerberus:.025,hades:.03},D_POW={charon:.76,cerberus:.78,hades:.8},D_REST=2.4,D_PAIN={charon:1,cerberus:.8,hades:.85},D_OPEN=3.4,D_EVERY=5,D_LAST=.03,D_WAIT=6,HURT_COINS=40,HURT_MOMENTUM=.2,HURT_SAFE=1.1;
 // The living: unburied souls, Eurynomos the corpse-eater, the elm of false dreams, graves, piers, bone slides
 const SOUL_SEE=30,SOUL_REACH=3.6,RIDER_MAX=3,RIDER_DRAG=.0009,RIDER_PAY=.12,EURY_SEE=34,EURY_BRAVE=17,EURY_BITE=.75,EURY_COST=.08,
   ELM_Y=9.5,ELM_RX=6.2,ELM_RY=4.6,PIER_Y=1,PIER_BOUNCE=6.5,SLIDE_PUSH=7;
@@ -269,8 +269,9 @@ function makeRun(T,seed,opt={}){
   const ev=(type,o)=>S.events.push({type,x:S.x,y:S.y,...o});
   const river_at=x=>{for(let i=rivers.length-1;i>=0;i--){const R=rivers[i];if(x>R.x0&&x<R.x1)return R;if(R.x1<x)return null}return null};
   S.riverAt=river_at;
-  const setSpeed=s=>{const v=Math.hypot(S.vx,S.vy)||1;s=Math.max(MIN_SPEED,s);S.vx*=s/v;S.vy*=s/v;S.speed=s};
-  function fling(vx,vy){S.vx=vx;S.vy=vy;S.speed=Math.hypot(vx,vy);S.ground=S.wet=false;S.skipped=true;S.air=0}
+  // a gain or a loss of speed is owed, and paid over about a quarter of a second
+  const setNow=s=>{const v=Math.hypot(S.vx,S.vy)||1;s=Math.max(MIN_SPEED,s);S.vx*=s/v;S.vy*=s/v;S.speed=s},setSpeed=s=>{S.due=(S.due||0)+Math.max(MIN_SPEED,s)-S.speed},owed=()=>{if(!S.due)return;const n=Math.abs(S.due)<.05?S.due:S.due*(1-Math.exp(-DT*11));S.due-=n;setNow(S.speed+n)};
+  function fling(vx,vy){S.vx=vx;S.vy=vy;S.due=0;S.turn=null;S.speed=Math.hypot(vx,vy);S.ground=S.wet=false;S.skipped=true;S.air=0}
   // Skiffs and levers: dive onto them. The same two moves the fight uses.
   const hard=hold=>hold||S.vy<-13;   // a dive still counts if you let go just before you land
   function things(hold){
@@ -344,10 +345,14 @@ function makeRun(T,seed,opt={}){
   // what the gold corners show: a moment when a clean dive takes a real piece out of him
   S.gold=()=>{const B=S.boss;if(!B||B.dead||S.over||B.gone||B.sore>S.t||B.T.stone>0&&!B.last)return false;if(B.last)return true;if(!(B.gold>S.t||B.open>0||B.stop>S.t||B.down>0||B.stuck>.4||HAD&&B.st&&B.st.k=='idle'))return false;
     return !B.atk.some(a=>!a.done&&(a.as!='charge'&&S.x>a.x0-S.vx*1.05&&S.x<a.x1+1||a.run&&a.as!='charge'))};
+  // his body as it is drawn: [half width, height] of the wide part and of the tall part. The stone's own circle is counted in
+  const BODY={charon:[[3.4,2.3],[1.7,4.6]],cerberus:[[3.7,3.3],[2.4,4.4]],hades:[[1.9,3.2],[1.5,4.9]]}[FOE],onBody=B=>S.y>B.y-(DOG?.4:2.5)&&BODY.some(q=>Math.abs(B.rel)<q[0]*BIG&&S.y<B.y+q[1]*BIG);
+  // a held dive in the gold comes down on him: he slows under it, and in Hades's fight the stone bends towards him
+  const under=B=>{if(S.gold())S.goldT=S.t;if(!S.hold||S.ground||S.vy>-2||!(S.t-(S.goldT??-9)<.7||!B.atk.some(a=>!a.done&&!a.run))||B.gone||Math.abs(B.rel)>9*BIG)return null;const t=Math.max(.09,(S.y-B.y-3*BIG)/-S.vy);return Math.max(-14,Math.min(14,-B.rel/t))};
   const cleanDive=()=>S.t-(S.dove??-9)<.14||diving(),diving=()=>!(S.taps?.length>3&&S.t-S.taps[S.taps.length-4]<1.9)&&S.diveT>=D_HOLD&&!S.ground&&S.vy<D_FALL;
-  const bumped=()=>{const B=S.boss;if(!(B.nag>S.t)&&(S.ground||S.vy>0)){B.nag=S.t+3;ev('ram',{slam:false,clean:false,n:0,why:'hold'})}return true};
+  const bumped=()=>{const B=S.boss;if(!(B.nag>S.t)&&(S.ground||!S.hold)){B.nag=S.t+1.1;ev('ram',{slam:false,clean:false,n:0,why:'hold'})}return true};
   // one touch of the boss: a clean dive, the dive that ends it, or only a bump
-  function touch(extra,o={}){const B=S.boss,gold=o.gold||S.gold(),slam=S.hold&&!S.ground,clean=gold&&cleanDive(),last=!!B.last&&(clean||slam||S.t>B.last+D_WAIT);
+  function touch(extra,o={}){const B=S.boss,gold=o.gold||S.gold(),slam=S.hold&&!S.ground,clean=gold&&(o.sure||cleanDive()),last=!!B.last&&(clean||slam||S.t>B.last+D_WAIT);
     if(clean||last){const n=last?B.hp:Math.min(B.hp,B.max*D_CHUNK[FOE]),end=n>=B.hp-1e-6;B.sore=S.t+D_REST;B.gold=0;if(!(B.down>0))B.stop=0;B.flash=.16;ev('ram',{slam:true,clean:true,last:end,n,...o.ev});hit(n,{src:'Dive',big:true,dive:true});if(B.dead)return true}
     else ev('ram',{slam,clean:false,n:0,why:!gold?'wait':S.diveT>=D_HOLD?'high':'hold',...o.ev});
     if(kit)kit.slam(B.T,S.speed+extra,S,{clean:clean||last});else if(clean||last)hit(S.speed*.5,{src:'Slam'});return clean}
@@ -378,10 +383,14 @@ function makeRun(T,seed,opt={}){
     if(B.phase<2&&B.hp<=B.max*(2-B.phase)/3+1e-6){B.phase++;B.calm=S.t+C_CALM;B.open=B.stuck=0;B.kick=30;B.prev=B.lastAtk=null;B.flood=0;for(const a of B.atk)if(!a.done){a.done=true;a.t=.3}push(C_RAM_PUSH);if(HAD){B.spots=[];B.st=null;B.flee=0;B.gone=true;if(B.phase==2)while(kit&&kit.owned.length>1)lock(999)}if(DOG&&B.phase==2){B.roarAt=S.t;B.calm=S.t+2.7}ev('phase',{n:B.phase})}
     // keep station: your speed is what closes the gap
     if(B.last&&!B.dead){if(!HAD)B.calm=S.t+1;B.stuck=0;if(!HAD&&S.t>B.ram-.3)B.stop=S.t+.3}
-    B.row+=DT;const pace=C_PACE+RM.pace+B.phase*.7-(B.stuck>0?9:0)-(B.open>0?3:0)-(B.T.stone>0?8:0)-(B.T.pull>0?5:0);if(!S.ground&&S.gold()){if(B.gold>S.t)B.gold=Math.max(B.gold,S.t+.15);if(B.stop>S.t)B.stop=Math.max(B.stop,S.t+.15)}if(HAD)station(B);else{B.kick*=Math.exp(-DT*2.6);B.rel+=((B.stop>S.t?S.vx+Math.max(-13,Math.min(13,((S.ground||S.vy>4&&!(S.t-(S.dove??-9)<.14)?7.5:1.2)-B.rel)*4)):pace)-S.vx+B.kick)*DT;if(B.rel>C_FAR)B.rel+=(C_FAR-B.rel)*DT*3;if(B.rel<-3)B.rel+=(16+S.vx*.4)*DT;
+    B.row+=DT;const pace=C_PACE+RM.pace+B.phase*.7-(B.stuck>0?9:0)-(B.open>0?3:0)-(B.T.stone>0?8:0)-(B.T.pull>0?5:0);if(!S.ground&&S.gold()){if(B.gold>S.t)B.gold=Math.max(B.gold,S.t+.15);if(B.stop>S.t)B.stop=Math.max(B.stop,S.t+.15)}if(S.press>0){S.press-=DT;S.y=S.pressY;S.vy=0;S.ground=false;if(HAD)S.x-=S.vx*DT;B.rel=S.pressX;if(S.press<=0)fling(S.vx,C_BOUNCE)}
+    const pull_=S.press>0?null:under(B);if(HAD){if(pull_!=null&&B.st)S.vx+=Math.max(-60*DT,Math.min(60*DT,(B.rel/Math.max(.09,(S.y-B.y-3*BIG)/-S.vy)-S.vx)*DT*9))}
+    if(HAD)station(B);else if(S.press>0||pull_!=null){if(!(S.press>0)){B.kick*=Math.exp(-DT*2.6);B.rel+=pull_*DT}B.x=S.x+B.rel;B.y=C_WATER}else{B.kick*=Math.exp(-DT*2.6);B.rel+=((B.stop>S.t?S.vx+Math.max(-13,Math.min(13,((S.ground||S.vy>4&&!(S.t-(S.dove??-9)<.14)?7.5:1.2)-B.rel)*4)):pace)-S.vx+B.kick)*DT;if(B.rel>C_FAR)B.rel+=(C_FAR-B.rel)*DT*3;if(B.rel<-3)B.rel+=(16+S.vx*.4)*DT;
     B.x=S.x+B.rel;B.y=C_WATER}B.stuck-=DT;B.flash-=DT;
     B.T.x=B.x;B.T.y=B.y+3;B.T.vx=HAD?0:S.vx;const stone=B.T.stone>0;
-    if((HAD?!B.gone&&Math.abs(B.rel)<2.7*BIG&&S.y<B.y+6.8*BIG&&S.y>B.y-2.5:Math.abs(B.rel)<3.4*BIG&&S.y<B.y+8*BIG)&&S.t>B.ram&&!B.atk.some(a=>a.run&&!a.done)&&!(S.gold()&&!B.last&&!cleanDive()&&bumped())){B.ram=S.t+C_RAM_CD;const g0=S.gold(),slam=S.hold&&!S.ground;S.momentum=Math.min(1,S.momentum+C_RAM_FILL*RM.fill);push(C_RAM_PUSH);const cl=touch(slam?6:0);B.kick=g0&&!cl?6:34;if(!g0||cl)B.stuck=0;if(HAD&&!B.dead){if(cl)struck();else B.safe=Math.max(B.safe,S.t+.7)}}
+    if(!(HAD&&B.gone)&&!(S.press>0)&&onBody(B)&&S.t>B.ram&&!B.atk.some(a=>a.run&&!a.done)&&!(S.gold()&&!B.last&&!cleanDive()&&bumped())){B.ram=S.t+C_RAM_CD;const g0=S.gold(),slam=S.hold&&!S.ground;S.momentum=Math.min(1,S.momentum+C_RAM_FILL*RM.fill);push(C_RAM_PUSH);const cl=touch(slam?6:0);if(cl&&!B.dead){S.press=C_PRESS;S.pressY=S.y;S.pressX=B.rel}B.kick=g0&&!cl?6:34;if(!g0||cl)B.stuck=0;if(HAD&&!B.dead){if(cl)struck();else B.safe=Math.max(B.safe,S.t+.7)}}
+    if(B.due&&!B.dead){const q=B.due;if(!HAD&&!(S.press>0)){B.rel-=B.rel*(1-Math.exp(-DT*12))+Math.sign(B.rel)*Math.min(Math.abs(B.rel),14*DT);B.x=S.x+B.rel}else if(HAD&&B.st&&!(S.press>0)){B.st.x+=S.vx*DT+(S.x+.6-B.st.x)*(1-Math.exp(-DT*20));B.x=B.st.x;B.rel=B.x-S.x}
+      if(onBody(B)&&Math.abs(B.rel)<2.2*BIG||S.t>q.t){B.due=null;B.sore=0;const cl=touch(C_COUNTER,{gold:true,sure:q.sure,ev:{counter:true}});B.ram=S.t+C_RAM_CD;if(cl&&!B.dead&&onBody(B)){S.press=C_PRESS;S.pressY=S.y;S.pressX=B.rel}B.kick=34;if(HAD&&!B.dead)struck()}}
     if(stone||B.dead){for(const a of B.atk){a.t+=DT;if(!a.done&&S.x>(a.x0+a.x1)/2)a.done=true,a.t=.3}return}
     if(B.down>0){B.down-=DT;B.rel+=(6-B.rel)*DT*3;B.kick*=.98;if(B.down<=0){for(const n in B.heads)B.heads[n]=-99;B.calm=S.t+1;ev('wakes')}return}
     // the fare: palm out, wide open. Hurt him enough or he takes it.
@@ -416,14 +425,14 @@ function makeRun(T,seed,opt={}){
         else if(a.as=='pole'){if(S.y<h(S.x)+C_POLE)bad()}
         else if(a.k=='flood'){if(S.wet)bad()}
         else if(a.as=='dead'){if(hold){good();S.coins+=10;for(const o of a.men||[]){o.shy=false;o.vx=S.vx*(.5+lr()*.7);o.vy=8+lr()*9;go(o,'tumble')}a.k!='leap'&&ev('burst',{x:(a.x0+a.x1)/2});if(FOE=='charon'){B.stop=S.t+2.4;B.kick=0}}}
-        else if(a.as=='charge'){if(hold&&!S.ground&&S.x>a.x0+(a.x1-a.x0)*.2){good();B.kick=34;B.stuck=2.2;B.ram=S.t+C_RAM_CD;B.sore=0;touch(C_COUNTER,{gold:true,ev:{counter:true}});if(HAD&&!B.dead)struck()}}}
+        else if(a.as=='charge'){if(hold&&!S.ground&&S.x>a.x0+(a.x1-a.x0)*.2){good();B.stuck=2.2;B.kick=0;B.ram=S.t+C_RAM_CD+.3;if(HAD)B.safe=Math.max(B.safe,S.t+1);B.due={t:S.t+(HAD?.28:.45),sure:cleanDive()}}}}
       else if(S.x>=a.x1){if(a.as=='dead'||a.as=='charge'){if(a.touch||a.k=='lock')bad();else a.done=true,a.t=0;if(a.as=='charge')B.kick=30}
         else{good();if(a.as=='sweep'){B.stuck=DOG?.8:1.7;B.rel=Math.min(B.rel,13)}else S.coins+=10}}}
     B.atk=B.atk.filter(a=>!a.done||a.t<1.2);
   };
   S.step=hold=>{
     S.events.length=0;S.t+=DT;if(hold&&!S.hold){S.taps=(S.taps||[]).filter(t=>S.t-t<1.5);S.taps.push(S.t)}S.hold=hold;S.diveT=hold&&!S.ground?(S.diveT||0)+DT:0;if(S.boss&&S.diveT>=D_HOLD&&S.vy<D_FALL&&diving())S.dove=S.t;const was=S.ground;
-    const g=hold?T.diveGravity:T.gravity,R=river_at(S.x);
+    owed();const g=hold?T.diveGravity:T.gravity,R=river_at(S.x);
     if(S.ground){
       const a=Math.atan(slope(S.x));let s=S.speed;
       s+=(-g*Math.sin(a)-(T.drag+riders.length*RIDER_DRAG+(S.wet?WATER_DRAG:0))*s*s)*DT;
@@ -432,15 +441,15 @@ function makeRun(T,seed,opt={}){
       s=Math.max(s,S.wet?S.boss?C_WET_MIN:WET_MIN:MIN_SPEED);
       const vx=s*Math.cos(a),vy=s*Math.sin(a)-g*DT*Math.cos(a)*Math.cos(a);
       S.x+=vx*DT;const m=slope(S.x),fy=S.y+vy*DT;S.y=h(S.x);S.speed=s;
-      if(vy>m*vx+1e-4&&!S.wet){S.ground=false;S.air=0;S.vx=vx;S.vy=vy;S.y=Math.max(fy,S.y);S.rose=true;
+      if(vy>m*vx+1e-4&&!S.wet&&fy+vy*.1-g*.005>h(S.x+vx*.1)+.03&&fy+vy*.05-g*.00125>h(S.x+vx*.05)+.006){S.ground=false;S.air=0;S.vx=vx;S.vy=vy;S.y=Math.max(fy,S.y);S.rose=true;
         // in the fight a steep hop is turned forward, so you never hang in the air going nowhere
-        if(S.boss&&vy>vx*Math.tan(C_LOFT)){S.vx=s*Math.cos(C_LOFT);S.vy=s*Math.sin(C_LOFT)}}
+        S.turn=S.boss&&vy>vx*Math.tan(C_LOFT)?[s*Math.cos(C_LOFT)-vx,s*Math.sin(C_LOFT)-vy]:null}
       else{const b=Math.atan(m);S.vx=s*Math.cos(b);S.vy=s*Math.sin(b)}
       if(S.wet&&(!R||S.y>=R.y))S.wet=false;
       else if(!S.wet&&R&&S.y<R.y)water(R,hold);
     }else{
       const v=Math.hypot(S.vx,S.vy),d=1-T.drag*v*DT;
-      S.vx*=d;S.vy=S.vy*d-g*DT;S.x+=S.vx*DT;S.y+=S.vy*DT;S.air+=DT;S.speed=v;if(S.rose&&S.air>.2){S.rose=false;ev('launch')}
+      S.vx*=d;S.vy=S.vy*d-g*DT;if(S.turn&&S.air>.06){const u=S.turn,q=1-Math.exp(-DT*9);S.vx+=u[0]*q;S.vy+=u[1]*q;u[0]-=u[0]*q;u[1]-=u[1]*q}S.x+=S.vx*DT;S.y+=S.vy*DT;S.air+=DT;S.speed=v;if(S.rose&&S.air>.2){S.rose=false;ev('launch')}
       const Q=river_at(S.x),hh=h(S.x);
       if(Q&&S.vy<0&&S.y<=PIER_Y&&S.y>-.4){const p=piers.find(o=>!o.hit&&Math.abs(o.x-S.x)<1.1);if(p){p.hit=true;S.y=PIER_Y;S.vy=PIER_BOUNCE;S.skipped=true;S.air=0;for(const o of piers)if(o.R==p.R&&!o.hit)o.drop=.12+Math.abs(o.i-p.i)*.11;ev('pier',{o:p})}}
       if(Q&&!S.wet&&S.y<=Q.y&&hh<Q.y&&S.vy<0)water(Q,hold);
@@ -453,7 +462,7 @@ function makeRun(T,seed,opt={}){
           else ev('land');
           if(S.boss&&S.combo&&S.air>.8){const d=hold&&m<PERFECT_SLOPE&&off<PERFECT_ANGLE*RM.perfect,n=Math.min(8,Math.round(S.air*4))*(d?2:1);S.coins+=n;ev('airpay',{n,how:d?2:1,t:S.air})}
         }
-        S.speed=Math.max(s,MIN_SPEED);S.y=hh;S.ground=true;S.skipped=S.skim=S.clean=false;S.vx=S.speed*Math.cos(b);S.vy=S.speed*Math.sin(b);
+        s=Math.max(s+Math.max(-9,Math.min(9,S.due||0)),MIN_SPEED);S.speed=Math.max(MIN_SPEED,Math.min(s+6,S.vx/Math.cos(b)));S.due=s-S.speed;S.y=hh;S.ground=true;S.skipped=S.skim=S.clean=false;S.vx=S.speed*Math.cos(b);S.vy=S.speed*Math.sin(b);
       }
     }
     for(const o of hands)if(!o.hit&&Math.abs(o.x-S.x)<1.1&&S.y<o.h-.4){o.hit=true;S.combo=0;setSpeed(S.speed*HAND_KEEP);S.momentum-=M_HAND;ev('hand')}
@@ -1481,7 +1490,7 @@ const PLUNGE=-12,PLUNGE_FIGHT=-9.5,BURN=5.5,ERUPT=11,BURN_PAY=2,VENT_W=2.6,VENT_
 const HERD=6,HERD_PACE=18.5,HERD_TIME=11;
 // Miniboss of the Phlegethon: the Hydra. A head crushed cold grows back as two. A head struck while you burn is seared shut for good.
 const HYDRA={hp:170,pace:18.5,gap:5.6,heads:4,most:6,cold:11,base:20,per:.62,grow:2.4,again:2,sear:.085,rear:1.1,lock:.75,snap:.26,low:1.15,sweep:.6,cost:12,coin:5,burst:18,r:3.1};
-function phlegethon(K){const{S,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,slope,riverAt,go,add,last}=K,vents=[],bulls=[],heads=[];
+function phlegethon(K){const{S,meets,bend,pin,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,slope,riverAt,go,add,last}=K,vents=[],bulls=[],heads=[];
   Object.assign(S,{vents,bulls,burn:0,plunges:0});
   // hold in from high up: the river swallows you and spits you out alight
   function plunge(R,hold){const vy=-S.vy;
@@ -1512,7 +1521,7 @@ function phlegethon(K){const{S,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay
       if(o.st=='up'&&(d<-9-(alive(o).length-3)*2||o.x>o.R.x1-20||o.clock>FIGHT)){ // passed, or out of fire to swim in
         go(o,'under');ev('dive',{o})}
       else if(o.st=='under'&&o.t>.75){if(o.x>o.R.x1-70||o.clock>FIGHT){S.boss=null;o.T.dead=true;go(o,'gone');ev('away',{o});return}o.x=S.x+33;o.v=16;go(o,'up');for(const q of o.heads)if(q.st!='seared'){if(q.st=='crushed'&&q.t<g.grow)continue;go(q,'rise')}ev('surface2',{o})}}
-    let near=null;
+    if(o.lean){bend(o.lean.x,o.v,o.lean.y+1.4*tall,7);o.lean=null}let near=null;
     for(const q of[...o.heads]){if(!stone)q.t+=DT;{let to=q.want;if(q.st=='rear'&&q.t>0||q.st=='snap'){const t=(q.st=='rear'?g.rear-q.t+g.snap:g.snap-q.t);to=Math.max(q.want-13,Math.min(q.want+13,S.x+(S.vx-o.v)*t+4.2-1.7-o.x))} // the whole neck slides through the fire to come within reach
         q.off+=(to-q.off)*Math.min(1,DT*(q.st=='rear'?12:3))}q.ph+=DT*(1.5+q.k*.6);
       const up=o.st=='under'?Math.max(0,1-o.t/.4):q.st=='rise'?Math.min(1,q.t/.6):q.st=='crushed'?Math.max(0,1-q.t/.35):q.st=='bud'?Math.max(0,Math.min(1,q.t/.7)):1;
@@ -1520,7 +1529,7 @@ function phlegethon(K){const{S,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay
       if(q.st=='rear'&&q.t>0){if(q.t<g.lock)q.ly=null;aim(q,o,g.rear-q.t+g.snap);if(q.ly==null&&q.t>=g.lock)q.ly=q.ty} // her height is fixed here: change yours and she misses
       // struck: every neck jerks away from the blow, the nearest most, and whatever she was about to do is lost
       const jt=S.t-(o.jolt??-9);if(jt<1.1&&q.st!='seared'&&q.st!='snap'&&q.st!='sweep'){const e=Math.exp(-jt*3)*Math.sin(Math.min(1,jt*5)*1.57)*o.hard/(1+Math.abs(q.x-o.jx||0)*.05);x+=4.6*e+Math.sin(jt*22+q.ph)*.5*e;y+=(2.2+q.k)*e}
-      if(q.st=='sway'){const c=S.burn>0?Math.max(0,1-Math.abs(o.x+q.off-S.x-6)/16):0;q.shy=(q.shy||0)+(c-(q.shy||0))*Math.min(1,DT*7);x+=2.2*q.shy;y+=(.9+Math.sin(S.t*30+q.ph)*.12)*q.shy} // she fears fire: a burning stone makes the near heads shrink back
+      if(q.st=='sway'){const c=S.burn>0?Math.max(0,1-Math.abs(o.x+q.off-S.x-6)/16):0;q.shy=(q.shy||0)+(c-(q.shy||0))*Math.min(1,DT*7);x+=.7*q.shy;y+=(.9+Math.sin(S.t*30+q.ph)*.12)*q.shy} // she fears fire: a burning stone makes the near heads shrink back
       if(q.st=='rear'){const u=Math.max(0,Math.min(1,q.t/g.rear));x+=1.8*u;y+=1.3*u}
       if(q.st=='low'){const u=Math.min(1,q.t/g.low);x+=3.2*u;y+=(2.1-y)*u} // she lays the neck down on the fire, then mows with it: be in the air
       if(q.st=='sweep'){const u=Math.min(1,q.t/g.sweep),b=o.x+q.off+1.7;x=b+1.6-9.2*u;y=1.5+Math.sin(u*3.14)*.35}
@@ -1534,15 +1543,16 @@ function phlegethon(K){const{S,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay
       else if(q.st=='crushed'&&q.t>g.grow&&o.st=='up'){go(q,'bud');if(alive(o).length<g.most){o.heads.push({off:q.off,want:0,k:rnd(),ph:rnd()*6,st:'bud',t:0,x:q.x,y:0,up:0});spread(o)}ev('regrow',{o:q})}
       const live=q.st!='seared'&&q.st!='crushed'&&up>.6&&o.st=='up',dx=q.x-S.x,dy=q.y-S.y-.9,D=Math.hypot(dx,dy);
       if(live&&(!near||Math.abs(dx)<Math.abs(near.x-S.x)))near=q;
+      if(live&&S.burn>0&&o.cd<.3&&S.t-S.held>(S.erupted??-9)+.02){const e=bend(q.x+.8*tall,o.v,q.y+1*tall,7,1);if(e&&(!o.lean||e<o.lean.e))o.lean={e,x:q.x,y:q.y}} // alight, a dive leans onto a head
       if(!live||stone&&0)continue;
       if((q.st=='snap'&&D<2.6||q.st=='back'&&q.t<.1&&D<2.6||q.st=='sweep'&&Math.abs(dx)<2&&S.y<2.6)&&!q.bit&&S.vy>-10&&!(S.burn>0)){q.bit=true;const n=Math.min(S.coins,g.cost);S.coins-=n;setSpeed(S.speed*.86);bruise(1,'bite');o.cd=.5;ev('bitten',{o:q,n});continue}
-      if(o.cd<=0&&!S.ground&&(S.burn>0||S.vy<-10)&&D<g.r*tall*(S.burn>0?1.25:1)){ // a biting head: only a real dive beats it
-        const fresh=S.t-S.held>(S.erupted??-9)+.02,ok=S.burn>0&&fresh&&clean(S.vy,-7); // the fire only bites in a dive begun after the lava threw you
+      const hx=2.1*tall,hy=.5*tall,hu=Math.max(0,Math.min(1,(-dx*hx-dy*hy)/(hx*hx+hy*hy))),ex=dx+hx*hu,ey=dy+hy*hu,E=Math.hypot(ex,ey);if(!S.pin&&o.cd<=0&&!S.ground&&(S.burn>0||S.vy<-10)&&E<.95+.65*tall){const at={px:S.x+ex*.6,py:S.y+.9+ey*.6}; // a biting head: only a real dive beats it
+        const fresh=S.t-S.held>(S.erupted??-9)+.02,ok=S.burn>0&&fresh&&clean(S.vy,-4); // the fire only bites in a dive begun after the lava threw you
         if(S.burn>0&&!ok){if(S.vy<0&&hold_){o.cd=.8;S.vy=7;S.grace=1;o.jolt=S.t;o.jx=q.x;o.hard=.45;ev('glance',{o,x:q.x,y:q.y,clean:false})}continue}
-        const v=S.speed+(hold_?6:0);o.cd=.45;S.grace=1;link();if(S.burn>0)fling(Math.max(S.vx,22)+1,9.5);
+        const v=S.speed+(hold_?6:0);o.cd=.45;S.grace=1;link();if(S.burn>0){pin(o,()=>{fling(Math.max(S.vx,22)+1,9.5);S.grace=1})}
         o.jolt=S.t;o.jx=q.x;o.hard=S.burn>0?1:.45;o.v+=S.burn>0?7:2;for(const p of o.heads)if(p!=q&&(p.st=='rear'||p.st=='low'))go(p,'sway');o.next=Math.max(o.next,S.burn>0?1.3:.7);
-        if(S.burn>0){const n=Math.max(g.base+v*g.per,alive(o).length<2?o.hp+.01:o.max*g.sear);go(q,'seared');S.burn=0;ev('spent');if(alive(o).length<2){while(o.heads.length>5)o.heads.splice(o.heads.findIndex(p=>p.st=='seared'&&p!=q),1);for(let i=0;i<2;i++)o.heads.push({off:q.off,want:0,k:rnd(),ph:rnd()*6,st:'bud',t:-.6-i*.5,x:q.x,y:0,up:0})}spread(o);toss(q.x+1,q.y,g.coin,2,S.vx,8,1);ev('sear',{o:q,v,clean:ok});S.onSlam?.(o.T,v,{clean:ok});if(ok)chunk(o,n=>hurt(o,n));hurt(o,n)}
-        else{go(q,'crushed');toss(q.x+1,q.y,2,1,S.vx,7,1);ev('crush',{o:q,v,clean:false});S.onSlam?.(o.T,v*.35,{clean:false});if(!S.onSlam)hurt(o,g.cold)}
+        if(S.burn>0){const n=Math.max(g.base+v*g.per,alive(o).length<2?o.hp+.01:o.max*g.sear);go(q,'seared');S.burn=0;ev('spent');if(alive(o).length<2){while(o.heads.length>5)o.heads.splice(o.heads.findIndex(p=>p.st=='seared'&&p!=q),1);for(let i=0;i<2;i++)o.heads.push({off:q.off,want:0,k:rnd(),ph:rnd()*6,st:'bud',t:-.6-i*.5,x:q.x,y:0,up:0})}spread(o);toss(q.x+1,q.y,g.coin,2,S.vx,8,1);ev('sear',{o:q,v,clean:ok,...at});S.onSlam?.(o.T,v,{clean:ok});if(ok)chunk(o,n=>hurt(o,n));hurt(o,n)}
+        else{go(q,'crushed');toss(q.x+1,q.y,2,1,S.vx,7,1);ev('crush',{o:q,v,clean:false,...at});S.onSlam?.(o.T,v*.35,{clean:false});if(!S.onSlam)hurt(o,g.cold)}
         if(o.T.dead)return}}
     o.T.w=1;o.T.hid=o.st=='under'&&o.t>.3||o.st=='up'&&o.t<.3;if(near){o.T.x=near.x;o.T.y=near.y;o.T.vx=o.v;const e=near.x-S.x;if(!stone&&o.next<0&&e>4&&e<17&&near.st=='sway'){const n=o.phase||0;o.n=(o.n||0)+1;o.next=g.again*[1,.95,.85][n];
         if((n?o.n%2==0:o.n%3==0)&&ways(g.low+g.sweep*.5,LOW(2.7))>1){go(near,'low');ev('rear',{o:near,low:1});ev('mow',{o:near})}else{go(near,'rear');ev('rear',{o:near});if(n>1){const p=o.heads.filter(p=>p!=near&&p.st=='sway'&&p.up>.6).sort((a,b)=>a.x-b.x)[0];if(p){go(p,'rear');p.t=-.4}}}}}else{o.T.x=o.x;o.T.y=2}
@@ -1565,9 +1575,10 @@ function phlegethon(K){const{S,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay
 const CHAIN_Y=17,CHAIN_L=11,CHAIN_GAP=35,REACH_C=3.6,REACH_A=7.5,SWING=1.35,GOOD=[.36,1.1],PIT=-9,THROW=19.5,THROW_COST=4,WHEEL_R=4.6,WHEEL_TURNS=2.1,WHEEL_PAY=40;
 // Miniboss: Alecto, one of the three Furies. She hangs in the air where a good swing would send you. She heats a chain with her torch, or stoops at you while you swing.
 const FURY={hp:230,base:16,per:.75,cost:12,coin:5,burst:20,r:3.1,again:3,tell:.9,burn:.75,light:.6,brand:1.15,fall:14,scorch:6};
-function tartarus(K){const{S,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,riverAt,go}=K,chains=[],birds=[],jars=[];let hold_=false;
+function tartarus(K){const{S,meets,bend,pin,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,riverAt,go}=K,chains=[],birds=[],jars=[];let hold_=false;
   const brands=[];Object.assign(S,{chains,birds,jars,brands,hang:null,slung:0,swings:0});
-  const place=(H)=>{const o=H.o,x=o.x+Math.sin(H.th)*H.r,y=o.y+H.up-Math.cos(H.th)*H.r;S.x=x;S.y=y-.9};
+  // The way the stone was flying fades into the swing, so the chain takes it up without a jerk.
+  const place=(H)=>{const o=H.o,k=H.t*Math.exp(-H.t/.075);S.x=o.x+Math.sin(H.th)*H.r+(H.cx||0)*k;S.y=o.y+H.up-Math.cos(H.th)*H.r-.9+(H.cy||0)*k};
   function grab(o){if(S.t-(S.fresh??-9)<3)S.lazy=0;const dx=S.x-o.x,up=o.wheel?0:Math.max(0,S.y+.9+5.5-o.y),dy=o.y+up-(S.y+.9),v=Math.max(23,Math.min(30,S.speed+1)),r=o.wheel?WHEEL_R:Math.max(6.5,Math.min(CHAIN_L+1,Math.hypot(dx,dy)));
     S.hang={o,up,th:o.wheel?Math.atan2(dx,dy):Math.max(-1.15,Math.min(.5,Math.atan2(dx,dy))),r0:Math.hypot(dx,dy),r:Math.hypot(dx,dy),R:r,v,dir:1,t:0,turn:0,half:0};S.ground=S.wet=false;S.air=0;S.roll=0;S.slung=0;o.t=0;o.held=true;ev(o.wheel?'wheel':'grab',{o})}
   function release(why){const H=S.hang,o=H.o,th=o.wheel?((H.th+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI:H.th,ok=H.dir>0&&th>GOOD[0]&&th<GOOD[1]&&!why;S.hang=null;S.lastC=o;o.held=false;o.t=0;o.used=S.t;S.idle=S.t;
@@ -1575,11 +1586,11 @@ function tartarus(K){const{S,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSp
     if(ok){S.swings++;S.tally.swings=(S.tally.swings||0)+1;link(2);S.momentum=Math.min(1,S.momentum+.05);ev('sling',{o,n:S.swings});const n=Math.min(8,3+S.swings),F=flight(S.x,S.y,S.vx,S.vy,1.15+rnd()*.3,3),a=S.coinList.length;lay(F,n,3,1,'river',0);for(let i=a;i<S.coinList.length;i++)S.coinList[i].wait=S.t+.04+(i-a)*.05}
     else{S.swings=0;ev(why||'drop',{o})}}
   function swing(hold){const H=S.hang,o=H.o;H.t+=DT;H.r+=(H.R-H.r)*Math.min(1,DT*9);H.up*=1-Math.min(1,DT*1.6);S.air=0;S.roll=0;
-    if(o.wheel){const w=H.v/H.R;H.th+=w*DT;H.turn+=w*DT/6.283;o.a+=w*DT;if(Math.floor(H.turn*2)>H.half){H.half=Math.floor(H.turn*2);toss(S.x,S.y+1,4,1,16,9);ev('turn',{o,n:H.half})}if(H.turn>WHEEL_TURNS&&Math.cos(H.th)>.6&&Math.sin(H.th)>.3){H.th=.7;place(H);S.vx=H.v;S.vy=0;const n=pay(WHEEL_PAY);link();S.magnet=1.1;ev('magnet');ev('ride',{o,n,x:S.x,y:S.y});return release()}}
+    if(o.wheel){const w=H.v/H.R;H.th+=w*DT;H.turn+=w*DT/6.283;o.a+=w*DT;if(Math.floor(H.turn*2)>H.half){H.half=Math.floor(H.turn*2);toss(S.x,S.y+1,4,1,16,9);ev('turn',{o,n:H.half})}if(H.turn>WHEEL_TURNS&&Math.cos(H.th)>.6&&Math.sin(H.th)>.3){place(H);S.vx=H.v;S.vy=0;const n=pay(WHEEL_PAY);link();S.magnet=1.1;ev('magnet');ev('ride',{o,n,x:S.x,y:S.y});return release()}}
     else{const top=1-Math.cos(SWING),q=Math.max(.05,1-(1-Math.cos(H.th))/top),w=H.v/H.R*Math.max(H.dir>0&&H.th<0?.72:0,Math.sqrt(q));H.th+=H.dir*w*DT;if(H.dir>0&&H.th>SWING-.03)H.dir=-1;else if(H.dir<0&&H.th<-SWING*.75){H.dir=1;H.v*=.9;H.turn++}
       if(o.hot>0&&H.t>FURY.burn){const n=Math.min(S.coins,FURY.cost);S.coins-=n;o.hot=0;place(H);bruise(.55,'scald');return release('scald')}
       if(H.turn>1)return(place(H),release('slip'))}
-    const x=S.x,y=S.y;place(H);S.vx=(S.x-x)/DT;S.vy=(S.y-y)/DT;S.speed=H.v;
+    const x=S.x,y=S.y;if(H.cx==null){const X=S.x,Y=S.y;place(H);H.cx=Math.max(-22,Math.min(22,S.vx-(S.x-X)/DT));H.cy=Math.max(-22,Math.min(22,S.vy-(S.y-Y)/DT))}place(H);S.vx=(S.x-x)/DT;S.vy=(S.y-y)/DT;S.speed=H.v;
     // let go too soon, on the way down, and the chain still carries you through the bottom of the swing before it lets you fly
     if(!hold)H.off=1;if(H.off&&(o.wheel||H.dir<0||H.th>.2))release()}
   // ---- Alecto ----
@@ -1602,8 +1613,9 @@ function tartarus(K){const{S,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSp
     if(o.st=='hover'&&o.next<0&&S.x<o.R.x1-90){const n=o.phase||0,k=(o.n=(o.n||0)+1)%3;if(k==0){go(o,'light');ev('light',{o})}else if(k==1){const q=ahead(S.hang?1:0);if(q&&q.x-S.x>16){q.hot=5;o.next=g.again*[1,.9,.8][n];ev('heat',{o:q,by:o})}else o.n--}else if(S.hang||S.slung){go(o,'tell');ev('tell',{o})}else{go(o,'light');ev('light',{o})}}
     o.T.x=o.x;o.T.y=o.y;o.T.vx=o.vx;
     const D=Math.hypot(o.x-S.x,o.y-S.y-.9);
-    if(o.cd<=0&&D<g.r*tall){if(S.hang&&o.st=='stoop'){o.cd=1.5;const n=Math.min(S.coins,g.cost);S.coins-=n;release('struck');bruise(.75,'torn');ev('torn',{o,n})}
-      else if(!S.hang&&!S.ground&&(S.slung||o.st=='stoop')){const v=S.speed+(hold_?6:0),k=S.slung==2?1:.5;o.cd=.8;S.grace=1;link();fling(Math.max(S.vx,22),4.5);S.slung=1;o.vx=S.vx+6;o.vy=6;go(o,'hurt');toss(o.x,o.y,g.coin,1,S.vx,8,1);ev('maul',{o,v,k,clean:k==1});S.onSlam?.(o.T,v,{clean:k==1});if(k==1)chunk(o,n=>hurt(o,n));if(k==1||!S.onSlam)hurt(o,(g.base+v*g.per)*k)}}
+    if(o.cd<=0&&!S.hang&&S.slung&&!S.pin)bend(o.x,o.vx,o.y);
+    if(o.cd<=0&&!S.pin&&D<(S.hang?g.r:.95+1.6)*tall){if(S.hang&&o.st=='stoop'){o.cd=1.5;const n=Math.min(S.coins,g.cost);S.coins-=n;release('struck');bruise(.75,'torn');ev('torn',{o,n})}
+      else if(!S.hang&&!S.ground&&(S.slung||o.st=='stoop')){const v=S.speed+(hold_?6:0),k=S.slung==2?1:.5;o.cd=.8;S.grace=1;link();o.vx=S.vx;o.vy=-3;go(o,'hurt');{const y0=S.y-o.y;pin(o,()=>{fling(Math.max(S.vx,22),4.5);S.grace=1;S.slung=1;o.vx=S.vx+6;o.vy=6},()=>y0+o.y)}toss(o.x,o.y,g.coin,1,S.vx,8,1);ev('maul',{o,v,k,clean:k==1,px:o.x+(S.x-o.x)*.62,py:o.y+(S.y+.9-o.y)*.62});S.onSlam?.(o.T,v,{clean:k==1});if(k==1)chunk(o,n=>hurt(o,n));if(k==1||!S.onSlam)hurt(o,(g.base+v*g.per)*k)}}
     if(!o.T.dead&&(o.R.x1-S.x<26||o.clock>FIGHT&&!S.hang)){S.boss=null;o.T.dead=true;go(o,'leave');ev('away',{o})}}
   return{
     beat(b,at){if(b=='bird')for(let i=0;i<3;i++)birds.push({x:at.top+8+i*5.4,y:0,w:rnd()*6,st:'fly',t:rnd()*3,i,vx:0,vy:0,a:0});
@@ -1628,21 +1640,27 @@ function tartarus(K){const{S,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSp
 /*5 The Asphodel Meadows: long open hills, the fastest ground in the run. Speed itself pays: over FLOW the flowers shed gold, and the drifting dead rise as you pass.*/
 const FLOW=26.5,FLOW_EVERY=.3,FLOW_BOOST=3.2,WAKE=17,DEER_PACE=25.5,DEER_TIME=14,DEER_BAG=14;
 // Miniboss: Orion, still driving over the meadow the beasts he killed in life. He keeps out of reach: knock his own quarry into him. His club comes back along the ground, so be in the air.
-const CLUB_FALL=.7,HERD_IN=12,HUNT={hp:290,gap:23,base:12,per:.6,every:1.7,throwEvery:3.9,tell:.8,cost:12,coin:3,burst:20,fast:18.5,ram:28,bare:1.5};
-function asphodel(K){const{S,fair,LOW,HIGH,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,h,slope,riverAt,go}=K,shades=[],deer=[];let drip=0,hold_=false,wake=0;
+const CLUB_FALL=.7,HERD_IN=12,HUNT={hp:290,gap:23,base:12,per:.6,every:1.65,throwEvery:3.9,tell:.8,cost:12,coin:3,burst:20,fast:18.5,ram:28,bare:1.5},AIM_Y=2;
+function asphodel(K){const{S,meets,bend,pin,fair,LOW,HIGH,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,h,slope,riverAt,go}=K,shades=[],deer=[];let drip=0,hold_=false,wake=0;
   Object.assign(S,{shades,deer,flow:0,club:null});
   function run(o,want){const m=slope(o.x);o.v+=Math.max(-24*DT,Math.min(34*DT,want*(1-.12*Math.max(0,m)+.1*Math.max(0,-m))-o.v));o.x+=o.v*DT/Math.hypot(1,m);o.y=h(o.x);o.ph+=o.v*DT/6.4}
   function throwAt(o,B){const T=.45+Math.max(0,B.x-o.x)/75;o.B=B;o.T0=T;o.vx=B.v+(B.x-o.x)/T;o.vy=(B.y+5*tall-o.y)/T+11*T;o.a=0}
-  function struck(o){const above=!S.ground&&S.vy<3;
+  function struck(o){const above=!S.ground&&S.vy<3;if(above&&!o.pin){o.pin=1;o.at={px:Math.max(o.x-1.7,Math.min(o.x+1.7,S.x)),py:o.y+2};o.hold=hold_&&S.held>=.12;o.fast=S.speed;o.v=S.vx;pin(o,()=>{S.speed=o.fast;struck(o)});return}if(S.pin)return;
     if(o.mad&&!above){o.vx=S.vx-7;o.vy=5.5;go(o,'flung');setSpeed(S.speed*.9);bruise(.7,'gored');ev('gored',{o});return} // met head on
-    link();S.grace=1;if(above)fling(Math.max(S.vx,22)+1,8.5);else setSpeed(S.speed+1.2);
-    const B=S.boss;if(o.game&&B&&B.kind=='orion'&&(above&&S.speed>=HUNT.fast&&(hold_||S.speed>25)||S.speed>=HUNT.ram)){o.pow=S.speed+(hold_?5:0);o.ok=above&&hold_&&S.held>=.12;throwAt(o,B);go(o,'shot');toss(o.x,o.y+2,HUNT.coin,1,S.vx,7);ev('shot',{o})}
+    link();S.grace=1;const v0=above?o.fast:S.speed;if(above)fling(Math.max(S.vx,22)+1,8.5);else setSpeed(S.speed+1.2);
+    const B=S.boss;if(o.game&&B&&B.kind=='orion'&&(above&&v0>=HUNT.fast&&(o.hold||v0>25)||v0>=HUNT.ram)){o.pow=v0+(o.hold?5:0);o.ok=!!(above&&o.hold);throwAt(o,B);go(o,'shot');toss(o.x,o.y+2,HUNT.coin,1,S.vx,7);ev('shot',{o,...o.at})}
     else{o.vx=S.vx+3;o.vy=above?4.5:7;go(o,'flung');if(o.game||!o.bag){toss(o.x,o.y+2,1,1,S.vx,7);if(o.game)ev('short',{o})}else{toss(o.x,o.y+2,o.bag,2,S.vx*1.02,9);link();S.tally.deer=(S.tally.deer||0)+1;ev('stag',{o,n:o.bag*2})}}}
   function beast(o){const d=o.x-S.x;if(o.st=='gone'||d>100)return;o.t+=DT;
     if(o.st=='graze'){if(d<34){go(o,'run');o.v=9;ev('flush',{o})}}
     else if(o.st=='run'){if(o.mad){o.v=Math.max(7,S.vx-HERD_IN);o.x+=(S.vx-HERD_IN)*DT;o.y=h(o.x);o.ph+=o.v*DT/6.4}else run(o,o.game?Math.max(11,S.vx-8.5):DEER_PACE-.25*o.t);if(!o.game&&(o.drop=(o.drop||0)+DT)>.45&&o.bag>4&&d<26){o.drop=0;o.bag--;S.loose.push({x:o.x-1,y:o.y+2.4,vx:o.v*.5,vy:7,v:1,t:0,ph:rnd()*9})}
-      if(Math.abs(d)<2.6&&S.y-o.y<3.5&&S.y-o.y>-2.5)struck(o);else if(d<-12||!o.game&&o.t>DEER_TIME)go(o,'gone')}
-    else if(o.st=='shot'){{const r=o.T0-o.t;if(r>.08&&!o.B.T.dead){o.vx=o.B.v*.2+(o.B.x-o.x)/r*.8+o.vx*.2-o.B.v*.2;o.vy=(o.B.y+3.6*tall-o.y)/r+11*r}}o.vy-=22*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;if(o.y<h(o.x)){o.y=h(o.x);o.vy=Math.max(o.vy,slope(o.x)*o.vx)}lean(o);const B=o.B;if(o.t>o.T0){if(!B.T.dead&&Math.abs(B.x-o.x)<7){const n=(HUNT.base+o.pow*HUNT.per)*(S.club?HUNT.bare:1);o.vx=-4;o.vy=9;go(o,'flung');if(B.st!='wind')go(B,'hurt');o.vy=5;ev('quarry',{o:B,n,at:o,clean:!!o.ok});S.onSlam?.(B.T,o.pow,{clean:!!o.ok});if(o.ok)chunk(B,n=>hurt(B,n));if(o.ok||!S.onSlam)hurt(B,n)}else go(o,'flung')}}
+      if(!o.pin&&o.game&&!o.mad&&d>-3&&d<16&&S.boss)bend(o.x,o.v,o.y+2,5);if(!o.pin&&!S.pin&&meets(o.x,o.y,o.y+2,1.7))struck(o);else if(d<-12||!o.game&&o.t>DEER_TIME)go(o,'gone')}
+    else if(o.st=='shot'){const B=o.B;
+      if(o.on>0){o.on-=DT;o.x=B.x+o.ox;o.y=B.y+o.oy;if(o.on<=0){o.vx=B.v*.35;o.vy=4;go(o,'flung')}} // it stays on him for a moment, so you see what hurt him, and then drops
+      else{const r=Math.max(.05,o.T0-o.t),live=!B.T.dead,ty=B.y+AIM_Y*tall; // it homes on his ribs, not on the air above his head
+        if(live){o.vx=B.v+(B.x-1.1*tall-o.x)/r;o.vy=(ty-o.y)/r+11*r}
+        o.vy-=22*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;if(o.y<h(o.x)){o.y=h(o.x);o.vy=Math.max(o.vy,slope(o.x)*o.vx)}lean(o);
+        if(!live&&o.t>o.T0)go(o,'flung');
+        else if(o.t>o.T0-.03&&Math.abs(B.x-1.1*tall-o.x)<.8&&Math.abs(ty-o.y)<1||o.t>o.T0+.25){const n=(HUNT.base+o.pow*HUNT.per)*(S.club?HUNT.bare:1);o.on=.07;o.ox=o.x-B.x;o.oy=o.y-B.y;if(B.st!='wind')go(B,'hurt');ev('quarry',{o:B,n,at:o,clean:!!o.ok,px:o.x+1.2,py:o.y+1.4});S.onSlam?.(B.T,o.pow,{clean:!!o.ok});if(o.ok)chunk(B,n=>hurt(B,n));if(o.ok||!S.onSlam)hurt(B,n)}}}
     else if(o.st=='flung'){o.vy-=26*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;lean(o);if(riverAt(o.x)&&o.y<-2)return go(o,'gone');if(o.y<h(o.x)&&!riverAt(o.x)){o.y=h(o.x);const up=slope(o.x)*o.vx;if(o.vy<up){o.v=Math.hypot(o.vx,up)*Math.sign(o.vx||1)*.85;go(o,'slide');ev('skid',{o})}else o.vy=Math.max(o.vy,up)}}
     else if(o.st=='slide'){const s=Math.sign(o.v)||1,m=slope(o.x);o.v=s*Math.max(0,Math.abs(o.v)-(17+9*m*s)*DT);o.x+=o.v*DT/Math.hypot(1,m);o.y=h(o.x);if(riverAt(o.x))return go(o,'gone');if(!o.v&&o.t>.6)go(o,o.game?'fade':'rise')}
     else if(o.st=='rise'){if(o.t>.6){o.v=6;go(o,'away')}} // up again, and off over the meadow
@@ -1687,8 +1705,8 @@ function asphodel(K){const{S,fair,LOW,HIGH,chunk,grit,tall,bruise,ev,link,pay,to
 /*6 The House of Hades: bronze doors that only speed opens, still pools of Lethe that make you forget your powers if you sink, and Persephone's pomegranates, six to a branch.*/
 const DOOR_H=9,DOOR_V=18,DOOR_COIN=3,FORGET=5;
 // Miniboss: Minos, who judges the dead with the golden scales. Fall on the empty pan: the harder you come down, the harder his side is thrown. He empties his urn at you: white lots pay, black ones condemn.
-const JUDGE={hp:180,pace:19,arm:6.2,base:6,per:1.3,again:3,tell:.8,cost:12,white:8,burst:22,coin:5,lift:1.2,wave:15};
-function palace(K){const{S,fair,LOW,HIGH,clean,chunk,grit,glance,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,slope,riverAt,go}=K,doors=[],lots=[],trees=[],waves=S.waves,guests=[];let hold_=false;
+const JUDGE={hp:180,pace:19,arm:6.2,base:9,per:1.9,again:3,tell:.8,cost:12,white:8,burst:22,coin:5,lift:1.2,wave:15};
+function palace(K){const{S,hasty,meets,bend,pin,fair,LOW,HIGH,clean,chunk,grit,glance,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,slope,riverAt,go}=K,doors=[],lots=[],trees=[],waves=S.waves,guests=[];let hold_=false;
   Object.assign(S,{doors,lots,trees,guests,forget:0});
   function hurt(o,n){if(o.T.dead||!(n>0))return;n=grit(o,n);n=capHit(S.t,o,n);o.hp-=n;if(o.hp<=0){o.hp=0;o.T.dead=true;S.boss=null;go(o,'die');toss(o.x+4,o.y+4,JUDGE.burst,3,S.vx*1.02,11,1);link(2);S.momentum=1;S.tally.bosses++;ev('bossdown',{o})}}
   // The dead who live here: guests with their cups and veils, who bolt when they hear you, and servants who throw their weight on the doors.
@@ -1726,7 +1744,7 @@ function palace(K){const{S,fair,LOW,HIGH,clean,chunk,grit,glance,tall,bruise,ev,
     if(o.st=='lift'){o.rest=-.6;if(o.t>g.lift&&(o.f_=fair(o,Math.max(.4,d-6)/15+.2,LOW(1.9)))){if(o.f_<0){o.rest=.26;o.next=.6;go(o,'sit')}else{o.rest=.55;o.tv=7;go(o,'slam')}}}
     else if(o.st=='slam'&&o.t>.16){waves.push({x:o.L.x,t:0,hit:false});if(o.phase>1)waves.push({x:o.L.x+13,t:0,hit:false});o.rest=.26;o.next=g.again*.8;go(o,'sit');ev('slam',{o,x:o.L.x})}
     if(o.st=='shake'&&o.t>g.tell){go(o,'sit');o.next=g.again*[1,.9,.85][o.phase||0];if(o.phase>1){o.more=.9;o.next+=.9}o.rest=o.rest>0?-.2:.26;cast(o)}
-    if(o.cd<=0&&!S.ground&&S.vy<-3&&Math.abs(o.L.x-S.x)<3.6*tall&&S.y<o.L.y+1.6&&S.y>o.L.y-2.6){const f=Math.min(34,-S.vy),ok=S.vy<-9;o.cd=.9;o.tv=2+f*.16;S.y=o.L.y+.6;S.grace=1;link(f>16?2:1);fling(Math.max(S.vx,22)+.8,8.5+f*.17);go(o,'hurt');toss(o.Rr.x,o.Rr.y+3,g.coin,1,S.vx,9,1);ev('weigh',{o,f,x:o.L.x,clean:ok});S.onSlam?.(o.T,f,{clean:ok});if(ok)chunk(o,n=>hurt(o,n));if(ok||!S.onSlam)hurt(o,g.base+f*g.per)}
+    if(o.cd<=0&&!S.pin)bend(o.L.x,o.v,o.L.y+.1,10);if(o.cd<=0&&!S.pin&&!S.ground&&S.vy<-3&&Math.abs(o.L.x-S.x)<2.4*tall+.95&&S.y<o.L.y+.25&&S.y>o.L.y-2.6){const f=Math.min(34,-S.vy),ok=S.vy<-9&&hold_&&S.held>=.12&&!hasty();o.cd=.9;o.tv=2+f*.16;S.grace=1;link(f>16?2:1);pin({},()=>{fling(Math.max(S.vx,22)+.8,8.5+f*.17);S.grace=1},()=>o.L.y+.1);go(o,'hurt');toss(o.Rr.x,o.Rr.y+3,g.coin,1,S.vx,9,1);ev('weigh',{o,f,x:o.L.x,clean:ok,px:S.x,py:o.L.y});S.onSlam?.(o.T,f,{clean:ok});if(ok)chunk(o,n=>hurt(o,n));if(ok||!S.onSlam)hurt(o,g.base+f*g.per)}
     else if(o.L&&!o.T.dead)glance(o,o.Rr.x,o.Rr.y+2.3*tall,2.1*tall); // his own side of the scales
     if((o.x>o.end-18||o.clock>FIGHT)&&!o.T.dead){S.boss=null;o.T.dead=true;go(o,'leave');ev('away',{o})}}
   return{
@@ -1746,7 +1764,10 @@ function palace(K){const{S,fair,LOW,HIGH,clean,chunk,grit,glance,tall,bruise,ev,
 /*SIM: rules for the two collecting levels, no drawing. Metres and seconds, y is up.
   Dive physics are the same as levels/charon/sim.js. Coins are whole drachmas, five times the first price list.*/
 const DEFAULTS={gravity:9,diveGravity:34,boost:3,drag:.003};
-const MIN_SPEED=6,START_SPEED=14,MIN_AIR=.25,CLIMB_BRAKE=9,LAND_KEEP=.82,GLANCE_KEEP=.95,GLANCE=.7,PERFECT_ANGLE=.6,PERFECT_SLOPE=-.1,DT=1/120;
+const BODY=.95,BEND=8,BEND_FAR=6,BEND_PULL=70,PIN=.05; // how a blow lands: the size of the stone, how a dive leans, how long it sits on the body
+const FLOW_IN=.09,LIFT_T=.12,LIFT_MIN=.1,HILL_W=1.12,HILL_H=1.12,STEEP=1.7,CRUISE=[17.5,18,18.3,18.6,18.8,19],CRUISE_WAIT=.45,CRUISE_PULL=3.2; // no climb is steeper than about 43 degrees; the pace the stone always comes back to, how long after a blow, and how hard
+ // seconds to pay out a change of speed; and how far the hill must drop away before the stone leaves it
+const MIN_SPEED=6,START_SPEED=14,MIN_AIR=.25,CLIMB_BRAKE=9,LAND_KEEP=.88,GLANCE_KEEP=.95,GLANCE=.7,PERFECT_ANGLE=.6,PERFECT_SLOPE=-.1,DT=1/120;
 // A perfect dive is worth two links, and has to be held for DIVE_HOLD: tapping does not count. Sinking costs TOLL coins. Clean skips in a row throw up more coins.
 // Chain: good dives, clean skips and catches add a link. Every LINK links raise what a coin is worth. A bad landing or a sinking breaks it.
 const LINK=[0,3,5,5,4,4,4],DIVE_HOLD=.42,TOLL=4,MULT_MAX=[0,4,3,3,3,4,3],REACH_X=2.1,REACH_Y=2.1;
@@ -1818,7 +1839,7 @@ const LOFT=1.3,LOFT_STEP=.38,LOFT_CAP=60;
 // What a dive pays: more for a longer drop and a longer chain, times the multiplier. A plain dive onto a downhill pays a share of it. DIVE_BIG metres of drop pull in every coin in sight.
 const DIVE_PAY=[10,1.8,2.4],DIVE_PLAIN=.25,DIVE_BIG=13,MAGNET=1.1;
 // Rolling without playing: after LAZY_GRACE seconds the momentum runs down, a little in the first places and faster further on. Any real try sets it back.
-const LAZY_PAY=.4,LAZY_GRACE=9,DEPTH={1:0,2:1,5:2,3:3,4:4,6:5},LAZY=[.003,.01,.011,.013,.015,.017],THUD_COST=[0,0,.012,.02,.028,.035];
+const LAZY_PAY=.4,LAZY_GRACE=9,DEPTH={1:0,2:1,5:2,3:3,4:4,6:5},LAZY=[.013,.018,.016,.018,.02,.024],THUD_COST=[0,0,.012,.02,.028,.035];
 // Danger past Charon, by DEPTH. HURT is the momentum a creature's hit takes (doors, pits and spears take a share of it), FILL how fast it comes back by itself, HEAL what a perfect dive gives back on top of the usual .08 (the powers patch replaces that number, keep it).
 const HURT=[0,0,.22,.25,.25,.3],FILL=[.12,.12,.04,.034,.029,.022],HEAL=[0,0,.02,.03,.08,.1];
 // A dare: a rich trail that ends in a gap between two stands of planted spears. Dive into the gap for DARE_PAY; come down on the points and it costs you. Rolling into them only snaps the shafts.
@@ -1897,7 +1918,7 @@ function makeCollect(T,seed,opt={}){
   const rivers=[],coins=[],lines=[],loose=[],graves=[],thieves=[],elms=[],plutus=[],souls=[],hands=[],wrecks=[],oaths=[],bosses=[],later=[],ramps=[],riders=[],crests=[],ruins=[],strings=[],steps=[],spears=[],dares=[];
   const omens={},omenAt=x=>{let n=list[0];for(const J of joins)if(J.to&&x>J.x0)n=J.to;return omens[n]},at_=x=>{let n=list[0];for(const J of joins)if(J.to&&x>J.x0)n=J.to;return n};let ci=0,open=null;const last=()=>P[P.length-1];
   const cross=(a,b,y)=>a.x+(b.x-a.x)*Math.acos(Math.max(-1,Math.min(1,1-2*(y-a.y)/(b.y-a.y))))/Math.PI;
-  const add=(w,y)=>{P.push({x:last().x+w,y});if(open){open.x1=cross(P[P.length-2],last(),0);open=null}};
+  const add=(w,y,easy)=>{if(easy)w=Math.max(w,(y-last().y)*STEEP);P.push({x:last().x+w,y});if(open){open.x1=cross(P[P.length-2],last(),0);open=null}};
   const j=v=>v*(.92+rnd()*.16);
   const pluto=lr()<.5?0:1;let nPlutus=0;
   for(const lv of list){level=lv;nPlutus=0;const first=bosses.length,mixed=opt.biomes&&opt.omens!==false,or=makeRng((seed^0x2f6e2b1+lv*7919)>>>0),omen=opt.omen||(mixed&&or()>.33?OMENS[lv][Math.floor(or()*OMENS[lv].length)]:null);omens[lv]=omen;
@@ -1907,11 +1928,11 @@ function makeCollect(T,seed,opt={}){
     if(opt.teach=='only')list_=teach&&lv==2?list_.slice(0,3):[];
     list_=build(list_,lv,lr);let tide=Math.floor(lr()*3),past=false;
     for(const b0 of list_){const b=omen=='boreas'&&b0[0]=='hill'&&!/glutton|vent|herd/.test(b0[4])?[b0[0],b0[1]*BOREAS[0],b0[2]*BOREAS[0],b0[3]*BOREAS[1],b0[4],b0[5]]:b0;
-    if(b[0]=='shape'){const z=b[2]?1:.86+rnd()*.3,q=b[1].p||b[1];let x0=last().x,top=0;q.forEach(([w,y],i)=>{if(b[2]===0){add(w,y);return}if(i==b[1].top){x0=i?P[P.length-1].x:x0;add(w*(.94+rnd()*.12),y*z);top=last().x}else add(w*(.94+rnd()*.12),y<1.2?y:y*z)});if(b[2])crests.push({x0,top,k:b[2]})}
+    if(b[0]=='shape'){const z=b[2]?1:.86+rnd()*.3,q=b[1].p||b[1];let x0=last().x,top=0;q.forEach(([w,y],i)=>{if(b[2]===0){add(w*HILL_W,y,1);return}if(i==b[1].top){x0=i?P[P.length-1].x:x0;add(w*HILL_W*(.94+rnd()*.12),y*HILL_H*z,1);top=last().x}else add(w*HILL_W*(.94+rnd()*.12),y<1.2?y:y*HILL_H*z,1)});if(b[2])crests.push({x0,top,k:b[2]})}
     if(b[0]=='ruin'){const y=last().y,q=ruinOf(lv,b[1]);add(q.w/2+3.5,y);ruins.push({k:b[1],lv,gift:!!b[2],x:last().x,...q,id:lr(),hit:false,t:0});add(q.w/2+3,y)}
     if(b[0]=='string'){add(14,6.4);ramps.push({x:last().x,used:false});add(9,1);add(34,1);strings.push({x:last().x-20,y:1,lv,u:0,t:9,hit:0})}
-    if(b[0]=='hill'){if(/glutton|orion|minos/.test(b[4]))past=true;const z=/doors/.test(b[4])||omen=='boreas'?1:b[4]||b[5]=='x'?.93+rnd()*.16:past?.82+.36*rnd():TIDE[tide++%TIDE.length],zw=1+(z-1)*.62;
-      const x0=last().x;add(j(b[1])*zw,j(b[3])*z);const top=last().x;add(j(b[2])*zw,.3+rnd()*.7);
+    if(b[0]=='hill'){if(/glutton|orion|minos/.test(b[4]))past=true;const z=/doors/.test(b[4])||omen=='boreas'?1:b[4]||b[5]=='x'?.93+rnd()*.16:past?.82+.36*rnd():TIDE[tide++%TIDE.length],as_=/doors/.test(b[4])||b[5]=='x',zw=(1+(z-1)*.62)*(as_?1:lv==5?1.06:HILL_W),zh=as_||lv==5?z:z*HILL_H;
+      const x0=last().x;add(j(b[1])*zw,j(b[3])*zh,b[5]!='x');const top=last().x;add(j(b[2])*zw,.3+rnd()*.7);
       let what=b[4];if(what=='plutus?')what=omen=='plutus'?'plutus':(level==2?lr()<.35&&!nPlutus:nPlutus==pluto)&&(nPlutus++,1)?'plutus':(nPlutus++,0);
       if(b[5])crests.push({x0,top,k:b[5]});
       if(what=='graves'){const g={n:6,down:0};for(let i=0;i<6;i++)graves.push({x:x0-1.5+i*1.7+lr()*.4,w:1.4,i,k:lr(),g,tomb:i==5,hit:false,t:0,fall:0})}
@@ -1972,17 +1993,27 @@ function makeCollect(T,seed,opt={}){
     if(low&&/[lb]/.test(c.k))lay(low,at_(c.x0)==2?2:4,at_(c.x0)==2?4:2.6,1,'low',1);if(high&&/[hbd]/.test(c.k))lay(high,13,3.4,c.k=='d'?4:2,'high');if(high&&c.k=='d')dare(high.x)}
   for(const R of rivers){if(R.q.pit)continue;const a=P.findIndex(p=>p.x==R.lip),g=launch(P[a-1].x+2,RAMP_SPEED+1);R.g=g;if(!g)continue;
     if(R.q.oath){const F=flight(g.x,g.y,g.vx,g.vy,9,0),o=oaths.find(o=>o.R==R),q=F.p.find(p=>p[2]>.95);o.x=q[0];o.y=q[1]+.9}
-    lay(flight(g.x,g.y,g.vx,g.vy,R.q.oath?1.15:.75,.8),8,2.5,1,'low',0)}
+    lay(flight(g.x,g.y,g.vx,g.vy,R.q.oath?1.15:.75,.8),8,2.5,1,'low',0);
+    if(!R.q.fight)for(let x=R.x0+48;x<R.x1-26;x+=44)lay(flight(x,.6,22,9,1.7,.9),5,5,1,'low',0)} // the arc of a good skip, all the way over the water
   // the biomes past Charon live in deep.js
   // A clean dive: held, falling fast, onto what the gold shows. It takes a chunk of the bar by itself.
   let raw=false,holding=false;const tall=(opt.upright??globalThis.innerHeight>globalThis.innerWidth)?1.33:1;S.tall=tall;
+  const hasty=()=>S.t-S.held-(S.tap3??-9)<1.8; // three presses in a row that fast are not aimed
   const clean=(vy,min=DIVE_CLEAN)=>holding&&S.held>=.12&&vy<min;
   function chunk(o,hurt){if(!o||o.T.dead||S.t-(o.ck??-9)<CHUNK_GAP)return;o.ck=S.t;const n=o.max*CHUNK*(BITE[o.kind]||1);ev('chunk',{o,n});raw=true;hurt(n);raw=false}
   // Everything else passes through here. In the last third a miniboss digs in: blows soften whenever the bar runs ahead of a LAST second pace.
   function grit(o,n){if(raw||!o)return n;const f=o.phase||0;if(!f)return n*EASE;const at=f>1?(o.t3??=S.t):(o.t2??=S.t),early=(o.max/3*(3-f-(S.t-at)/(f>1?LAST:MIDDLE))-o.hp)/o.max;return early>0?n*Math.max(.1,1-early/.05):n}
+  // Does the stone (radius BODY, middle at y + .9) touch a body that stands from y0 to y1 and is w wide to each side? Gives the point where they meet.
+  const meets=(x,y0,y1,w,pad=0)=>{const cx=S.x,cy=S.y+.9,px=Math.max(x-w,Math.min(x+w,cx)),py=Math.max(y0,Math.min(y1,cy));return Math.hypot(cx-px,cy-py)<BODY+pad?{px,py}:null};
+  // A held dive that would come down close to a body leans towards it: at most BEND m/s sideways in one dive. Never without the finger.
+  function bend(x,v,y,far=BEND_FAR,ask){if(!holding||S.held<.06||S.ground||S.wet||S.hang||S.pull||S.pin||S.vy>-1||S.y<y-1.2)return false;if(S.bentAt!==S.t-S.held&&Math.abs((S.bentAt??-9)-(S.t-S.held))>.02){S.bentAt=S.t-S.held;S.bent=0}
+    const t=Math.max(.04,(S.vy+Math.sqrt(S.vy*S.vy+2*T.diveGravity*Math.max(0,S.y-y)))/T.diveGravity),off=x+v*t-S.x-S.vx*t;if(Math.abs(off)>far)return false;if(ask)return Math.abs(off)+.01;const to=Math.max(-BEND,Math.min(BEND,S.bent+off/t)),n=Math.max(-BEND_PULL*DT,Math.min(BEND_PULL*DT,to-S.bent));S.bent+=n;S.vx=Math.max(6,S.vx+n);if(S.bent<0)S.bending=S.t;return true}
+  // The blow is seen: the stone sits on the body for a moment, pressing it down, and only then flies off.
+  function pin(o,then,y){o.sq=S.t;S.owe=0;S.pin={t:PIN,v:S.vx,x:S.x,y:S.y,g:h(S.x),then,get:y}}
+  function pinned(){const P=S.pin;P.t-=DT;S.x+=P.v*DT;S.y=P.get?P.get():Math.max(h(S.x),P.y+(riverAt(S.x)?0:h(S.x)-P.g)-.55*(1-P.t/PIN));S.vx=P.v;S.vy=0;S.speed=P.v;S.air+=DT;S.ground=S.wet=false;if(P.t<=0){S.pin=null;P.then()}}
   // The stone meets a body: it glances off, and he rocks. Once for each time it comes near.
   function glance(o,x,y,r){const dx=S.x-x,dy=S.y+.9-y,q=Math.hypot(dx,dy);if(q>r+2.5)o.near=false;if(q>r||o.near||S.wet)return;o.near=true;o.rock=S.t;if(!S.ground){S.vy=dy>-r*.35?Math.max(6,-S.vy*.45):Math.min(-5,S.vy*.7);S.vx*=.97;S.grace=1}ev('glance',{o,x:S.x+(x-S.x)*.5,y:S.y+.9+(y-S.y-.9)*.5,clean:false})}
-  const BIOME=typeof phlegethon=='undefined'?{}:{3:phlegethon,4:tartarus,5:asphodel,6:palace},deep={},K={S,ways,fair,LOW,HIGH,ev,link,bruise,clean,chunk,grit,glance,tall,FIGHT,RAM_CAP,pay,toss:(...a)=>toss(...a),fling:(...a)=>fling(...a),setSpeed:v=>setSpeed(v),rnd:lr,snap,lay,flight,h,slope,riverAt,go:(o,st)=>{o.st=st;o.t=0}};
+  const BIOME=typeof phlegethon=='undefined'?{}:{3:phlegethon,4:tartarus,5:asphodel,6:palace},deep={},K={S,hasty,meets,bend,pin,ways,fair,LOW,HIGH,ev,link,bruise,clean,chunk,grit,glance,tall,FIGHT,RAM_CAP,pay,toss:(...a)=>toss(...a),fling:(...a)=>fling(...a),setSpeed:v=>setSpeed(v),rnd:lr,snap,lay,flight,h,slope,riverAt,go:(o,st)=>{o.st=st;o.t=0}};
   for(const n of list)if(BIOME[n])deep[n]=BIOME[n](K);S.deep=deep;S.marks=()=>[...(deep[level]?.marks?.()||[]),...strings.filter(o=>o.x>S.x+2&&o.x<S.x+34).map(o=>({x:o.x,y:o.y+STR.y,v:0,r:4.5}))];
   for(const l of later){const[n,f,...a]=l,q=bosses.length;deep[n]?.[f]?.(...a,bosses);if(l.end)for(let i=q;i<bosses.length;i++)bosses[i].end=l.end}for(const n in deep)deep[n].lines?.();
   coins.sort((a,b)=>a.x-b.x);
@@ -1995,8 +2026,9 @@ function makeCollect(T,seed,opt={}){
   function midas(){if(S.omen=='midas'&&S.mult<2){S.mult=2;S.chain=S.combo=LINK[level]}} // the multiplier never drops under two
   const toss=(x,y,n,v,vx,pow=9,flat)=>{for(let i=0;i<n;i++)loose.push({flat,x:x+(lr()-.5)*2,y:y+.5,vx:vx+(lr()-.4)*pow,vy:5+lr()*pow,v,t:0,ph:lr()*9})};
   S.toss=toss;S.resume=v=>setSpeed(v);
-  const setSpeed=s=>{const v=Math.hypot(S.vx,S.vy)||1;s=Math.max(MIN_SPEED,s);S.vx*=s/v;S.vy*=s/v;S.speed=s};
-  function fling(vx,vy){S.vx=vx;S.vy=vy;S.speed=Math.hypot(vx,vy);S.ground=S.wet=false;S.skipped=true;S.air=0;S.up=true}
+  // Speed never jumps. What a landing, a blow or a push gives or takes is owed, and paid out over the next moments.
+  S.owe=0;const setSpeed=s=>{const v=Math.hypot(S.vx,S.vy)||1;S.owe=Math.max(MIN_SPEED,s)-v;S.speed=v;if(s<v-.5)S.slipT=S.t};
+  function fling(vx,vy){const was=Math.max(MIN_SPEED,S.vx);S.owe=vx-was;S.vx=was;S.vy=vy;S.speed=Math.hypot(vx,vy);S.ground=S.wet=false;S.skipped=true;S.air=0;S.up=true}
   const go=(o,st)=>{o.st=st;o.t=0};
   function fall(o){o.vy-=26*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;if(o.y<=h(o.x)){o.y=h(o.x);if(o.vy<0)return true;skim(o)}return false}
   // rising slower than the hill does: slide up along it, never through it
@@ -2034,20 +2066,21 @@ function makeCollect(T,seed,opt={}){
   function glutton(o){const d=o.x-S.x;if(o.dead||o.st=='gone'||d>90)return;const T=o.T,c=o.s/2,dy=S.y-o.y,m=slope(o.x),g=GLUT;
     T.x=o.x;T.y=o.y+1.6*o.s;T.r=1.35*o.s;T.vx=o.v;o.s+=((1.05+(g.size-1.05)*Math.max(0,o.hp/o.max))*tall-o.s)*DT*5;
     if(T.stone>0){o.vx=0;if(o.st=='pounce'){o.vy-=26*DT;o.y=Math.max(h(o.x),o.y+o.vy*DT);if(o.y<=h(o.x))go(o,'run')}else o.y=h(o.x)}else o.t+=DT;
-    o.cd-=DT;const live=o.st!='gnaw'&&o.st!='notice'&&o.st!='burrow',wide=Math.abs(d)<3+1.4*c;
-    if(live&&o.cd<0&&wide&&dy<5*c+.6&&dy>-3){
+    o.cd-=DT;const live=o.st!='gnaw'&&o.st!='notice'&&o.st!='burrow',at=meets(o.x,o.y+.3*o.s,o.y+2.7*o.s,.62*o.s);let low=false;
+    if(live&&o.cd<.25&&!o.sprung)low=bend(o.x,o.st=='pounce'?o.vx:o.v,o.y+2.7*o.s); // you fall at him: he sees it, and ducks
+    if(live&&o.cd<0&&at&&!S.pin){
       if(S.ground&&o.cd<=0)o.sprung=false; // one blow for each landing: he can't be a trampoline
       const bound=o.st=='pounce'&&o.behind; // his bound to get ahead of you again: he goes by, and only a real dive onto him counts
-      if(!S.ground&&!o.sprung&&(o.st=='pounce'?S.air>.15&&S.vy<(bound?-12:-1)&&dy>.3*c:S.vy<2&&dy>1.1*c&&(d>-1.5||S.vy<-12))){ // from above: into the belly
-        const v=S.speed+(hold_?6:0),ok=clean(S.vy);o.cd=.9;o.sprung=true;o.v=Math.max(o.v,S.vx*1.12+4);fling(Math.max(S.vx,21)+1,10.5);S.grace=1;ev('gut',{o,v,clean:ok});o.above=true;if(o.st=='pounce'){o.y=Math.max(o.y,h(o.x));o.vy=-3}else o.vy=0;
+      if(!S.ground&&!o.sprung&&(o.st=='pounce'?S.air>.15&&S.vy<(bound?-12:-1)&&dy>.3*c:S.vy<2&&at.py>o.y+o.s)){ // from above: into the belly
+        const v=S.speed+(hold_?6:0),ok=clean(S.vy)&&!hasty();o.cd=.9;o.sprung=true;o.v=S.vx;ev('gut',{o,v,clean:ok,...at});pin(o,()=>{o.v=Math.max(o.v,S.vx*1.12+4);fling(Math.max(S.vx,21)+1,10.5);S.grace=1});o.above=true;if(o.st=='pounce'){o.y=Math.max(o.y,h(o.x));o.vy=-3}else o.vy=0;
         link();go(o,'reel');o.next=1.6;o.graze=!ok;S.onSlam?S.onSlam(T,v,{clean:ok}):gut(g.base+v*g.per);o.graze=false;if(ok)chunk(o,gut)}
       else if(o.st=='pounce'&&!bound&&S.ground&&!S.wet){o.cd=1.1;const n=Math.min(S.coins,g.bite);S.coins-=n;o.bag+=n;setSpeed(S.speed*.85);ev('bite',{o,n})}
-      else if(o.st=='run'&&d>-.5){o.cd=.9;o.v=S.vx+7;gut(g.skin);if(!o.dead)ev('skin',{o})}
+      else if(o.st=='run'&&d>-.5&&S.ground){o.cd=.9;o.v=S.vx+7;gut(g.skin);if(!o.dead)ev('skin',{o})}
       if(o.dead)return}
     if(T.stone>0)return;
     if(o.st=='gnaw'){if(d<(globalThis.innerWidth<globalThis.innerHeight?25:44)){S.boss=o;go(o,'notice');ev('boss',{o})}}
     else if(o.st=='notice'){if(o.t>.55){o.v=8;go(o,'run')}}
-    else if(o.st=='run'||o.st=='reel'){const want=o.st=='reel'?Math.max(S.vx*.9,o.v-8*DT):(d>24?11:d<-1?S.vx+9:d<4?Math.max(g.pace,S.vx*1.02):d<11?Math.max(g.pace,S.vx*.88):g.pace)*(1-.2*Math.max(0,m)+.12*Math.max(0,-m));o.v+=Math.max(-14*DT,Math.min(26*DT,want-o.v));o.x+=o.v*DT/Math.hypot(1,m);{const g0=h(o.x);if(o.st=='reel'&&o.y>g0+.3){o.vy-=40*DT;o.y=Math.max(g0,o.y+o.vy*DT)}else o.y=g0}o.ph+=o.v*DT/STRIDE/o.s;
+    else if(o.st=='run'||o.st=='reel'){const want=o.st=='reel'?Math.max(S.vx*.9,o.v-8*DT):(d>24?11:d<-1?S.vx+9:d<4?Math.max(g.pace,S.vx*1.02):d<11?Math.max(g.pace,S.vx*.88):g.pace)*(low&&o.st=='run'?.7:1)*(1-.2*Math.max(0,m)+.12*Math.max(0,-m));if(!(S.pin&&o.st=='reel'))o.v+=Math.max((low?-40:-14)*DT,Math.min(26*DT,want-o.v));o.x+=o.v*DT/Math.hypot(1,m);{const g0=h(o.x);if(o.st=='reel'&&o.y>g0+.3){o.vy-=40*DT;o.y=Math.max(g0,o.y+o.vy*DT)}else o.y=g0}o.ph+=o.v*DT/STRIDE/o.s;
       for(const c of coins)if(!c.hit&&c.x>S.x+4&&Math.abs(c.x-o.x)<1.5&&c.y-o.y<6){c.hit=true;c.L.out=1;o.bag+=c.v;ev('gulp',{o:c})}
       o.next-=DT;if(o.st=='reel'){if(o.t>.75)go(o,'run')}else if(d<-4||o.next<0&&(d<4&&o.t>7||d>9&&d<24)&&S.x<o.end-70){o.behind=d<9; /* too close to swing at you: he bounds ahead, and lands so hard that the ground rolls */if(!o.behind&&d>12&&(o.k=(o.k||0)+1)%2){go(o,'hurl');ev('hurl',{o})}else{go(o,'crouch');ev('crouch',{o})}}
       if(o.x>o.end-12||o.clock>FIGHT&&o.st=='run'){o.T.dead=true;go(o,'burrow');S.boss=null;ev('away',{o})}}
@@ -2080,8 +2113,8 @@ function makeCollect(T,seed,opt={}){
       else if(o.st=='stuck'){if(o.t>o.free||d<-7){o.spear=null;o.miss=(o.miss||0)+1;o.next=g.again[n];go(o,d<-4?'sink':'free')}}
       else if(o.st=='hurt'){walk(Math.max(6,S.vx*.45));if(o.t>.8){o.next=g.again[n];go(o,'sink')}}
       else if(o.st=='free'){walk(8);if(o.t>.35){o.ph=0;go(o,'wade')}}}
-    if(o.cd<=0){const y=S.y+.9;
-      if(o.st=='stuck'&&!S.ground&&!S.wet&&Math.abs(o.heel.x-S.x)<(o.ease?g.reach+(o.clock>40?1.3:.7):g.reach)*(1+(tall-1)/2)&&y<o.heel.y+1.6){const vy0=S.vy,v=S.speed+(hold_?6:0),ok=clean(vy0)||o.ease&&S.held>=.22&&clean(vy0,-5);o.miss=0;o.cd=.8;o.near=true;link();fling(Math.max(S.vx,22)+1,9.5);S.grace=1;ev('heel',{o,v,vy:vy0,clean:ok});toss(o.heel.x+1,2,g.coin,1,S.vx,8,1);o.graze=!ok;S.onSlam?S.onSlam(T,v,{clean:ok}):wound(g.base+v*g.per);o.graze=false;if(ok)chunk(o,wound);if(!T.dead){o.spear=null;o.from=o.st;go(o,'hurt')}}
+    if(o.cd<=0&&!S.pin){const y1=o.heel.y+1.5*tall,at=meets(o.heel.x,0,y1,.7*tall,o.ease?(o.clock>40?.7:.4):0);if(o.st=='stuck')bend(o.heel.x,0,y1,o.ease?9:7);
+      if(o.st=='stuck'&&!S.ground&&!S.wet&&at){const vy0=S.vy,v=S.speed+(hold_?6:0),ok=clean(vy0)||o.ease&&S.held>=.22&&clean(vy0,-5);o.miss=0;o.cd=.8;o.near=true;link();S.grace=1;ev('heel',{o,v,vy:vy0,clean:ok,...at});{const vx=S.vx;S.vx=4;pin(o,()=>{S.vx=vx;fling(Math.max(vx,22)+1,9.5);S.grace=1})}toss(o.heel.x+1,2,g.coin,1,S.vx,8,1);o.graze=!ok;S.onSlam?S.onSlam(T,v,{clean:ok}):wound(g.base+v*g.per);o.graze=false;if(ok)chunk(o,wound);if(!T.dead){o.spear=null;o.from=o.st;go(o,'hurt')}}
       else if(o.st!='sink'&&o.st!='rise')glance(o,o.x+.4,5.6*tall,2.5*tall)}
     if(!o.T.dead&&(o.x>o.R.x1-14||S.x>o.R.x1-50||o.clock>FIGHT+15&&o.st!='aim'&&o.st!='stab')){S.boss=null;o.T.dead=true;go(o,'fall');o.left=true;ev('away',{o})}}
   // ---- The great strings ----
@@ -2185,7 +2218,7 @@ function makeCollect(T,seed,opt={}){
   function aloft(){if(S.ground||S.wet||S.hang||S.pull){if((S.hang||S.pull)&&S.pot)touch(1);S.loft=0;return}S.loft+=DT;S.lofted=S.loft;const k=Math.floor((S.loft-LOFT)/LOFT_STEP);if(k>=0&&k>(S.lofts??-1)&&S.pot<LOFT_CAP){S.lofts=k;const n=Math.min(LOFT_CAP-S.pot,2+k);S.pot+=n;ev('loft',{n:S.pot,k})}}
   function touch(how){if(S.pot){if(how){const n=pay(Math.ceil(S.pot*how),1);ev('airpay',{n,k:S.pot,how,t:S.lofted})}else ev('airlost',{k:S.pot,t:S.lofted})}S.pot=0;S.lofts=-1;S.loft=0}
   function topple(o){o.hit=true;o.fall=1;o.t=0;if(!o.tomb)toss(o.x+1.5,h(o.x)+1.4,1,2,S.vx*.85,6);ev('smash',{o})}
-  function sink(){touch(0);S.streak=0;const lost=Math.min(TOLL,S.coins);S.coins-=lost;S.wet=true;S.wetT=0;S.skipped=false;S.momentum-=.06;setSpeed(Math.hypot(S.vx,S.vy)*SPLASH_KEEP);snap('sink');if(riverAt(S.x)?.q.lethe){S.forget=FORGET;ev('forget')}
+  function sink(){touch(0);S.streak=0;const lost=Math.min(TOLL,S.coins);S.coins-=lost;S.wet=true;S.wetT=0;S.slipT=S.t;S.skipped=false;S.momentum-=.06;setSpeed(Math.hypot(S.vx,S.vy)*SPLASH_KEEP);S.owe+=S.speed-S.vx;S.speed=S.vx;snap('sink');if(riverAt(S.x)?.q.lethe){S.forget=FORGET;ev('forget')}
     if(riders.length){const o=riders.pop();o.x=S.x-1;o.y=0;o.vx=S.vx*.5;go(o,'sink');ev('lost',{o})}
     if(S.oath){const n=S.oath.pot;go(S.oath,'broken');S.oath=null;ev('broken',{n})}ev('splash',{n:lost})}
   // Achilles stabs as you touch the water, and the river heaves you up: high enough to come down hard on his heel.
@@ -2197,41 +2230,44 @@ function makeCollect(T,seed,opt={}){
     else sink()}
   S.step=hold=>{
     if(S.numb>0){S.numb-=DT;if(hold)hold=false;else S.numb=0}
-    S.events.length=0;S.t+=DT;const was=S.ground;if(S.over&&S.over!='clear'){if(S.over!='lose'||S.hang)return;const R=riverAt(S.x);if(S.ground&&!R){S.vx*=1-DT*1.6;S.speed=S.vx;S.x+=S.vx*DT;S.y=h(S.x)}else{S.vy=Math.max(R&&S.y<0?-3:-40,S.vy-34*DT);S.vx*=1-DT*(S.y<0?2.5:.4);S.speed=Math.abs(S.vx);S.x+=S.vx*DT;S.y+=S.vy*DT;if(!R&&S.y<=h(S.x)){S.y=h(S.x);S.ground=true}else S.ground=false}return}
-    if(hold){if(S.rel>0||!S.held){S.diveY=S.y;if(!S.ground&&DEPTH[level]<2)S.lazy=0;S.fresh=S.t}S.pressed=S.t;S.held=S.rel>0?DT:S.held+DT;S.rel=0}else S.rel+=DT;
+    S.events.length=0;S.t+=DT;if(S.rush>0)S.rush-=DT;const was=S.ground;if(S.over&&S.over!='clear'){if(S.over!='lose'||S.hang)return;const R=riverAt(S.x);if(S.ground&&!R){S.vx*=1-DT*1.6;S.speed=S.vx;S.x+=S.vx*DT;S.y=h(S.x)}else{S.vy=Math.max(R&&S.y<0?-3:-40,S.vy-34*DT);S.vx*=1-DT*(S.y<0?2.5:.4);S.speed=Math.abs(S.vx);S.x+=S.vx*DT;S.y+=S.vy*DT;if(!R&&S.y<=h(S.x)){S.y=h(S.x);S.ground=true}else S.ground=false}return}
+    if(hold){if(S.rel>0||!S.held){S.diveY=S.y;S.tap3=S.tap2;S.tap2=S.tap1;S.tap1=S.t;if(!S.ground&&DEPTH[level]<2)S.lazy=0;S.fresh=S.t}S.pressed=S.t;S.held=S.rel>0?DT:S.held+DT;S.rel=0}else S.rel+=DT;
     const g=hold?T.diveGravity:T.gravity,R=riverAt(S.x);
-    if(S.pull)pull(hold);else if(S.hang)deep[4].swing(hold);else if(S.ground){
-      for(const o of ramps)if(!o.used&&S.x>o.x-9&&S.x<o.x){o.used=true;S.speed=Math.max(RAMP_MIN,S.speed>RAMP_SPEED?Math.min(RAMP_MAX,S.speed):RAMP_SPEED+(S.speed-RAMP_SPEED)*RAMP_BLEND)}
+    if(S.pull||S.hang||S.pin)S.owe=0;else if(S.owe){const n=Math.abs(S.owe)<.02?S.owe:S.owe*(1-Math.exp(-DT/FLOW_IN));S.owe-=n;if(S.ground)S.speed=Math.max(MIN_SPEED,S.speed+n);else S.vx=Math.max(3,S.vx+n)}
+    {const c=CRUISE[DEPTH[level]],v=S.ground?S.speed:S.vx;if(v<c&&!S.wet&&!S.pull&&!S.hang&&!S.pin&&!(S.t-(S.bending??-9)<.05)&&S.t-(S.slipT??-9)>CRUISE_WAIT){const n=Math.min(16,(c-v)*CRUISE_PULL+(S.ground?Math.max(0,g*Math.sin(Math.atan(slope(S.x)))):0))*DT;if(S.ground)S.speed+=n;else S.vx+=n}}
+    if(S.pin)pinned();else if(S.pull)pull(hold);else if(S.hang)deep[4].swing(hold);else if(S.ground){
+      for(const o of ramps)if(!o.used&&S.x>o.x-9&&S.x<o.x){o.used=true;S.owe+=Math.max(RAMP_MIN,S.speed>RAMP_SPEED?Math.min(RAMP_MAX,S.speed):RAMP_SPEED+(S.speed-RAMP_SPEED)*RAMP_BLEND)-S.speed}
       const a=Math.atan(slope(S.x));let s=S.speed;
-      s+=(-g*Math.sin(a)-(T.drag+(S.wet?WATER_DRAG:0))*s*s)*DT;
+      s+=(-g*Math.sin(a)-(T.drag*(S.rush>0?.4:1)+(S.wet?WATER_DRAG:0))*s*s)*DT;
       if(hold&&a>.08)s-=CLIMB_BRAKE*DT;if(s<WIND_TOP&&!S.wet){if(a<0)s+=WIND*DT;else if(!hold)s+=g*Math.sin(a)*WIND_CLIMB*DT}if((S.roll+=DT)>ROLL_MAX&&S.roll<=ROLL_MAX+DT&&S.chain)snap('roll');
       s=Math.max(s,S.wet?WET_MIN:MIN_SPEED);
       const vx=s*Math.cos(a),vy=s*Math.sin(a)-g*DT*Math.cos(a)*Math.cos(a);
-      S.x+=vx*DT;const m=slope(S.x),fy=S.y+vy*DT;S.y=h(S.x);S.speed=s;
-      if(vy>m*vx+1e-4&&!S.wet){S.ground=false;S.air=0;S.vx=vx;S.vy=vy;S.y=Math.max(fy,S.y);S.up=false}
+      S.x+=vx*DT;const m=slope(S.x),fy=S.y+vy*DT,bed=h(S.x);S.y=S.wet?Math.max(bed,bed+(S.y-bed)*Math.exp(-DT/.09)):bed;S.speed=s;
+      if(vy>m*vx+1e-4&&!S.wet&&fy+vy*LIFT_T-g*LIFT_T*LIFT_T/2-h(S.x+vx*LIFT_T)>LIFT_MIN&&fy+vy*.03>h(S.x+vx*.03)+.004){S.ground=false;S.air=0;S.vx=vx;S.vy=vy;S.y=Math.max(fy,S.y);S.up=false}
       else{const b=Math.atan(m);S.vx=s*Math.cos(b);S.vy=s*Math.sin(b)}
-      if(S.wet){S.wetT+=DT;if(!R||S.y>=0)S.wet=false;else if(!hold&&(S.wetT>WET_HOP&&S.rel<.05||S.wetT>WET_HOP*2&&S.boss)){const own=S.rel<.05,up=heave();S.y=.01;fling(Math.max(21,S.speed),up?ACH.swell:own?9.5:8);ev('surface')}}
+      if(S.wet){S.wetT+=DT;if(!R||S.y>=0)S.wet=false;else if(!hold&&(S.wetT>WET_HOP&&S.rel<.05||S.wetT>WET_HOP*2&&S.boss)){const own=S.rel<.05,up=heave();const rise=(v,d=Math.max(0,-S.y))=>Math.sqrt(v*v+2*T.gravity*d);fling(Math.max(21,S.speed),rise(up?ACH.swell:own?9.5:8));ev('surface')}}
       else if(S.ground&&R&&S.y<0&&!R.q.pit)sink();
     }else{
-      const v=Math.hypot(S.vx,S.vy),d=1-T.drag*v*DT;
+      const v=Math.hypot(S.vx,S.vy),d=1-T.drag*(S.rush>0?.4:1)*v*DT;
       if(S.air>.8)S.roll=0;S.vx*=d;S.vy=S.vy*d-g*DT;S.x+=S.vx*DT;S.y+=S.vy*DT;S.air+=DT;S.speed=v;if(S.air>.2&&!S.up){S.up=true;ev('launch')}
       const Q=riverAt(S.x),hh=h(S.x);
       for(const o of strings)if(S.vy<0&&Math.abs(S.x-o.x)<STR.reach&&S.y<o.y+STR.y&&S.y>o.y+.6&&S.t-(o.at||-9)>1.5){o.at=S.t;catchString(o,hold);break}
       if(Q&&!Q.q.fire&&!Q.q.pit&&S.y<=0&&hh<0&&S.vy<0&&hold&&(S.late=(S.late||0)+DT)<(Q.q.calm?.17:LATE)){S.y=Math.max(S.y,-.5)}
       else if(Q&&Q.q.pit&&hh<-1){}
-      else if(Q&&S.y<=0&&hh<0&&S.vy<0){S.air=S.late=0;water(Q,hold);if(S.wet){S.ground=true;S.y=hh}}
+      else if(Q&&S.y<=0&&hh<0&&S.vy<0){S.air=S.late=0;water(Q,hold);if(S.wet)S.ground=true}
+      else if(Q&&S.y<0&&S.vy>0&&!Q.q.pit)S.y=Math.max(S.y,hh+.01) // on the way up through the water
       else if(S.y<=hh){
         const m=slope(S.x),b=Math.atan(m),off=Math.abs(b-Math.atan2(S.vy,S.vx));
         const pts=S.air>.5&&spearAt(S.x),gap=S.air>.6&&dares.find(q=>!q.done&&Math.abs(S.x-q.x)<=q.g);
         let s=Math.max(S.vx*Math.cos(b)+S.vy*Math.sin(b),(off<GLANCE||m<PERFECT_SLOPE&&off<1?GLANCE_KEEP:S.skipped||S.air<.75?.92:LAND_KEEP)*Math.hypot(S.vx,S.vy));
         if(S.air>MIN_AIR){
           if(pts){pts.done=2;snapSpears(S.x,2.6,1);s*=.84;snap('spears');bruise(1,'spears');ev('spiked');touch(0)}
-          else if(S.air>.6&&hold&&S.held>DIVE_HOLD&&m<PERFECT_SLOPE&&off<PERFECT_ANGLE*RM.perfect){link(2);s+=(level==5?FLOW_BOOST:0)+T.boost*(1+.2*Math.min(S.chain-1,5));S.momentum=Math.min(1,S.momentum+.08);S.momentum=Math.min(1,S.momentum+HEAL[DEPTH[level]]*RM.fill);{const drop=Math.max(0,S.diveY-hh);S.big=drop>DIVE_BIG;const n=pay(Math.round(DIVE_PAY[0]+DIVE_PAY[1]*drop+DIVE_PAY[2]*Math.min(S.chain,10)));if(S.big)magnet();ev('perfect',{n,drop})}touch(2)}
-          else if(!S.skipped&&S.air>.75&&(m>.05&&off>GLANCE||off>.9)){if(S.grace)ev('land');else{snap('thud');S.momentum-=THUD_COST[DEPTH[level]];ev('thud')}touch(0)}
-          else{ev('land');const dove=hold&&S.held>.2&&m<-.05;if(dove&&S.air>.6){const n=pay(Math.round((DIVE_PAY[0]+DIVE_PAY[1]*Math.max(0,S.diveY-hh))*DIVE_PLAIN));S.lazy=0;ev('pay',{n,x:S.x,y:hh,dive:1})}touch(dove?1:.35)}}
+          else if(S.air>.6&&hold&&S.held>DIVE_HOLD&&m<PERFECT_SLOPE&&off<PERFECT_ANGLE*RM.perfect){link(2);S.rush=2.4;s+=(level==5?FLOW_BOOST:0)+T.boost*1.5*(1+.2*Math.min(S.chain-1,5));S.momentum=Math.min(1,S.momentum+.08);S.momentum=Math.min(1,S.momentum+HEAL[DEPTH[level]]*RM.fill);{const drop=Math.max(0,S.diveY-hh);S.big=drop>DIVE_BIG;const n=pay(Math.round(DIVE_PAY[0]+DIVE_PAY[1]*drop+DIVE_PAY[2]*Math.min(S.chain,10)));if(S.big)magnet();ev('perfect',{n,drop})}touch(2)}
+          else if(!S.skipped&&S.air>.75&&(m>.05&&off>GLANCE||off>.9)){if(S.grace)ev('land');else{snap('thud');S.momentum-=THUD_COST[DEPTH[level]];S.slipT=S.t;ev('thud')}touch(0)}
+          else{ev('land');const dove=hold&&S.held>.2&&m<-.05;if(dove&&S.air>.6){s+=1.2;S.rush=Math.max(S.rush||0,1.2)}if(dove&&S.air>.6){const n=pay(Math.round((DIVE_PAY[0]+DIVE_PAY[1]*Math.max(0,S.diveY-hh))*DIVE_PLAIN));S.lazy=0;ev('pay',{n,x:S.x,y:hh,dive:1})}touch(dove?1:.35)}}
         if(gap&&!pts&&hold&&S.held>.2){gap.done=1;const n=pay(DARE_PAY[DEPTH[level]]);S.momentum=Math.min(1,S.momentum+.15);link();magnet();snapSpears(S.x,14,1);ev('dare',{n,x:S.x,y:hh})}
         if(false&&!S.opened&&list[0]==1&&level==1&&S.t>1.5&&S.air>.6&&S.pressed!=null){S.opened=S.t;S.poured=1;pay(OPENING,1);ev('opening',{n:OPENING,x:S.x,y:hh})}
-        if(S.air>MIN_AIR)S.grace=0;S.speed=Math.max(s,MIN_SPEED);S.y=hh;S.ground=true;S.skipped=false;S.vx=S.speed*Math.cos(b);S.vy=S.speed*Math.sin(b);
+        if(S.air>MIN_AIR)S.grace=0;{const on=Math.max(MIN_SPEED,S.vx/Math.cos(b));S.owe+=Math.max(s,MIN_SPEED)-on;S.speed=on} S.y=hh;S.ground=true;S.skipped=false;S.vx=S.speed*Math.cos(b);S.vy=S.speed*Math.sin(b);
       }
     }
     if(S.ground&&dares.length)for(const o of spears)if(!o.hit&&Math.abs(o.x-S.x)<1.1){snapSpears(S.x,1.1);break}
@@ -2304,6 +2340,7 @@ const moth=(x,y,vx,vy)=>bats.push({x,y,vx,vy,p:Math.random()*9,f:8+Math.random()
 const struck=o=>Math.max(0,1-(clock-(o.hitAt??-9))/.13);
 // every blow shows: a clean dive shoves the body, and so does each power that lands, a little less
 function boss_(o,f){pale=struck(o);const lost=((o._hp??o.hp)-o.hp)/o.max;o._hp=o.hp;if(lost>.006&&clock-(o.hitAt??-9)>.3){o.hitAt=clock;o.hitK=Math.min(1,.35+lost*9)}
+  const q=o.sq==null?0:S.t-o.sq<PIN?1:Math.exp(-(S.t-o.sq-PIN)*14)*Math.cos((S.t-o.sq-PIN)*22);if(Math.abs(q)>.01&&o.kind!='hydra'){const y=o.giant?0:o.kind=='fury'?o.y-3:S.h(o.x),g=f;f=o=>{c.save();c.translate(X(o.x),Y(y));c.scale(1+.14*q,1-.2*q);c.translate(-X(o.x),-Y(y));g(o);c.restore()}} // pressed down under the stone, then springing back
   const t=clock-(o.hitAt??-9);if(t<.6){c.save();c.translate(Math.exp(-t*8)*1.3*(o.hitK||1)*k*Math.cos(t*16),0);f(o);c.restore()}else f(o);pale=0}
 const HITS={gut:'glutton',heel:'giant',quarry:'orion',sear:'hydra',crush:'hydra',maul:'fury',weigh:'minos'}; // blows landed on each miniboss: after three, its gold corners stop
 function event(e){if(e.type=='chunk'){const o=e.o,q=o.heel||(o.kind=='minos'?o.Rr:o.kind=='hydra'?S.boss&&o.heads.find(h=>h.st=='seared'&&h.t<.1)||o.T:o),s=S.tall||1;o.hitAt=clock;o.hitK=1;pop(q.x+1,q.y+(o.giant?4:o.kind=='orion'?9:o.kind?4:4.2*(o.s||2)/2)*s,'\u2212'+Math.max(1,Math.round(e.n)),2,GOLD);return}if(HITS[e.type]){const q='hit_'+HITS[e.type];learned[q]=(learned[q]||0)+1}switch(e.type){
@@ -2313,24 +2350,24 @@ function event(e){if(e.type=='chunk'){const o=e.o,q=o.heel||(o.kind=='minos'?o.R
   case'snap':pop(S.x,S.y+4,'Chain broken',1,'#d98d72');tone(320,90,.4,'sawtooth',.09);break;
   case'pay':shower(e.x,e.y+1,e.n);break;case'magnet':if(!globalThis.RBFeel?.coins)ring=1;break;
   case'perfect':if(e.n)shower(e.x,e.y+1,e.n);chatter=.9;tone(300+50*Math.min(S.chain,8),700+90*Math.min(S.chain,8),.2,'triangle',.12);thump(.14);shake=Math.max(shake,.15);break;
-  case'opening':flash=.8;shake=.7;thump(.5);freeze=Math.max(freeze,.07);spray(e.x,e.y+.6,22,GOLD,15,.14,S.vx*.5);for(let i=0;i<6;i++)tone(330*2**(i*3/12),660*2**(i*3/12),.4,'triangle',.09,i*.06);pop(e.x,e.y+5,'+'+e.n,1,GOLD);break;
+  case'opening':flash=.8;shake=.7;thump(.5);spray(e.x,e.y+.6,22,GOLD,15,.14,S.vx*.5);for(let i=0;i<6;i++)tone(330*2**(i*3/12),660*2**(i*3/12),.4,'triangle',.09,i*.06);pop(e.x,e.y+5,'+'+e.n,1,GOLD);break;
   case'dare':shower(e.x,e.y+1,e.n);thump(.4);for(let i=0;i<4;i++)tone(440*2**(i*4/12),880*2**(i*4/12),.35,'triangle',.08,i*.06);break;
   case'spear':if(Math.random()<.5)tone(e.hard?520:340,180,.08,'square',.05);spray(e.o.x,e.o.y+1.2,2,'#a08a5e',6,.09,S.vx*.3);break;
   case'hurt':sore=1;shake=Math.max(shake,.45);spray(S.x,S.y+.9,8,'#9c3322',9,.12,-3);tone(150,60,.25,'sawtooth',.09);break;
   case'land':case'thud':chatter=.6;spray(e.x,e.y,5,'#a79b86',5,.13);tone(110,55,.12,'sine',.16);break;
   case'smash':spray(e.x,e.y+1,14,'#a2937a',11,.3);shake=Math.max(shake,.22);thump(.18);break;
-  case'tomb':shake=.8;freeze=.05;thump(.4);spray(e.o.x,S.h(e.o.x)+1,40,'#a2937a',15,.34);pop(e.o.x,S.h(e.o.x)+5,'Tomb cracked',1,GOLD);break;
+  case'tomb':shake=.8;thump(.4);spray(e.o.x,S.h(e.o.x)+1,40,'#a2937a',15,.34);pop(e.o.x,S.h(e.o.x)+5,'Tomb cracked',1,GOLD);break;
   case'shut':shake=.4;thump(.3);tone(180,120,.2,'square',.08);teach('tomb','The tomb held','Hit it faster to crack it',2.4);break;
   case'thief':tone(300,520,.25,'sawtooth',.07);teach('thief','Eurynomos ate their coins','Run him down and they come back out',2.6);break;
-  case'flat':shake=.6;freeze=.06;thump(.45);pop(e.o.x,e.o.y+5,'Caught',1,GOLD);drops.push({x:e.o.x+.8,y:e.o.y+2,vx:S.vx*.75,vy:13,a:0,s:-11,t:3});break;
-  case'again':shake=Math.max(shake,.45);freeze=.03;thump(.3);pop(e.o.x,e.o.y+4,e.o.hits>2?'Once more':'Again',1,GOLD);spray(e.o.x,e.o.y+1,10,'#6b4a37',10,.2);break;
+  case'flat':shake=.6;thump(.45);pop(e.o.x,e.o.y+5,'Caught',1,GOLD);drops.push({x:e.o.x+.8,y:e.o.y+2,vx:S.vx*.75,vy:13,a:0,s:-11,t:3});break;
+  case'again':shake=Math.max(shake,.45);thump(.3);pop(e.o.x,e.o.y+4,e.o.hits>2?'Once more':'Again',1,GOLD);spray(e.o.x,e.o.y+1,10,'#6b4a37',10,.2);break;
   case'bounce':spray(e.o.x,e.o.y+.2,7,'#a79b86',6,.16,e.o.vx*.3);break;
   case'bowl':shake=Math.max(shake,.2);thump(.15);spray(e.o.x,e.o.y+1,8,'#8d7a5c',8,.18);break;
   case'fright':drops.push({x:e.o.x+.8,y:e.o.y+2.4,vx:9,vy:10,a:0,s:9,t:3});tone(420,300,.3,'sawtooth',.06);pop(e.o.x,e.o.y+5,'He dropped half',1);break;
   case'boss':say('boss_'+(e.o.kind||(e.o.giant?'giant':'glutton')),BOSS_SAY[e.o.kind]||(e.o.giant?'Strike the bare heel':'Dive onto him'));tone(110,60,.7,'sawtooth',.1);shake=.3;break;
-  case'gut':shake=.75;freeze=.07;thump(.5);spray(e.o.x,e.o.y+2*e.o.s,18,'#6b4a37',13,.22);pop(e.o.x,e.o.y+3*e.o.s+1,e.o.hp>e.o.max*.5?'Cough it up':'Again',1,GOLD);break;
-  case'bossdown':if(e.o.kind){shake=1;freeze=.14;flash=.9;thump(.6);spray(e.o.x,Math.max(4,e.o.y),70,GOLD,18,.16);pop(e.o.x,Math.max(11,e.o.y+5),e.o.name+' falls',2,GOLD);break}if(e.o.giant){shake=1;freeze=.14;flash=.9;thump(.6);spray(e.o.x,2,60,GOLD,18,.16);pop(e.o.x,9,'Achilles falls',2,GOLD);break}shake=1;freeze=.12;flash=.9;thump(.6);spray(e.o.x,e.o.y+3,50,GOLD,16,.16);pop(e.o.x,e.o.y+6,'Emptied',2,GOLD);drops.push({x:e.o.x+.8,y:e.o.y+3,vx:S.vx*.75,vy:15,a:0,s:-11,t:3});break;
-  case'heel':shake=.7;freeze=.07;thump(.5);spray(e.o.heel.x,e.o.heel.y+.5,22,'#cfdcc4',13,.16);pop(e.o.heel.x,5,'The heel',1,GOLD);break;
+  case'gut':shake=.75;freeze=.04;thump(.5);spray(e.o.x,e.o.y+2*e.o.s,18,'#6b4a37',13,.22);pop(e.o.x,e.o.y+3*e.o.s+1,e.o.hp>e.o.max*.5?'Cough it up':'Again',1,GOLD);break;
+  case'bossdown':if(e.o.kind){shake=1;freeze=.1;flash=.9;thump(.6);spray(e.o.x,Math.max(4,e.o.y),70,GOLD,18,.16);pop(e.o.x,Math.max(11,e.o.y+5),e.o.name+' falls',2,GOLD);break}if(e.o.giant){shake=1;freeze=.1;flash=.9;thump(.6);spray(e.o.x,2,60,GOLD,18,.16);pop(e.o.x,9,'Achilles falls',2,GOLD);break}shake=1;freeze=.1;flash=.9;thump(.6);spray(e.o.x,e.o.y+3,50,GOLD,16,.16);pop(e.o.x,e.o.y+6,'Emptied',2,GOLD);drops.push({x:e.o.x+.8,y:e.o.y+3,vx:S.vx*.75,vy:15,a:0,s:-11,t:3});break;
+  case'heel':shake=.7;freeze=.04;thump(.5);spray(e.o.heel.x,e.o.heel.y+.5,22,'#cfdcc4',13,.16);pop(e.o.heel.x,5,'The heel',1,GOLD);break;
   case'clang':shake=.25;tone(1250,1180,.35,'triangle',.1);tone(1870,1800,.3,'sine',.07);spray(S.x+1,S.y+1,9,PAPER,10,.08);teach('clang','Bronze','Wait for a heel to leave the water',2.4);break;
   case'aim':teach('aim','He is aiming where you will land','Dive early and come down short',2.8);break;
   case'stuck':if(e.help){globalThis.RBSlowFor?.(1000,.4);globalThis.RBSay?.('Strike the bare heel',{hold:1})}shake=.4;thump(.3);spray(e.o.spear?.x??S.x,0,30,'#cfdcc4',13,.16);teach('stuck','The spear is stuck','His heel is bare',2.4);break;
@@ -2345,7 +2382,7 @@ function event(e){if(e.type=='chunk'){const o=e.o,q=o.heel||(o.kind=='minos'?o.R
   case'away':tone(260,120,.4,'sawtooth',.05);if(e.o.max)globalThis.RBSay?.(e.o.kind=='hydra'||e.o.kind=='fury'?'She got away':'He got away',{hold:1});break;
   case'phase':flash=.35;shake=Math.max(shake,.5);thump(.3);tone(110,55,.6,'sawtooth',.09);break;
   case'dreams':shake=.2;tone(900,200,.6,'sawtooth',.05);for(let i=0;i<30;i++)moth(e.o.x+(Math.random()-.5)*10,S.h(e.o.x)+6+Math.random()*7,18+Math.random()*26,(Math.random()-.3)*11);teach('elm','The elm of false dreams','One trail is a lie. False coins have wings',3);break;
-  case'ruin':shower(e.x,e.y+e.hy,e.n);chatter=.6;freeze=Math.max(freeze,e.fast?.045:.02);shake=Math.max(shake,e.fast?.6:.35);thump(e.fast?.45:.25);spray(e.x,e.y+e.hy,e.fast?16:8,'#b9ad98',12,.2,e.vx*.5);if(false)flash=.35;break;
+  case'ruin':shower(e.x,e.y+e.hy,e.n);chatter=.6;shake=Math.max(shake,e.fast?.6:.35);thump(e.fast?.45:.25);spray(e.x,e.y+e.hy,e.fast?16:8,'#b9ad98',12,.2,e.vx*.5);if(false)flash=.35;break;
   case'rubble':shake=Math.max(shake,Math.min(.22,e.s*.07));spray(e.x,e.y+.2,3,'#a79b86',5,.16,0);break;
   case'loft':tone(420*2**(Math.min(e.k,12)/12),440*2**(Math.min(e.k,12)/12),.14,'sine',.06);break;
   case'airpay':{shower(S.x,S.y+1,e.n);tone(660,1320,.3,'triangle',.12);if(e.how==2)tone(990,1980,.4,'triangle',.09,.07);break}
@@ -2361,7 +2398,7 @@ function event(e){if(e.type=='chunk'){const o=e.o,q=o.heel||(o.kind=='minos'?o.R
   case'fare':pop(S.x,S.y+4,(e.k>1?e.k+' fares':'1 fare')+' +'+e.n,1,GOLD);fly(S.x,S.y,e.k*3);tone(440,880,.5,'sine',.14);tone(660,1320,.6,'sine',.08);break;
   case'lost':spray(S.x-1,0,10,'#cfdcc4',10,.13);pop(S.x-1,2,'Lost one',0,'#d98d72');break;
   case'hand':shake=.4;tone(160,70,.25,'sawtooth',.12);pop(e.o.x,3,'\u2212'+e.n,1,'#d98d72');teach('hand','The drowned take what is low','Take their coins from above',2.6);break;
-  case'wreck':shake=.5;freeze=.04;thump(.3);spray(e.o.x,.8,30,WOOD,14,.32);break;
+  case'wreck':shake=.5;thump(.3);spray(e.o.x,.8,30,WOOD,14,.32);break;
   case'swear':flash=.6;tone(160,320,.9,'sine',.16);tone(240,480,.9,'sine',.1);plate('Sworn on the Styx','Cross without sinking and it pays double',2.8);break;
   case'kept':flash=.8;pop(S.x,S.y+6,'Oath kept +'+e.n,2,GOLD);fly(S.x,S.y+3,14);for(let i=0;i<5;i++)tone(392*2**(i*3/12),784*2**(i*3/12),.4,'triangle',.08,i*.06);break;
   case'teach':onTeach?.(e);break;
@@ -2378,8 +2415,8 @@ function update(dt){
   clock+=dt;RBFeel.frame(dt,S);RBSound.frame(S,{hold});
   if(nextUp&&S.x>gone){load(base_,nextUp);nextUp=null}
   chatter-=dt;shake*=Math.exp(-dt*6);flash*=Math.exp(-dt*3);ripple*=Math.exp(-dt*4);
-  let real=dt;if(freeze>0){freeze-=dt;dt=0}else dt*=window.RBSlow?.()??1;
-  acc+=dt;while(acc>=DT){acc-=DT;prev=cur;S.step(S.over?false:hold);if(kit&&!(S.forget>0))kit.step(S,hold,S.getTargets());else if(kit)kit.events.length=0;document.body.classList.toggle('forgot',S.forget>0);cur=snapS();tap&&tap(S.events,S);for(const e of S.events){event(e);RBSound.event(e,S);RBFeel.event(e,S)}if(kit)for(const e of kit.events){RBSound.power(e);RBFeel.power(e,S)}}shake=RBFeel.takeShake(shake);freeze=RBFeel.takeFreeze(freeze);
+  let real=dt;{const to=freeze>0?(view.firm>performance.now()?.12:.35):window.RBSlow?.()??1;if(freeze>0)freeze-=dt;dt*=RBTime(view,to,dt)}
+  acc+=dt;while(acc>=DT){acc-=DT;prev=cur;S.step(S.over?false:hold);if(kit&&!(S.forget>0))kit.step(S,hold,S.getTargets());else if(kit)kit.events.length=0;document.body.classList.toggle('forgot',S.forget>0);cur=snapS();tap&&tap(S.events,S);for(const e of S.events){event(e);RBSound.event(e,S);RBFeel.event(e,S);if(e.clean||e.type=='bossdown'||e.type=='win')window.RBClean=1}if(kit)for(const e of kit.events){RBSound.power(e);RBFeel.power(e,S)}}shake=RBFeel.takeShake(shake);{const z=RBFeel.takeFreeze(freeze);freeze=z>freeze?window.RBClean?(view.firm=performance.now()+110,Math.min(.07,z)):freeze:z;window.RBClean=0};
   rot+=S.speed*dt/.85;
   for(const b of bats){b.t-=dt;b.vx+=Math.sin(clock*3+b.p*5)*14*dt;b.vy+=(Math.cos(clock*2.3+b.p*7)*16+3)*dt;b.vy*=1-dt*.8;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y<S.h(b.x)+1.5)b.vy=Math.abs(b.vy)+3}bats=bats.filter(b=>b.t>0);
   for(const p of parts){p.t-=dt;p.vy-=22*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.s*dt}parts=parts.filter(p=>p.t>0);
@@ -2393,7 +2430,7 @@ function update(dt){
   const f=acc/DT,R=view.R=W<HT?1.2:.95;view.x=mix(prev.x,cur.x,f);view.y=mix(prev.y,cur.y,f);
   if(!path.length||Math.hypot(view.x-path[path.length-1].x,view.y-path[path.length-1].y)>.3)path.push({x:view.x,y:view.y+.9});if(path.length>90)path.shift();last_=S.pot||0;
   const h=S.h(view.x),near=Math.max(0,1-Math.max(0,view.y-h)/1.2),an=Math.atan(S.slope(view.x))*near,q=1-Math.exp(-dt*16);off[0]+=(-Math.sin(an)*R-off[0])*q;off[1]+=(Math.cos(an)*R-off[1])*q;
-  const asp=W>1&&HT>1?W/HT:2,w=Math.max(asp<1?36:31,22*asp)+S.speed*.26,v0=w/asp,base=asp<1?.2:.2;if(asp<1)view.R=1.2;
+  const asp=W>1&&HT>1?W/HT:2,w=Math.max(asp<1?36:31,22*asp)+(view.pace=(view.pace??S.speed)+(S.speed-(view.pace??S.speed))*(1-Math.exp(-dt*1.4)))*.26,v0=w/asp,base=asp<1?.2:.2;if(asp<1)view.R=1.2;
   const v=Math.min(v0*(asp<1?1.7:2.5),Math.max(v0,(view.y+6)/(1-base))),ax=asp<1?.14:.24;
   const low=S.boss&&S.boss.kind=='orion'&&S.boss.st!='wait'&&Math.abs(S.boss.x-view.x)<w?S.h(S.boss.x)-1.2:null,fitLow=low==null?0:Math.min(v0*2.1,(view.y+1+Math.max(0,S.vy)*.15-low)/.72);
   if(!cam)cam={v,ax,b:Math.max(-base*v,view.y+v*.24-v)};
@@ -2401,8 +2438,9 @@ function update(dt){
   const B=S.boss,tall=B&&B.st!='wait'&&Math.abs(B.x-view.x)<34?B.kind=='minos'&&B.Rr?B.Rr.y+6.6:B.kind=='fury'?B.y+3.4:B.kind=='orion'?S.h(B.x)+8.5:null:null,room=HT<520?.68:.84,up=tall==null?-99:Math.min(tall-room*cam.v,view.y+.9-.12*cam.v);
   view.lift=(view.lift||0)+(Math.max(0,up-(Math.max(-base*cam.v,view.y+.9+cam.v*.27-cam.v)))-(view.lift||0))*(1-Math.exp(-dt*3));
   // the view opens as the stone gathers speed, over about a second, so it never pumps
-  cam.v/=view.wide||1;{const to=Math.max(fitLow,v*(B?.kind=='minos'?1.22:1));cam.v+=(to-cam.v)*(1-Math.exp(-dt*(fitLow>cam.v?8:2.6)))};{const q=Math.max(0,Math.min(1,(S.speed-19)/16));view.wide=(view.wide||1)+(1+.14*q*q*(3-2*q)-(view.wide||1))*(1-Math.exp(-dt*1.2));cam.v*=view.wide}cam.b+=(Math.max(-base*cam.v,view.y+.9+cam.v*.27-cam.v+Math.max(0,S.vy)*.15)+view.lift-cam.b)*(1-Math.exp(-dt*7));cam.b=Math.max(cam.b,view.y+.9+cam.v*.24-cam.v);if(level==4)cam.b=Math.min(cam.b,view.y-.6); // leads a fast rise, and never lets the stone into the top quarter
-  cam.x=view.x-cam.v*asp*cam.ax;
+  {const e=Math.max(0,Math.min(1,(S.speed-19)/16));view.wide=(view.wide||1)+(1+.12*e*e*(3-2*e)-(view.wide||1))*(1-Math.exp(-dt*1))}
+  RBCamera(cam,{y:view.y,vy:S.vy,ground:S.ground,v0,base,top:.24,most:asp<1?1.5:1.6,least:fitLow,rush:fitLow>cam.v,more:(B?.kind=='minos'?1.22:1)*view.wide,lift:view.lift,under:level==4?view.y-.6:null},dt);
+  cam.x=camSide(cam,view.x,dt)-cam.v*asp*cam.ax;
 }
 // ---- drawing ----
 function sprite(n,fr,x,y,s=1,r=0){const m=META[n],z=k/m.ppm*s;c.save();c.translate(X(x),Y(y));if(r)c.rotate(r);c.drawImage(img[n],(fr%m.n)*m.w,0,m.w,m.h,-m.px*m.w*z,-(1-m.py)*m.h*z,m.w*z,m.h*z);c.restore()}
@@ -2545,7 +2583,7 @@ function hydraArt(o){const Z=S.tall||1;const sink=o.st=='die'?o.t*o.t*3:0,low=o.
     q._f=null;
     if(q.st=='bud'&&q._s){if(t<.5)cell('hydra_split',11,bx,-t*20,{s:sz});else q._s=0}
     if(q.st=='rise'||q.st=='bud'){cell('hydra_rise',Math.min(7,t/(q.st=='bud'?.7:.6)*8),bx,0,{s:sz*(q.st=='bud'?.6+t*.55:1)});q._h=null;continue}
-    const n=q.st=='sway'?'hydra_sway':'hydra_snap',f=q.st=='sway'?q.ph*5:q.st=='rear'?Math.max(0,Math.min(6,t/HYDRA.rear*6)):q.st=='low'?Math.min(6,t/HYDRA.low*6):q.st=='sweep'?8:q.st=='snap'?6+Math.min(2,t/HYDRA.snap*2):9+Math.min(4,t/.45*4),tx=q.x-bx,ty=Math.max(.6,q.y+low*8),[r,z]=fit(between(n,f),tx,ty);
+    const n=q.st=='sway'?'hydra_sway':'hydra_snap',f=q.st=='sway'?q.ph*5:q.st=='rear'?Math.max(0,Math.min(6,t/HYDRA.rear*6)):q.st=='low'?Math.min(6,t/HYDRA.low*6):q.st=='sweep'?8:q.st=='snap'?6+Math.min(2,t/HYDRA.snap*2):9+Math.min(4,t/.45*4),tx=q.x-bx,ty=Math.max(.6,q.y+low*8),[r,z]=fit(ATLAS[n].pts[Math.floor(f)%ATLAS[n].pts.length],tx,ty);
     q._h=[tx,ty];cell(n,f,bx,dn,{s:z,r})}
   c.restore()}
 function hydra(o){if(o.st=='wait'||o.st=='gone')return;if(ATLAS.hydra_sway)return hydraArt(o);const sink=o.st=='die'?o.t*o.t*3:0;
@@ -2567,16 +2605,16 @@ function hydra(o){if(o.st=='wait'||o.st=='gone')return;if(ATLAS.hydra_sway)retur
 // The boulder alight: flames streaming back along the way it came
 function alight(x,y,R){if(!(S.burn>0))return;const im=img.fight_fire;if(!im?.width)return;const w=im.width/8,f=Math.floor(clock*14)%8,a=Math.atan2(S.vy,S.vx),z=R*k*2.45/im.height*1.25,lo=S.burn<1.3?.35+.65*(Math.sin(clock*26)>0):1;c.save();c.globalCompositeOperation='screen';const g=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),R*k*5);g.addColorStop(0,'rgba(250,150,60,.6)');g.addColorStop(1,'rgba(250,120,40,0)');c.globalAlpha=lo;c.fillStyle=g;c.beginPath();c.arc(X(x),Y(y),R*k*5,0,7);c.fill();c.restore();c.save();c.globalAlpha=lo;c.translate(X(x),Y(y));c.rotate(-a);c.drawImage(im,f*w,0,w,im.height,-w*z*.66,-im.height*z/2,w*z,im.height*z);c.restore()}
 const DEEP_EVENTS={
-  ignite(e){shake=.55;freeze=.03;thump(.35);spray(e.x,.2,34,EMBER,15,.2);spray(e.x,.2,14,HOTC,17,.12);pop(e.x,2,e.n>1?'Alight \u00d7'+e.n:'Alight',e.n>2?1:0,GOLD);learned.plunge=1;if(S.boss?.kind=='hydra')say('hydra_lit','Let go, then dive onto a head')},
+  ignite(e){shake=.55;thump(.35);spray(e.x,.2,34,EMBER,15,.2);spray(e.x,.2,14,HOTC,17,.12);pop(e.x,2,e.n>1?'Alight \u00d7'+e.n:'Alight',e.n>2?1:0,GOLD);learned.plunge=1;if(S.boss?.kind=='hydra')say('hydra_lit','Let go, then dive onto a head')},
   cooled(){spray(S.x,S.y,8,'#8a6f60',5,.12)},spent(){},
   lift(e){tone(180,520,.35,'sine',.1);spray(e.o.x,S.y,10,EMBER,9,.1);learned.vent=1},
   herd(){plate('The cattle of Hades','Come down on their backs and run along the herd',3);shake=.3},
-  back(e){shake=Math.max(shake,.25);freeze=.02;thump(.22);spray(e.o.x,e.o.y+2.4,8,'#8d7a5c',8,.14);if(e.lead)pop(e.o.x,e.o.y+5,'Gilded horns',1,GOLD);else if(e.n>1)pop(e.o.x,e.o.y+4.5,'\u00d7'+e.n,e.n>2?1:0,GOLD)},
+  back(e){shake=Math.max(shake,.25);thump(.22);spray(e.o.x,e.o.y+2.4,8,'#8d7a5c',8,.14);if(e.lead)pop(e.o.x,e.o.y+5,'Gilded horns',1,GOLD);else if(e.n>1)pop(e.o.x,e.o.y+4.5,'\u00d7'+e.n,e.n>2?1:0,GOLD)},
   shove(e){shake=.25;thump(.18);spray(e.o.x-1,e.o.y+1,6,'#a79b86',6,.16)},
   rear(e){tone(240,140,.45,'sawtooth',.07);teach('rear','A head draws back','Be somewhere else, or be on fire',2.4)},
   snapjaw(){},mow(){tone(160,90,.4,'sawtooth',.07)},snuffed(e){shake=.45;thump(.3);spray(S.x,S.y+1,12,'#8a6f60',8,.14)},bitten(e){shake=.7;thump(.4);pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72')},
-  sear(e){shake=.85;freeze=.08;flash=.4;thump(.55);spray(e.o.x,e.o.y,34,EMBER,15,.2);pop(e.o.x,e.o.y+3,'Seared shut',1,GOLD)},
-  crush(e){shake=.45;freeze=.03;thump(.3);spray(e.o.x,e.o.y,16,'#5d6b4a',11,.18);teach('crush','It will grow back as two','Dive into the fire first, then strike',3)},
+  sear(e){shake=.85;freeze=.04;flash=.4;thump(.55);spray(e.o.x,e.o.y,34,EMBER,15,.2);pop(e.o.x,e.o.y+3,'Seared shut',1,GOLD)},
+  crush(e){shake=.45;thump(.3);spray(e.o.x,e.o.y,16,'#5d6b4a',11,.18);teach('crush','It will grow back as two','Dive into the fire first, then strike',3)},
   regrow(e){tone(120,300,.4,'sawtooth',.08);spray(e.o.x,1,14,'#5d6b4a',9,.14);pop(e.o.x,5,'Two heads',0,'#d98d72')},
   dive(){tone(200,70,.6,'sawtooth',.08)},surface2(e){shake=.5;spray(e.o.x,.2,30,EMBER,14,.2)}};
 // ---- Tartarus ----
@@ -2646,13 +2684,13 @@ Object.assign(DEEP_EVENTS,{
   sling(e){shake=Math.max(shake,.12);pop(S.x,S.y+2,e.n>1?'Clean swing \u00d7'+e.n:'Clean swing',e.n>2?1:0,GOLD);learned.sling=1},drop(){},
   slip(){teach('slip','Your grip slipped','Let go on the way up',2.2)},wheel(){plateOnce('wheel','Ixion\u2019s wheel','Hold on for coins. Let go as you come up',2.8);shake=.3},turn(e){spray(S.x,S.y+1,5,GOLD,8,.09)},
   jar(e){shake=.2;thump(.18);spray(e.o.x,e.o.y+1.4,18,'#a5683e',11,.24);spray(e.o.x,e.o.y+1.4,12,'#b9d3c8',9,.12)},
-  bird(e){shake=.25;freeze=.02;thump(.2);spray(e.o.x,e.o.y,14,'#4a3b40',9,.2)},
+  bird(e){shake=.25;thump(.2);spray(e.o.x,e.o.y,14,'#4a3b40',9,.2)},
   thrown(e){shake=.8;thump(.45);hundred.push({x:S.x,t:clock});if(e.n)pop(S.x,-2,'\u2212'+e.n,1,'#d98d72');plateOnce('pit','The Hundred-Handed keep this pit','They throw back whatever falls in',2.6)},
   heat(e){teach('heat','She lit the chain','Swing off it fast',2.4);spray(e.o.x,e.o.y-8,14,EMBER,8,.16,0)},scald(e){shake=.6;pop(S.x,S.y+3,'Too hot',1,'#d98d72')},
   tell(e){tone(500,900,.5,'sawtooth',.06);teach('tell','She is about to stoop','Be off the chain when she comes',2.4)},stoop(){tone(900,200,.5,'sawtooth',.07)},
   struck(){},torn(e){shake=.8;thump(.45);pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72')},
   light(){tone(300,700,.5,'sawtooth',.05)},brand(){tone(700,260,.5,'sawtooth',.06)},scorched(e){shake=.6;thump(.35);spray(S.x,S.y+1,14,EMBER,11,.16);if(e.n)pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72')},ride(e){shower(e.x,e.y+1,e.n);flash=.5;shake=.5;thump(.4)},
-  maul(e){shake=.75;freeze=.07;thump(.5);spray(e.o.x,e.o.y,26,'#352838',13,.2);spray(e.o.x,e.o.y,12,EMBER,13,.14);pop(e.o.x,e.o.y+3,e.k==1?'Off a clean swing':'Struck',1,GOLD)}});
+  maul(e){shake=.75;freeze=.04;thump(.5);spray(e.o.x,e.o.y,26,'#352838',13,.2);spray(e.o.x,e.o.y,12,EMBER,13,.14);pop(e.o.x,e.o.y+3,e.k==1?'Off a clean swing':'Struck',1,GOLD)}});
 const plateOnce=(id,a,b,t)=>teach(id,a,b,t);
 
 // ---- the Asphodel Meadows ----
@@ -2698,10 +2736,10 @@ Object.assign(DEEP_EVENTS,{
   flow(){tone(300,900,.5,'sine',.07);teach('flow','The meadow is shedding gold','It lasts as long as your speed',2.6)},
   shade(e){spray(e.o.x,e.o.y+2,3,'#dcdcc8',7,.12)},
   flush(e){plateOnce('deer','A stag Orion never caught','Outrun it',2.4)},
-  stag(e){shake=.6;freeze=.06;thump(.42);pop(e.o.x,e.o.y+5,'Caught +'+e.n,1,GOLD);spray(e.o.x,e.o.y+1.5,16,'#cfcab0',11,.18)},
-  drive(){},skid(e){spray(e.o.x,e.o.y+.2,8,'#cfcab0',6,.16,0)},stampede(e){shake=.45;thump(.35);tone(90,60,.8,'sawtooth',.08)},gored(e){shake=.7;thump(.45);spray(S.x+1,S.y+1,12,'#a79b86',9,.18)},shot(e){shake=.5;freeze=.04;thump(.36);spray(e.o.x,e.o.y+1.5,14,'#cfcab0',11,.18)},
+  stag(e){shake=.6;thump(.42);pop(e.o.x,e.o.y+5,'Caught +'+e.n,1,GOLD);spray(e.o.x,e.o.y+1.5,16,'#cfcab0',11,.18)},
+  drive(){},skid(e){spray(e.o.x,e.o.y+.2,8,'#cfcab0',6,.16,0)},stampede(e){shake=.45;thump(.35);tone(90,60,.8,'sawtooth',.08)},gored(e){shake=.7;thump(.45);spray(S.x+1,S.y+1,12,'#a79b86',9,.18)},shot(e){shake=.5;thump(.36);spray(e.o.x,e.o.y+1.5,14,'#cfcab0',11,.18)},
   short(e){shake=.2;thump(.18);teach('short','It fell short','Dive onto it, or hit it at full speed',2.4)},
-  quarry(e){shake=.75;freeze=.06;thump(.5);spray(e.at.x,e.at.y,28,'#cfcab0',14,.2);pop(e.o.x,e.o.y+11,S.club?'Unarmed':'Hit',1,GOLD)},
+  quarry(e){shake=.75;freeze=.04;thump(.5);spray(e.at.x,e.at.y,28,'#cfcab0',14,.2);pop(e.o.x,e.o.y+11,S.club?'Unarmed':'Hit',1,GOLD)},
   wind(e){tone(200,420,.6,'sawtooth',.06);teach('wind','He throws his club','Be in the air when it comes back',2.6)},
   club(){},clubland(e){shake=.35;thump(.28);spray(e.o.x,e.o.y,14,'#a79b86',9,.2,0)},
   clubbed(e){shake=.75;thump(.45);pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72')}});
@@ -2751,7 +2789,7 @@ function minosArt(o){if(o.st=='gone'||!o.L)return;const a=o.tilt,Z=S.tall||1,A=J
     inked(()=>c.ellipse(-.1,4.3,.55,.7,0,0,7),'#a9977c','#efe0bd',.07);inked(()=>{c.moveTo(-.65,4.1);c.quadraticCurveTo(-.6,2.6,-.2,2.2);c.quadraticCurveTo(.3,2.7,.4,4);c.quadraticCurveTo(-.1,3.7,-.65,4.1)},'#cfc6b2','#fff',.05);poly([-.65,4.75,-.75,5.5,-.35,5.05,-.05,5.6,.2,5.05,.6,5.45,.45,4.7],GOLD,.07);c.fillStyle=INK;c.fillRect(-.5,4.35,.2,.09);
     c.save();c.translate(-1.35+sh,2.2);c.rotate(st=='shake'?.9:.15);inked(()=>{c.moveTo(-.45,.9);c.lineTo(.45,.9);c.quadraticCurveTo(.95,.1,.3,-.7);c.lineTo(-.3,-.7);c.quadraticCurveTo(-.95,.1,-.45,.9)},'#6e3d28','#e0a071',.07);c.restore()});c.restore()}
 Object.assign(DEEP_EVENTS,{
-  door(e){shake=.45+.1*e.n;freeze=.03;thump(.42);spray(e.o.x+1,e.o.y+3,18,'#8a6a34',13,.24);pop(e.o.x+2,e.o.y+9,'\u00d7'+e.n,e.n>2?1:0,GOLD)},
+  door(e){shake=.45+.1*e.n;thump(.42);spray(e.o.x+1,e.o.y+3,18,'#8a6a34',13,.24);pop(e.o.x+2,e.o.y+9,'\u00d7'+e.n,e.n>2?1:0,GOLD)},
   hall(e){flash=.5;pop(S.x+3,S.y+7,'Every door +'+e.n,1,GOLD);fly(S.x,S.y+3,8)},
   slammed(e){thump(.3);tone(90,50,.3,'square',.06);shake=Math.max(shake,.18);spray(e.o.x,e.o.y+.2,8,'#8a6a34',5,.18,0)},
   bowl(e){thump(.22);shake=Math.max(shake,.16);tone(320+e.n*70,180,.14,'triangle',.05);if(e.n>1)pop(e.o.x,e.o.y+3,'\u00d7'+e.n,0,GOLD)},
@@ -2760,7 +2798,7 @@ Object.assign(DEEP_EVENTS,{
   shake(e){tone(180,260,.6,'square',.05);teach('shake','He shakes the urn','White lots pay. Fly over the black',2.8)},lots(e){thump(.2)},
   lift2(){tone(140,320,.9,'square',.05)},slam(e){shake=.8;thump(.55);spray(e.x,S.h(e.x)+.4,24,'#8d7a8c',12,.24,0)},quaked(e){shake=.7;thump(.45)},
   white(e){pop(S.x,S.y+4,'Innocent +'+e.n,1,'#efe6cc');fly(S.x,S.y,4)},black(e){shake=.7;thump(.4);pop(S.x,S.y+4,'Guilty \u2212'+e.n,1,'#d98d72')},
-  weigh(e){shake=.6+Math.min(.4,e.f*.012);freeze=.06;thump(.5);spray(e.x,e.o.L.y+.5,24,GOLD,13,.15);pop(e.o.Rr.x,e.o.Rr.y+7,e.f>24?'Heavy as sin':e.f>14?'Weighed':'Too light',1,GOLD)}});
+  weigh(e){shake=.6+Math.min(.4,e.f*.012);freeze=.04;thump(.5);spray(e.x,e.o.L.y+.5,24,GOLD,13,.15);pop(e.o.Rr.x,e.o.Rr.y+7,e.f>24?'Heavy as sin':e.f>14?'Weighed':'Too light',1,GOLD)}});
 
 // ---- one sign for every blow, the same as in the big fights. Red scratches are where it lands, deeper as it comes; the rough edge is the side to stay on. Gold corners are what to hit. ----
 const RED_='#e8583c';
@@ -2811,13 +2849,13 @@ function flowers(){offerings()}
 let far=0,gpat={},view2=null,bossBar=1;
 let cv_=null;
 // which biome a place belongs to, and how far the look has changed there
-const at=x=>{let n=S.joins.length?S.joins[0].from:level;for(const J of S.joins)if(J.to&&x>(J.x0+J.x1)/2)n=J.to;return n},fadeAt=(J,x)=>Math.max(0,Math.min(1,(x-J.x0-4)/(J.x1-J.x0-12)));
+const at=x=>{let n=S.joins.length?S.joins[0].from:level;for(const J of S.joins)if(J.to&&(J.gone||x>(J.x0+J.x1)/2))n=J.to;return n},fadeAt=(J,x)=>Math.max(0,Math.min(1,(x-J.x0-4)/(J.x1-J.x0-12)));
 function back(n){RBBackdrop(c,W,HT,D,n,g=>Scenery.back(g,W,HT,{place:PLACE_OF(n),x:cam.x,lift:S.lift??(cam.b+.2*cam.v)/cam.v,t:clock,bx:X(view.x),by:Y(view.y)}),(()=>{let y=0;for(let x=-9;x<=W+12;x+=12)y=Math.max(y,Y(S.h(cam.x+x/k)));return y+24})())}
 function draw(){
   if(!(W>1&&HT>1))return; // a hidden panel has no size: nothing to draw, and the loops below would never end
-  c.setTransform(D,0,0,D,0,0);const L=LOOK[level];c.fillStyle=L.sky;c.fillRect(0,0,W,HT);if(!S.shown&&!here()){RBWait();return}if(!cam)return;S.shown=true;
+  c.setTransform(D,0,0,D,0,0);const L=LOOK[level];c.fillStyle=S.shown?L.sky:'#1f1412';c.fillRect(0,0,W,HT);if(!S.shown&&!here()){RBWait();return}if(!cam)return;if(!S.shown)window.RBFirst?.();c.fillStyle=L.sky;c.fillRect(0,0,W,HT);S.shown=true;
   k=HT/cam.v;const[jx,jy]=RBFeel.sway(innerHeight);X=x=>(x-cam.x)*k+jx;Y=y=>HT-(y-cam.b)*k+jy;
-  const J=S.joins.find(J=>J.to&&cam.x+W/k>J.x0&&cam.x<J.x1+4),A=J?J.from:level,B=J?J.to:null,mid=J?fadeAt(J,view.x+W/k*.3):0;
+  const J=S.joins.find(J=>J.to&&!J.gone&&cam.x+W/k>J.x0&&cam.x<J.x1+4),A=J?J.from:level,B=J?J.to:null,mid=J?fadeAt(J,view.x+W/k*.3):0;
   back(A);if(mid>0){view2??=document.createElement('canvas');if(view2.width!=cv_.width||view2.height!=cv_.height){view2.width=cv_.width;view2.height=cv_.height}const main=c;c=view2.getContext('2d');c.setTransform(D,0,0,D,0,0);c.fillStyle=LOOK[B].sky;c.fillRect(0,0,W,HT);back(B);c=main;c.globalAlpha=mid;c.drawImage(view2,0,0,W,HT);c.globalAlpha=1}
   const vis=(x,p=14)=>x>cam.x-p&&x<cam.x+W/k+p;
   for(const o of S.elms)if(vis(o.x,20))elm(o);for(const o of S.vents||[])if(vis(o.x)&&o.wet)vent(o);for(const o of S.bosses)if(o.giant&&vis(o.x,12))boss_(o,giant);else if(o.kind=='hydra'&&vis(o.x,26))boss_(o,hydra);else if(o.kind=='minos'&&vis(o.x,20))scalePost(o);deepBack(vis);for(const o of S.hands)if(vis(o.x))drowned(o);
@@ -2839,7 +2877,7 @@ function draw(){
   // the crust: a strip bent along the hill, one slice at a time
   const strip=(ri,part)=>{if(ri?.width){const q=59.53,sw=24,zz=k/q,H=ri.height*zz;for(let x=-9;x<W+24;x+=sw){const wx=cam.x+(x-jx)/k,u=((wx*q)%ri.width+ri.width)%ri.width,w=sw/zz,y=Y(S.h(wx+sw/2/k))-38*zz,m=S.slope(wx+sw/2/k);const al=part?part(wx):1;if(al<=0||level==4&&Math.max(Math.abs(m),Math.abs(S.slope(wx)),Math.abs(S.slope(wx+sw/k)))>1.8)continue;c.save();c.globalAlpha=al;c.transform(1,-m,0,1,x+sw/2,y);for(let a=0,p=u;a<w-.01;){const n=Math.min(w-a,ri.width-p);c.drawImage(ri,p,38,n,ri.height-38,-sw/2+a*zz,38*zz,n*zz+.7,H-38*zz);a+=n;p=0}c.restore()}}};strip(img['rim_'+A]);if(J)strip(img['rim_'+B],x=>fadeAt(J,x));
   c.lineJoin='round';c.strokeStyle='#d8caa8';c.lineWidth=Math.max(3,.34*k);c.beginPath();hs.forEach((h,i)=>c.lineTo(gx(i),Y(h-.08)));c.stroke();c.strokeStyle=INK;c.lineWidth=Math.max(2,.15*k);c.beginPath();hs.forEach((h,i)=>c.lineTo(gx(i),Y(h)));c.stroke();
-  if(kit){kit.under=true;drawKit(c,kit,S,X,Y,k,clock,[]);kit.under=false}if(level<3)flowers();meadow();for(const o of S.vents||[])if(!o.wet&&vis(o.x))vent(o);for(const o of S.bulls||[])if(vis(o.x))bullArt(o);deepFront(vis);for(const o of S.strings)if(vis(o.x,12))stringArt(o);if(window.RBFeel)RBFeel.back({c,X,Y,k,W,H:HT,S,view});for(const o of S.ruins)if(o.q&&vis(o.x,o.hit?60:9))ruinArt(o);for(const o of S.graves)if(vis(o.x)){grave(o);if(o.tomb){if(!o.hit)rays(o.x,S.h(o.x)+1.6,2.2,GOLD,.45)}}
+  if(kit){kit.under=true;drawKit(c,kit,S,X,Y,k,clock,[]);kit.under=false}if(level<3)flowers();meadow();for(const o of S.vents||[])if(!o.wet&&vis(o.x))vent(o);for(const o of S.bulls||[])if(vis(o.x))bullArt(o);deepFront(vis);for(const o of S.strings)if(vis(o.x,12))stringArt(o);if(window.RBFeel&&!window.RBStill)RBFeel.back({c,X,Y,k,W,H:HT,S,view});for(const o of S.ruins)if(o.q&&vis(o.x,o.hit?60:9))ruinArt(o);for(const o of S.graves)if(vis(o.x)){grave(o);if(o.tomb){if(!o.hit)rays(o.x,S.h(o.x)+1.6,2.2,GOLD,.45)}}
   for(const o of S.plutus)if(vis(o.x))plutus(o);for(const o of S.thieves)if(vis(o.x))eurynomos(o);for(const o of S.bosses)if(!o.dead&&!o.giant&&!o.kind&&vis(o.x))boss_(o,glutton);for(const o of S.souls)if(o.st!='ride'&&vis(o.x))soul(o);for(const o of S.oaths)if(vis(o.x))oathJug(o);
   for(const o of S.spears)if(vis(o.x)&&o.t<3)spearArt(o);
   // coins
@@ -2866,7 +2904,7 @@ function draw(){
   if(kit&&typeof drawKitBoulder=='function')drawKitBoulder(c,kit,S,X(x),Y(y),R*k,rot,clock);
   for(const o of S.riders)soul(o);
   night();
-  RBFeel.draw({c,X,Y,k,W,H:HT,S,view});hud()}
+  if(!window.RBStill)RBFeel.draw({c,X,Y,k,W,H:HT,S,view});hud()}
 function layerMist(){const im=img.mist;if(!im?.width)return;const h=HT*.2,w=im.width/im.height*h;if(!(w>=1))return;let x=-(((cam.x*k*.9+clock*14)%w+w)%w);c.globalAlpha=level==2?.4:.28;const sn=v=>Math.round(v*D)/D;for(;x<W;x+=w)c.drawImage(im,sn(x),Y(.2)-h*.55,sn(x+w)-sn(x),h);c.globalAlpha=1}
 function text(s,x,y,size,col=PAPER,al='left',sc=1){c.font=`${size}px "IM Fell English SC","IM Fell English",Georgia,serif`;c.textAlign=al;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=size*.2;c.strokeStyle=INK;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 function box(x,y,w,h){c.fillStyle=PAPER;c.fillRect(x,y,w,h);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(x,y,w,h);c.lineWidth=1;c.strokeRect(x-4,y-4,w+8,h+8)}
@@ -2879,21 +2917,22 @@ function words(){if(hideStone)return;const sx=X(view.x),sy=Y(view.y+.9),R=1.5*k,
 const run_knows=()=>false;
 function hud(){
   words();
-  if(S.intro)return;{const q=RBGlass(X(view.x),Y(view.y+.9),1.1*k);c.globalAlpha=q}const Z=W>=1000&&HT>=640?1.35:1,x=(22+SAFE.l)/Z,y=((HT<520?14:22)+SAFE.t)/Z,b=view.bump||0,lk=LINK[level],M=S.momentum,real=Math.min(.1,Math.max(0,clock-(view.hudAt??clock)));view.hudAt=clock;
-  if(S.chain>0||S.mult>1||S.burn>0)view.chainT=1.2;else view.chainT=Math.max(0,(view.chainT||0)-real);
-  if(level>1||M<.8||kit&&run_knows())view.life=1;const chain=view.chainT>0,life=!!view.life,n0=Math.round(shown).toLocaleString('en-US'),need=Math.max(chain?190:0,62+n0.length*15.5,life?128:0);view.hw=(view.hw||need)+(need-(view.hw||need))*Math.min(1,real*12);const bw=view.hw,bh=life||chain?62:50;
+  const lvH=window.RBStill||level;
+  if(S.intro)return;{const q=RBGlass(X(view.x),Y(view.y+.9),1.1*k);c.globalAlpha=q}const Z=W>=1000&&HT>=640?1.35:1,x=(22+SAFE.l)/Z,y=((HT<520?14:22)+SAFE.t)/Z,b=view.bump||0,lk=LINK[lvH],M=S.momentum,real=Math.min(.1,Math.max(0,clock-(view.hudAt??clock)));view.hudAt=clock;
+  if(S.chain>0||S.mult>1||S.burn>0)view.chainT=1;
+  if(lvH>1||M<.8||kit&&run_knows())view.life=1;const chain=view.chainT>0,life=!!view.life,n0=Math.round(shown).toLocaleString('en-US'),need=Math.max(chain?190:0,62+n0.length*15.5,life?128:0);view.hw=(view.hw||need)+(need-(view.hw||need))*Math.min(1,real*12);const bw=view.hw,bh=life||chain?62:50;
   if(view.m0==null||M>view.m0)view.m0=M;else view.m0+=(M-view.m0)*Math.min(1,real*2.2);if((view.m1??M)-M>.03)view.hit=1;view.m1=M;view.hit=Math.max(0,(view.hit||0)-real*1.6);
   c.save();c.scale(Z,Z);c.fillStyle=PAPER;box(x,y,bw,bh);
   c.drawImage(img.drachma_spin_2x,0,0,128,128,x+6-b*3,y+6-b*3,38+b*6,38+b*6);const t=(s,x,y,z,al='left',col=INK)=>{c.font=`${z}px "IM Fell English SC",Georgia,serif`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)};
   t(n0,x+50,y+26,32+b*5);if(chain&&bw>170)t('\u00d7'+S.mult*(S.burn>0?BURN_PAY:1),x+180,y+26,S.burn>0?33:30,'right',S.burn>0?'#c4511f':S.mult>1?'#9c3322':'#8a7a62');
-  const top=S.mult>=MULT_MAX[level],n=top?lk:S.chain%lk;if(chain&&bw>170)for(let i=0;i<lk;i++){c.beginPath();c.arc(x+185-(lk-1-i)*12-5,y+49,4,0,7);c.fillStyle=i<n?'#9c3322':'transparent';c.fill();c.strokeStyle=INK;c.lineWidth=1.3;c.stroke()}
+  const top=S.mult>=MULT_MAX[lvH],n=top?lk:S.chain%lk;if(chain&&bw>170)for(let i=0;i<lk;i++){c.beginPath();c.arc(x+185-(lk-1-i)*12-5,y+49,4,0,7);c.fillStyle=i<n?'#9c3322':'transparent';c.fill();c.strokeStyle=INK;c.lineWidth=1.3;c.stroke()}
   const mw=chain?lk>4?84:lk>3?114:128:Math.round(bw-18);window.RBHud=[x*Z,y*Z,lk,mw,Z];if(life){c.fillStyle='#cbb88f';c.fillRect(x+9,y+44,mw,10);c.fillStyle='#e8583c';c.fillRect(x+9,y+44,mw*Math.max(0,view.m0),10);c.fillStyle=view.hit>0&&Math.floor(view.hit*9)%2?'#fff3d0':M<.3?'#b5361f':M<.6?'#b9822a':'#5d8437';c.fillRect(x+9,y+44,mw*Math.max(0,M),10);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(x+9,y+44,mw,10)}c.restore();
   for(const f of flies){if(f.t<0)continue;const u=f.t*f.t,px=mix(f.x,x+25,u)+f.b*Math.sin(f.t*3.14),py=mix(f.y,y+25,u);c.drawImage(img.drachma_spin_2x,(Math.floor(f.t*20)%12)*128,0,128,128,px-11,py-11,22,22)}
   c.globalAlpha=1;if(S.boss){const nar=W<700&&HT>W,w=nar?Math.min(360,W-40):Math.min(360,W*.42),x=nar?W/2-w/2:Math.max(W/2-w/2,232+SAFE.l),y=(nar?98:HT<520?14:30)+SAFE.t;{const B=S.boss,f=Math.max(0,B.hp/B.max),n=performance.now();if(bossBar<f){bossBar=f;B._f=f}if(B._f==null)B._f=f;if(B._f-f>.012)B._at=n;B._f=f;if(!(n-(B._at||0)<600))bossBar+=(f-bossBar)*.12}text(S.boss.name||(S.boss.giant?'Achilles':'Eurynomos'),x+w/2,y+4,27,PAPER,'center');c.fillStyle='rgba(31,20,18,.75)';c.fillRect(x,y+22,w,11);c.fillStyle='#f3d98c';c.fillRect(x,y+22,w*bossBar,11);c.fillStyle='#b0432e';c.fillRect(x,y+22,w*Math.max(0,S.boss.hp/S.boss.max),11);c.strokeStyle=PAPER;c.lineWidth=1.5;c.strokeRect(x,y+22,w,11)}else bossBar=1;
   if(S.oath){const s=S.oath.pot+' \u00d7'+OATH_PAY;text(s,W/2,W<640?122:46,34,PALE,'center')}
   c.globalAlpha=1;
   // how far to the end
-  let pa=-14,pb=S.endX;for(const J of S.joins||[]){if(J.x0<S.x)pa=J.x1;else{pb=J.x0;break}}const u0=Math.max(0,Math.min(1,(S.x-pa)/Math.max(1,pb-pa)));far=u0<far-.05||S.t<.5?u0:far+(u0-far)*.03;const u=far; // the way shrinks when a miniboss falls, so the bar slides there
+  let pa=-14,pb=S.endX;for(const J of S.joins||[]){if(J.x0<S.x-(window.RBStill?9:0))pa=J.x1;else{pb=J.x0;break}}const u0=Math.max(0,Math.min(1,(S.x-pa)/Math.max(1,pb-pa)));far=u0<far-.05||S.t<.5?u0:far+(u0-far)*.03;const u=far; // the way shrinks when a miniboss falls, so the bar slides there
   c.fillStyle='rgba(31,20,18,.6)';c.fillRect(0,HT-5,W,5);c.fillStyle=GOLD;c.fillRect(0,HT-5,W*u,5);
 }
 let onTeach=null;const welcome=()=>{}; // kept for the joined game's build
@@ -2917,8 +2956,8 @@ function play(o){cv_=o.canvas;
   const on=[[cv,'pointerdown',down],[cv,'contextmenu',no],[window,'pointerup',up],[window,'pointercancel',up],[window,'blur',up],[window,'keydown',kd],[window,'keyup',ku],[window,'resize',size]];for(const[t,n,f]of on)t.addEventListener(n,f);
   const stop=()=>{live=false;for(const[t,n,f]of on)t.removeEventListener(n,f)};
   const step=dt=>{if(paused)return;if(o.tick)dt=o.tick(S,dt,hold);update(dt);o.after&&o.after(cam,S);if(kit)kit.coins=S.coins;if(S.over=='lose'&&o.onLose&&end+dt>1.4){end=0;paused=true;hold=false;return o.onLose()}if(S.over){end+=dt;if(end>(S.over=='clear'?.12:1.4)*(o.biomes&&S.over=='clear'?0:1)&&live){stop();o.onEnd?.({speed:S.speed,over:S.over,coins:S.coins,earned:S.earned,best:S.best,tally:S.tally,t:S.t})}}};
-  const loop=t=>{if(!live)return;if(window.SAVER&&t-last<30)return void requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;requestAnimationFrame(loop);if(!o.manual)try{if(S.shown||here())step(dt);draw()}catch(e){oops(e);cv.width=cv.width}};if(!o.manual)requestAnimationFrame(loop);
-  return{stop,step,draw,get S(){return S},hold:v=>hold=v,ready:here,cam:()=>cam,view,spin:v=>{rot=v},rewind:reset,welcome:()=>window.RBPlace?.(level),freeze:v=>{paused=v;hold=false;last=0},revive(){S.over=null;S.momentum=.8;S.wet=false;S.y=Math.max(S.h(S.x),0)+1.3;S.ground=false;S.vy=8;end=0;paused=false;hold=false;S.resume(30);prev=cur=snapS()},pause:v=>{paused=v!==false;if(!paused){hold=false;S.resume(Math.max(24,S.speed))}},resume:()=>{paused=false;hold=false;S.resume(Math.max(24,S.speed))}}}
+  const loop=t=>{if(!live)return;if(window.SAVER&&t-last<30)return void requestAnimationFrame(loop);const dt=RBPace(view,Math.min(.05,(t-last)/1000||0));last=t;requestAnimationFrame(loop);if(!o.manual)try{if(S.shown||here())step(dt);if(!window.RBStill)draw()}catch(e){oops(e);cv.width=cv.width}};if(!o.manual)requestAnimationFrame(loop);
+  return{stop,step,draw,settle(){purse=shown=S.coins;flies=[];gold=[]},get S(){return S},hold:v=>hold=v,ready:here,cam:()=>cam,view,spin:v=>{rot=v},rewind:reset,welcome:()=>window.RBPlace?.(level),freeze:v=>{paused=v;hold=false;last=0},revive(){S.over=null;S.momentum=.8;S.wet=false;S.y=Math.max(S.h(S.x),0)+1.3;S.ground=false;S.vy=8;end=0;paused=false;hold=false;S.resume(30);prev=cur=snapS()},pause:v=>{paused=v!==false;if(!paused){hold=false;S.resume(Math.max(24,S.speed))}},resume:()=>{paused=false;hold=false;S.resume(Math.max(24,S.speed))}}}
 
 return{play,prepare,makeCollect,Scenery,load,left:()=>waiting,has:n=>!!LOOK[n],list:()=>Object.keys(LOOK).map(Number)}})();
 
@@ -2951,7 +2990,7 @@ function collect(level,seed,manual,keep,speed,opt={}){seed??=dayS(level);endCol(
   // Neighbouring biomes are one roll. The stall stands on the slope between them, so the game only waits while you shop.
   stretch=level;const list=[];for(let i=level-1;STAGES[i]?.biome;i++){list.push(STAGES[i].biome);if(manual||practice)break}arrive(level);let film=null;Teach.enter('roll');
   const tick=(S,dt,h,let_)=>{if(S.omen!=twist.o||S.level!=twist.l)twist={o:S.omen,l:S.level,t:S.t};if(twist.o&&TWIST[twist.o]&&S.t-twist.t>3.5&&S.t-twist.t<12&&!S.boss&&!practice&&!document.body.classList.contains('teach')&&!sv('twists',{})[twist.o]&&RBSay(TWIST[twist.o],{pri:1,ms:2400}))put('twists',{...sv('twists',{}),[twist.o]:1});if(h&&film&&S.intro)film.skip();if(!S.intro&&run)run.time+=dt;{const J=S.joins?.find(J=>J.x0>S.x);if(J&&!J.told&&!S.boss&&J.x0-S.x<75){J.told=1;RBSay('Shop ahead',{pri:3,ms:2200})}}if(safe>0){safe-=dt;S.momentum=Math.max(S.momentum,.55)}const pk=pickDue(S,stretch);if(pk){pick(pk);return 0}if(pickRamp<1){pickRamp=Math.min(1,pickRamp+dt*1.3);dt*=pickRamp}return Teach.frame(S,dt,h)*PACE};
-  const G=col=Collect.play({canvas:cv,level:list[0],...(manual&&level<3?{}:{biomes:list}),kit,seed,base:'',manual,keep,speed,quiet:opt.intro||opt.lesson,omens:opt.lesson?false:undefined,teach:!manual&&(practice?practice.only||true:teachFor(level)),onTeach:e=>Teach.step(e),tick,tap:(ev,S)=>{for(const e of ev)tell(e,S);for(const e of kit.events)tellKit(e)},after:(cam,S)=>S.look&&S.look(cam),onLose:manual?null:stopped,onBiome(e){if(!e.to)return;const g=col;g.pause();Teach.stop();stretch=biomeLevel(e.to);kit.coins=g.S.coins;earned=Math.max(0,kit.coins-purse);const from=ballAt({cam:g.cam(),view:g.view});hideStone=true;g.draw();addDealt();shop(stretch,from)},onEnd(r){if(practice)return practice.more();level=stretch;carry=G.S.speed;const from=r.over=='clear'&&!manual?ballAt({cam:G.cam(),view:G.view}):null;if(from){hideStone=true;G.draw()}endCol();kit.ents.length=0;addDealt();earned=Math.max(0,kit.coins-purse);
+  const G=col=Collect.play({canvas:cv,level:list[0],...(manual&&level<3?{}:{biomes:list}),kit,seed,base:'',manual,keep,speed,quiet:opt.intro||opt.lesson,omens:opt.lesson?false:undefined,teach:!manual&&(practice?practice.only||true:teachFor(level)),onTeach:e=>Teach.step(e),tick,tap:(ev,S)=>{for(const e of ev)tell(e,S);for(const e of kit.events)tellKit(e)},after:(cam,S)=>S.look&&S.look(cam),onLose:manual?null:stopped,onBiome(e){if(!e.to)return;const g=col;g.pause();Teach.stop();stretch=biomeLevel(e.to);kit.coins=g.S.coins;earned=Math.max(0,kit.coins-purse);const from=ballAt({cam:g.cam(),view:g.view});hideStone=true;window.RBStill=e.from;g.draw();addDealt();shop(stretch,from)},onEnd(r){if(practice)return practice.more();level=stretch;carry=G.S.speed;const from=r.over=='clear'&&!manual?ballAt({cam:G.cam(),view:G.view}):null;if(from){hideStone=true;window.RBStill=level;G.draw()}endCol();kit.ents.length=0;addDealt();earned=Math.max(0,kit.coins-purse);
     if(r.over=='clear')return level<STAGES.length?shop(level+1,from):ended(true);ended(false)}});
   if(opt.intro)film=opening(G,()=>{if(!opt.lesson)G.welcome()});return G}
 setInterval(()=>{const q=col?.S||S,B=q?.boss,on=B&&!B.dead&&!q.over&&B.st!='wait'?innerHeight>innerWidth?.85:.6:0,C=Collect.Scenery;C.calm=(C.calm||0)+(on-(C.calm||0))*.06;if(C.calm<.01&&!on)C.calm=0},50);
@@ -2970,19 +3009,20 @@ let pan=null,carry=0,rested=null;
 const ballAt=g=>{const a=g.cam,v=g.view,H=innerHeight,k=H/a.v;return{x:(v.x-a.x)*k,y:H-(v.y+.5-a.b)*k,r:(v.R||.95)*k}};
 function stone(p,rot,fly){const e=$('stone'),g=e.getContext('2d');e.hidden=false;e.style.transform=`translate(${p.x}px,${p.y}px)`;g.clearRect(0,0,360,360);kit.food=kit.food||0;const h=hideStone;hideStone=false;drawKitBoulder(g,kit,{vx:fly?22:0,vy:0,speed:fly?22:0,ground:true},180,180,p.r,rot,performance.now()/1000);hideStone=h}
 const ledge=()=>{const r=innerHeight*.03+13;return{x:Math.max(r*1.6,innerWidth*.13),y:$('shop').firstElementChild.getBoundingClientRect().top-r*.92+2,r}};
+const spot=()=>{const W=innerWidth,H=innerHeight,q=getComputedStyle($('shop')).backgroundSize;if(q=='cover'){const u=Math.max(W/16,H/9),w=16*u,h=9*u;return{x:(W-w)/2+w*.1115,y:(H-h)/2+h*.808,r:w*.058,low:2}}if(q.startsWith('auto')){const r=H*.03+13;return{x:Math.max(r*1.4,W*.16),y:H*.54*.93-r,r,low:1}}return ledge()};
 const gameCam=()=>col?.cam?.()||cam,carrySpeed=()=>col?.S?.speed||S?.speed||carry||26;
 function panTo(from,to,shopFrom,shopTo,gameFrom,gameTo,done){const T=calm?1:1250,v0=Math.min(1.5,Math.max(.5,(carrySpeed()*innerHeight/(gameCam()?.v||26))*T/1000/innerWidth)),into=shopTo==0,t0=performance.now(),W=innerWidth;if(pan)cancelAnimationFrame(pan.id);const P=pan={};
-  document.body.classList.add('panning');const f=now=>{if(pan!=P)return;const u=Math.max(0,Math.min(1,(now-t0)/T)),q=into?v0*u*(1-u)**2+u*u*(3-2*u):v0*u*u*(u-1)+u*u*(3-2*u);{const m=$('seam');m.style.transform=$('shop').style.transform;m.style.opacity=Math.min(1,6*u,5*(1-u))}$('shop').style.setProperty('--in',into?Math.max(0,Math.min(1,(u-.2)/.45)):Math.max(0,1-u*2.6));$('shop').style.transform=`translateX(${(shopFrom+(shopTo-shopFrom)*q)*W}px)`;cv.style.transform=`translateX(${(gameFrom+(gameTo-gameFrom)*q)*W}px)`;const b=to();stone({x:from.x+(b.x-from.x)*q,y:from.y+(b.y-from.y)*q,r:from.r+(b.r-from.r)*q},P.r0+q*W/b.r*.9,shopTo!=0||u<.8);P.rot=P.r0+q*W/b.r*.9;if(u<1)P.id=requestAnimationFrame(f);else{pan=null;document.body.classList.remove('panning');done?.(P.rot)}};P.r0=rested?.rot||0;f(t0)}
-setInterval(()=>{if(!rested||pan||$('shop').hidden)return;const p=ledge();$('stone').hidden=p.y<4;$('stone').style.transform=`translate(${p.x}px,${p.y}px)`},50);
-const clearPan=()=>{document.body.classList.remove('panning');hideStone=false;pan&&cancelAnimationFrame(pan.id);pan=null;rested=null;$('stone').hidden=true;$('shop').style.transform=cv.style.transform='';$('shop').style.removeProperty('--in')};
+  document.body.classList.add('panning');const f=now=>{if(pan!=P)return;const u=Math.max(0,Math.min(1,(now-t0)/T)),q=into?v0*u*(1-u)**2+u*u*(3-2*u):v0*u*u*(u-1)+u*u*(3-2*u);{const m=$('seam');m.style.transform=$('shop').style.transform;m.style.opacity=Math.min(1,6*u,5*(1-u))}$('shop').style.setProperty('--in',into?Math.max(0,Math.min(1,(u-.2)/.45)):Math.max(0,1-u*2.6));$('shop').style.transform=`translateX(${(shopFrom+(shopTo-shopFrom)*q)*W}px)`;cv.style.transform=`translateX(${(gameFrom+(gameTo-gameFrom)*q)*W}px)`;const b=to();stone({x:from.x+(b.x-from.x)*q,y:from.y+(b.y-from.y)*q,r:from.r+(b.r-from.r)*q},P.r0+q*W/b.r*.9,shopTo!=0||u<.8);P.rot=P.r0+q*W/b.r*.9;{const p=into?b:from,urn=document.body.classList.contains('urned');$('stone').style.opacity=!p.low||urn?1:into?Math.max(0,Math.min(1,(.88-u)/.25)):Math.min(1,u/.2)}if(u<1)P.id=requestAnimationFrame(f);else{pan=null;document.body.classList.remove('panning');done?.(P.rot)}};P.r0=rested?.rot||0;f(t0)}
+setInterval(()=>{if(!rested||pan||$('shop').hidden)return;const p=spot();$('stone').hidden=p.low==2||p.y<4;$('stone').style.opacity=p.low&&!document.body.classList.contains('urned')?0:1;$('stone').style.transform=`translate(${p.x}px,${p.y}px)`},50);
+const clearPan=()=>{window.RBStill=0;$('stone').style.opacity='';document.body.classList.remove('panning');hideStone=false;pan&&cancelAnimationFrame(pan.id);pan=null;rested=null;$('stone').hidden=true;$('shop').style.transform=cv.style.transform='';$('shop').style.removeProperty('--in')};
 function shop(next,from){openShop(next);if(!from){clearPan();return}
-  panTo(from,ledge,1,0,0,-1,rot=>{rested={rot};$('stone').hidden=ledge().y<4})}
-function leave(next){if(run)pickAt=run.time-4;$('menu').hidden=false;keepRun(next);const from=rested?ledge():null;if(col){col.S.coins=purse=kit.coins;arrive(next);slots();Teach.enter('roll')}else start({level:next,keep:true,speed:Math.max(24,carry)});if(!from){clearPan();return}
+  panTo(from,spot,1,0,0,-1,rot=>{const p=spot();rested={rot};$('stone').hidden=p.low==2||p.y<4})}
+function leave(next){window.RBStill=0;for(const J of col?.S.joins||[])if(J.done)J.gone=1;if(run)pickAt=run.time-4;$('menu').hidden=false;keepRun(next);const from=rested?spot():null;if(col){col.S.coins=purse=kit.coins;col.settle?.();arrive(next);slots();Teach.enter('roll')}else start({level:next,keep:true,speed:Math.max(24,carry)});if(!from){clearPan();return}
   $('shop').hidden=false;const g=()=>col||{cam,view},was=playing;playing=false;
   hideStone=true;goAt=0;$('menu').hidden=true;const go=()=>{const q=g();if(col?!col.ready()&&performance.now()-(goAt||=performance.now())<12000:slowArt()){return requestAnimationFrame(go)}
     if(col){const h=col;if(!h.cam()){h.pause(false);h.step(0);h.pause(true)}try{h.draw()}catch(e){oops(e);return requestAnimationFrame(go)}}else{update(0);draw()}
     if(!(col?col.cam():cam))return requestAnimationFrame(go);
-    const cc=()=>col?{cam:col.cam(),view:col.view}:{cam,view};panTo(ledge(),()=>ballAt(cc()),0,-1,1,0,()=>{$('shop').hidden=true;$('menu').hidden=false;clearPan();playing=was;if(col)col.pause(false)})};if(col)col.pause(true);go()}
+    const cc=()=>col?{cam:col.cam(),view:col.view}:{cam,view};panTo(spot(),()=>ballAt(cc()),0,-1,1,0,()=>{$('shop').hidden=true;$('menu').hidden=false;clearPan();playing=was;if(col)col.pause(false)})};if(col)col.pause(true);go()}
 const layNext=n=>{if($('shop').hidden||practice||col||run?.level!=n)return;if(pan||picking)return void setTimeout(()=>layNext(n),400);const list=[];for(let i=n-1;STAGES[i]?.biome;i++)list.push(STAGES[i].biome);if(list.length)try{Collect.prepare({biomes:list,teach:teachFor(n)},kit.coins)}catch(e){oops(e)}};
 {const fresh=new WeakMap(),mark=n=>fresh.set(n,performance.now()),see=l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType==1){if(n.matches('.pg,.rbm-pop'))mark(n);if(n.id=='rbm')pops.observe(n,{childList:true})}},pops=new MutationObserver(see);
   new MutationObserver(see).observe(document.body,{childList:true});const old=document.getElementById('rbm');if(old)pops.observe(old,{childList:true});
@@ -3097,7 +3137,7 @@ function finish(){if(practice)return practice.end();Teach.stop();const id=stageO
   if(S.over!='win')return stopped();
   const b=sv('beat',[]);if(!b.includes(id))put('beat',[...b,id]);run.bosses.push(id);carry=S.speed;addDealt();emit('boss_down',{id});
   RB.progress?.bossDown(id,kit);if(mode.level>=STAGES.length)return ended(true);
-  const pay=BOSS_PAY[id]||0;kit.coins=S.coins+pay;run.got+=pay;earned=Math.max(pay,Math.round(kit.coins-(mode.purse||0)));playing=false;const from=ballAt({cam,view});hideStone=true;draw();const nx=mode.level+1,on=()=>shop(nx,from);if(meta()?.victory){$('menu').hidden=$('boss').hidden=true;$('slots').innerHTML='';meta().victory({id,got:run.got},on,()=>{keepRun(nx,true);S=null;home()})}else on()}
+  const pay=BOSS_PAY[id]||0;kit.coins=S.coins+pay;run.got+=pay;earned=Math.max(pay,Math.round(kit.coins-(mode.purse||0)));playing=false;const from=ballAt({cam,view});hideStone=true;draw();window.RBStill=9;const nx=mode.level+1,on=()=>shop(nx,from);if(meta()?.victory){$('menu').hidden=$('boss').hidden=true;$('slots').innerHTML='';meta().victory({id,got:run.got},on,()=>{keepRun(nx,true);S=null;home()})}else on()}
 const BOSS_PAY={charon:220,cerberus:300,hades:0};
 // Damage numbers: small hits from one source pile into one number
 function pop(e){if(e.src!='Dive')return;S.boss.pale=clock+.13;if(!NUMBERS||S?.boss?.gone&&!e.big)return;const p=pops.find(p=>p.src==e.src&&p.age<.25&&!p.big&&!e.big);if(p){p.n+=e.n;p.txt=Math.round(p.n)||1;p.t=.8;return}pops.push({src:e.src,n:e.n,big:e.big,age:0,x:e.x+(e.src=='Dive'?1:(Math.random()-.5)*5),y:e.y+(e.src=='Dive'?2.5:Math.random()*2.5),t:S.over?.45:e.src=='Dive'?1.5:e.big?1.2:.8,s:e.src=='Dive'?2.7:e.big||e.n>14?1.7:e.n>5?1.15:.85,txt:Math.round(e.n)||1,c:e.big?GOLD:/Fire|Burning|Volcano|Sun/.test(e.src)?'#d98a55':PAPER})}
@@ -3109,12 +3149,11 @@ function aim(){if(S.ground||S.wet)return'';const B=S.boss;
 function update(dt){
   clock+=dt;RBFeel.frame(dt,S&&playing?S:null);if(S)RBSound.frame(S,{on:playing,hold});chatter-=dt;plateT-=dt;$('plate').style.opacity=Math.max(0,Math.min(1,plateT*3));if(!col)document.body.classList.toggle('plated',plateT>0);hurtT-=dt;shake*=Math.exp(-dt*6);jolt*=Math.exp(-dt*5);
   let k=1;const a=S&&playing&&!S.over?aim():'';cue=a?Math.min(1,cue+dt*8):Math.max(0,cue-dt*6);
-  const nw=S&&S.boss&&playing&&S.boss.atk.find(a=>!a.done&&!learned[a.k]&&a.x0-S.x<S.vx*.7);if(nw){nw.sl=(nw.sl||0)+dt;if(nw.sl<1.3)k=.45}   // each new attack comes in slowly the first time
-  if(a&&!hold){slow+=dt;if(slow<1.1)k=.3}else if(!a)slow=0;   // the first time, time slows until you press
+  const nw=S&&S.boss&&playing&&S.boss.atk.find(a=>!a.done&&!learned[a.k]&&a.x0-S.x<S.vx*.7);if(nw){nw.sl=(nw.sl||0)+dt;if(nw.sl<.9)k=.65}   // each new attack comes in slowly the first time
+  if(a&&!hold){slow+=dt;if(slow<.7)k=.5}else if(!a)slow=0;   // the first time, time slows until you press
   if(S&&playing){run&&(run.time+=dt);if(safe>0){safe-=dt;S.momentum=Math.max(S.momentum,.55)}
     if(endT>0){endT-=dt;if(endT<=0)return finish();if(S.over=='win')k=winT<.5?.28:.8}
-    if(freeze>0){freeze-=dt;k=0}
-    k*=RBSlow();if(k>0)k*=Teach.frame(S,dt,hold)/(dt||1)*PACE;acc+=dt*k;while(acc>=DT){acc-=DT;prev=cur;S.step(S.over?false:hold);cur=snap();for(const e of S.events)tell(e,S);for(const e of kit.events)tellKit(e);for(const e of S.events){event(e);RBSound.event(e,S);RBFeel.event(e,S)}for(const e of kit.events){power(e);RBSound.power(e);RBFeel.power(e,S)}RBSound.attacks(S)}shake=RBFeel.takeShake(shake);freeze=RBFeel.takeFreeze(freeze);
+    {const to=(freeze>0?(view.firm>performance.now()?.12:.35):k)*RBSlow();if(freeze>0)freeze-=dt;k=RBTime(view,to*(Teach.frame(S,dt,hold)/(dt||1)),dt)*PACE}acc+=dt*k;while(acc>=DT){acc-=DT;prev=cur;S.step(S.over?false:hold);cur=snap();for(const e of S.events)tell(e,S);for(const e of kit.events)tellKit(e);for(const e of S.events){event(e);RBSound.event(e,S);RBFeel.event(e,S);if(e.clean||e.type=='bossdown'||e.type=='win')window.RBClean=1}for(const e of kit.events){power(e);RBSound.power(e);RBFeel.power(e,S)}RBSound.attacks(S)}shake=RBFeel.takeShake(shake);{const z=RBFeel.takeFreeze(freeze);freeze=z>freeze?window.RBClean?(view.firm=performance.now()+110,Math.min(.07,z)):freeze:z;window.RBClean=0};
     dt*=k;rot+=S.speed*dt/.85;if(winT)winT+=dt;
     for(const o of[...S.skiffs,...S.levers])if(o.hit)o.t+=dt;
     if(S.wet&&Math.random()<dt*30)spray(S.x,0,1,'#cfdcc4',5,.1);
@@ -3129,10 +3168,10 @@ function update(dt){
   const f=acc/DT,R=view.R=W<H?1.12:.95;view.x=mix(prev.x,cur.x,f);view.y=mix(prev.y,cur.y,f);view.b=mix(prev.b,cur.b,f);
   // The boulder sits on the slope. Ease that lean, so leaving and touching the ground does not snap it.
   const h=S.h(view.x),near=Math.max(0,1-Math.max(0,view.y-h)/1.2),an=Math.atan(S.slope(view.x))*near,q=1-Math.exp(-dt*16);off[0]+=(-Math.sin(an)*R-off[0])*q;off[1]+=(Math.cos(an)*R-off[1])*q;
-  const asp=W/H,fight=!!S.boss,wide=view.wide=(view.wide||0)+(Math.max(0,Math.min(16,S.speed-21))-(view.wide||0))*(1-Math.exp(-dt*(S.speed-21>(view.wide||0)?1.3:.7))),w=(Math.max(asp<1?33:30,(fight?26:22)*asp)+S.speed*.22)*(1+wide*.011),v0=w/asp,base=asp<1?.2:.2;
+  const asp=W/H,fight=!!S.boss,wide=view.wide=(view.wide||0)+(Math.max(0,Math.min(16,S.speed-21))-(view.wide||0))*(1-Math.exp(-dt*(S.speed-21>(view.wide||0)?1.3:.7))),w=(Math.max(asp<1?33:30,(fight?26:22)*asp)+(view.pace=(view.pace??S.speed)+(S.speed-(view.pace??S.speed))*(1-Math.exp(-dt*1.4)))*.22)*(1+wide*.011),v0=w/asp,base=asp<1?.2:.2;
   const v=Math.min(v0*1.7,Math.max(v0,(view.y+6)/(1-base))),ax=fight?asp<1?.2:.3:asp<1?.2:.25,b=Math.max(-base*v,view.y+v*.24-v);
   const ty=calm?.0001:dt;if(!cam)cam={v,b,ax,s:0};
-  cam.v+=(v-cam.v)*(1-Math.exp(-dt*2.6));cam.ax+=(ax-cam.ax)*(1-Math.exp(-dt*2.4));cam.b+=(Math.max(-base*cam.v,view.y+Math.max(0,S.vy)*.15+cam.v*(H<520?.3:.24)-cam.v)-cam.b)*(1-Math.exp(-dt*8));cam.x=view.x-cam.v*asp*cam.ax;
+  RBCamera(cam,{y:view.y,vy:S.vy,ground:S.ground,v0,base,top:H<520?.3:.24,most:1.5},dt);cam.ax+=(ax-cam.ax)*(1-Math.exp(-dt*2.4));cam.x=camSide(cam,view.x,dt)-cam.v*asp*cam.ax;
   $('mbar').firstChild.style.transform=`scaleX(${Math.max(0,S.momentum)})`;{const e=$('mbar'),m=S.momentum;if((e.m??m)-m>.05)e.hitT=clock+1.1;e.m=m;const q=(m<.3?'low':m<.6?'mid':'')+(e.hitT>clock?' hit':'');if(e.className!=q)e.className=q}{const n=Math.floor(S.coins),e=$('coins');if(e.__n!==n||e.__t!==e.textContent){e.__n=n;e.textContent=e.__t=n.toLocaleString('en-US')}}
 }
 const view={};
@@ -3429,7 +3468,7 @@ function draw(){
   if(cue>0){const q=(clock*2.2)%1;c.globalAlpha=cue;c.strokeStyle=INK;c.lineCap='round';c.lineJoin='round';for(const[lw,col]of[[.62,INK],[.32,PAPER]]){c.strokeStyle=col;c.lineWidth=lw*k;c.beginPath();for(const d of[0,1.1]){const yy=y-R-1.1-d-q*.8;c.moveTo(X(x-.9),Y(yy));c.lineTo(X(x),Y(yy-.8));c.lineTo(X(x+.9),Y(yy))}c.stroke()}c.globalAlpha=1}
 }
 let pat=0;const CH=Object.keys(img),fightArt=id=>[...(id=='charon'?CH:Object.keys(SHEETS[id]||{})),'rock','ground_charon'].every(n=>!img[n]||img[n].complete&&!img[n].queued),slowArt=()=>{const id=mode&&stageOf(mode.level)?.id||'charon';if(fightArt(id)&&Collect.Scenery.have(id)){pat=0;return false}if(S?.shown&&!playing)return 2;pat||=performance.now();const w=performance.now()-pat<25000;if(w)RBWait();return w};let goAt=0;
-function loop(t){requestAnimationFrame(loop);if(window.SAVER&&t-last<30)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;pace(t);if(!window.__stop&&!col&&S&&!slowArt()&&!held&&$('pause').hidden)try{update(dt);draw()}catch(e){oops(e);cv.width=cv.width}}
+function loop(t){requestAnimationFrame(loop);if(window.SAVER&&t-last<30)return;const dt=RBPace(view,Math.min(.05,(t-last)/1000||0));last=t;pace(t);if(!window.__stop&&!col&&S&&!slowArt()&&!held&&$('pause').hidden)try{update(dt);if(!window.RBStill)draw()}catch(e){oops(e);cv.width=cv.width}}
 // ---- the shell round the game: stages, saving, pause, revive, opening, first-run lesson ----
 // The order of play. A stage that isn't ready is simply not in the list. `biome` stages are collect.js, `boss` stages are fights.
 const HOLD_BACK=[];   // plays, but its miniboss is still a rough stand-in
@@ -3553,7 +3592,7 @@ const tell=(e,S)=>{Teach.event(e);switch(e.type){
   case'launch':emit('launch',{speed:S.speed});break;
   case'bowl':emit('hit',{who:'unburied'});break;case'flat':emit('hit',{who:'eurynomos'});break;case'plutus':emit('hit',{who:'plutus'});break;
   case'bite':case'hand':case'speared':case'splash':case'hurt':emit('hurt',{who:e.k||e.type});break;
-  case'bossdown':{kit.urns++;const id=e.o.kind||(e.o.giant?'achilles':'eurynomos');RBSlowFor(900,.25);RBFelled(id,{wait:450,ms:3000,gift:'An urn of power awaits in the shop'});emit('hit',{who:id});run?.minis.push(id);emit('miniboss_down',{id});break}
+  case'bossdown':{kit.urns++;const id=e.o.kind||(e.o.giant?'achilles':'eurynomos');RBSlowFor(600,.4);RBFelled(id,{wait:450,ms:3000,gift:'An urn of power awaits in the shop'});emit('hit',{who:id});run?.minis.push(id);emit('miniboss_down',{id});break}
   case'phase':if(S.boss?.id=='charon')window.RBNeed?.('charon'+e.n);if(S.boss?.id)emit('boss_mode',{id:S.boss.id,mode:e.n});break}};
 const tellKit=e=>{Teach.power(e);if(e.type=='unleash'||e.name)emit('power',{id:e.id})};
 // ---- opening: he gets it over the hill, and it is gone ----
@@ -3582,7 +3621,7 @@ function opening(g,done){const S=g.S,h0=S.h,m0=S.slope,step0=S.step,x1=S.x,v1=S.
 // some viewers say the page is hidden while it is in plain sight. If frames are still being drawn, it isn't
 let frameAt=0;const away=()=>document.hidden&&performance.now()-frameAt>1200;(function f(){frameAt=performance.now();requestAnimationFrame(f)})();
 let skipScene=null;addEventListener('pointerdown',e=>{if(!e.target.closest?.('button'))skipScene?.()},true);
-const fade=()=>{const f=$('fade');f.style.transition='none';f.style.opacity=1;void f.offsetWidth;f.style.transition='opacity .5s';f.style.opacity=0};
+const fade=()=>{const f=$('fade');f.style.transition='none';f.style.opacity=1;void f.offsetWidth;f.style.transition='opacity .5s';f.style.opacity=0};window.RBFirst=()=>{if($('shop').hidden&&!document.body.classList.contains('panning')&&!filming)fade()};
 let coachA='',coachB='';const coach=(a,b='')=>{if(a==coachA&&b==coachB)return;coachA=a;coachB=b;const e=$('coach');e.children[0].textContent=a;e.children[1].textContent=b;e.classList.toggle('on',!!(a||b));e.classList.toggle('press',a=='Hold')};
 // ---- settings the game itself obeys ----
 let PACE=1,NUMBERS=true;const obey=()=>{const s=sv('settings',{})||{};PACE=[1,.85,.7].includes(s.speed)?s.speed:1;NUMBERS=s.numbers!==false;const v=!!s.saver;if(v!=!!window.SAVER){window.SAVER=v;dispatchEvent(new Event('resize'))}};obey();RB.on?.('settings',()=>setTimeout(obey,0));
@@ -3629,11 +3668,14 @@ window.RBZone=(c,T,B,side,fill,al,k)=>{
   if(side=='mid'){const q=Math.max(6,z0*.6);arrow(y0-q*1.12,1,q);arrow(y0+q*1.12,-1,q)}else arrow(y0,up?-1:1);c.restore()};
 window.RBEdge=(c,x,y,side,tte,dim)=>{const z=13,q=tte<1.2?1+.08*Math.sin(performance.now()/60):1;c.save();if(dim)c.globalAlpha=.4;c.translate(x-26,y);c.scale(q,q);c.lineJoin='round';c.beginPath();c.moveTo(27,-23);c.lineTo(-15,-23);c.lineTo(-23,0);c.lineTo(-15,23);c.lineTo(27,23);c.closePath();c.fillStyle=side=='gold'?'#d8992f':'#bf2a18';c.fill();c.strokeStyle='#1f1412';c.lineWidth=4;c.stroke();
   const A=(y0,d,z)=>{c.beginPath();for(const[a,e]of[[0,-1],[.95,.05],[.38,.05],[.38,.95],[-.38,.95],[-.38,.05],[-.95,.05]])c.lineTo(a*z+2,y0+e*z*d);c.closePath();c.strokeStyle='#1f1412';c.lineWidth=4;c.stroke();c.fillStyle='#f6e7c4';c.fill()};if(side=='mid'){A(-9,1,7.5);A(9,-1,7.5)}else A(0,side=='high'||side=='gold'?-1:1,z);c.restore()};
+
+// Time slows and speeds up again over a few frames. A hit almost stops it, never quite
+window.RBTime=(o,to,dt)=>{const t=o.ts??1;return o.ts=Math.abs(to-t)<.01?to:t+(to-t)*(1-Math.exp(-dt*(to<t?24:13)))};
 window.RBStrike=(c,x,y,k,dir)=>{const now=performance.now(),big=now<slowTill&&markOn=='gold'?1.5:1,z=Math.max(12.5,Math.min(17,.62*k))*big,b=Math.sin(now/230)*z*.16;c.save();c.translate(x,y);if(dir)c.rotate(-Math.PI/2);c.translate(0,b-z*.9);c.lineJoin='round';c.beginPath();c.moveTo(0,z);c.lineTo(z*.85,-z*.35);c.quadraticCurveTo(0,z*.12,-z*.85,-z*.35);c.closePath();c.strokeStyle='#1f1412';c.lineWidth=Math.max(3,z*.36);c.stroke();c.fillStyle='#eab04a';c.fill();c.restore()};
 window.RBDanger=(c,x,y,r,fill,al)=>{const q=performance.now()<slowTill&&markOn=='red'?1.45+.12*Math.sin(performance.now()/110):1;r*=q;c.save();c.globalAlpha=al;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#b5331f';c.fill();c.lineWidth=Math.max(2.5,r*.2);c.strokeStyle='#1d1512';c.stroke();c.beginPath();c.arc(x,y,r*.78,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.02,1-fill));c.strokeStyle='#f1e2bd';c.lineWidth=Math.max(1.6,r*.13);c.stroke();
   c.fillStyle='#f6ead0';c.beginPath();c.moveTo(x-r*.17,y-r*.55);c.lineTo(x+r*.17,y-r*.55);c.lineTo(x+r*.07,y+r*.14);c.lineTo(x-r*.07,y+r*.14);c.closePath();c.fill();c.beginPath();c.arc(x,y+r*.4,r*.13,0,7);c.fill();c.restore()};
 // said once each, the first time a mark is in full view: time slows so there is a moment to read it
-let markOn='',markAt=-1e9;window.RBMark=(kind,x,wide,tte)=>{const now=performance.now();if(tte<.5||x<wide*.12||x>wide*.86||now-markAt<4500||window.RBPromptOn?.()||!$('teach').hidden||document.body.classList.contains('felled'))return;const m=sv('marks2',{});if(m[kind])return;markAt=now;markOn=kind;put('marks2',{...m,[kind]:1});RBSlowFor(2300,.16);RBSay(kind=='red'?'Follow the arrow out of the red':'Dive on the gold arrow',{pri:4,ms:2600})};
+let markOn='',markAt=-1e9;window.RBMark=(kind,x,wide,tte)=>{const now=performance.now();if(tte<.5||x<wide*.12||x>wide*.86||now-markAt<4500||window.RBPromptOn?.()||!$('teach').hidden||document.body.classList.contains('felled'))return;const m=sv('marks2',{});if(m[kind])return;markAt=now;markOn=kind;put('marks2',{...m,[kind]:1});RBSlowFor(1300,.45);RBSay(kind=='red'?'Follow the arrow out of the red':'Dive on the gold arrow',{pri:4,ms:2600})};
 const FELLED={charon:['Charon','The river takes its ferryman'],cerberus:['Cerberus','The gate stands unguarded'],hades:['Hades','The door of the dead stands open'],eurynomos:['Eurynomos','The eater of the dead goes hungry'],achilles:['Achilles','The hero lies down to rest'],orion:['Orion','The hunter hunts no more'],hydra:['The Hydra','Her last head falls silent'],fury:['Alecto','The Fury folds her wings'],minos:['Minos','The judge is judged']};
 let felT=[];const felOff=()=>{felT.forEach(clearTimeout);felT=[];const e=$('felled');e.className='';e.firstElementChild.nextElementSibling.style.opacity='';document.body.classList.remove('felled')};
 window.RBFelled=(id,o={})=>{const f=FELLED[id];if(!f)return;felOff();const e=$('felled'),[pic,h,p,b]=['.face','h2','p','b'].map(q=>e.querySelector(q));h.textContent=f[0]+' is felled';p.textContent=f[1];pic.style.backgroundImage=o.big?`url(art/book_${id}.webp)`:'';b.textContent=o.pay?'+0 drachmas':o.gift||'';b.hidden=!b.textContent;
@@ -3658,7 +3700,7 @@ async function boot(){if(!hasScene('opening'))loadSis();Collect.load('',[1]);let
   $('load').classList.add('off');setTimeout(()=>$('load')?.remove(),600);
   setTimeout(()=>{const rest=()=>{if(rest.on)return;rest.on=1;window.RBReady&&(RBReady.ok=1);if(!col&&!S&&!run)Collect.load('',[1,2]);loadRest()};setTimeout(rest,30000);try{hasScene('opening')?RBScenes.load('opening').then(rest,rest):rest()}catch{rest()}},700)}
 // how clear a panel should be while the stone passes behind it, and the same for the one line of words
-window.RBGlass=(()=>{let a=1,w=1,n=0,R=null,e;return(x,y,r)=>{window.RBStoneAt=[x,y,r];const hit=(L,T,Q,B)=>x+r>L&&x-r<Q&&y+r>T&&y-r<B,l=SAFE.l,t=SAFE.t;a+=((hit(10+l,2+t,224+l,96+t)?.22:1)-a)*.2;e=e||document.getElementById('say');if(n--<=0){n=8;R=e?.classList.contains('on')?e.getBoundingClientRect():null}
+window.RBGlass=(()=>{let a=1,w=1,n=0,R=null,e;return(x,y,r)=>{window.RBStoneAt=[x,y,r];const hit=(L,T,Q,B)=>x+r>L&&x-r<Q&&y+r>T&&y-r<B,l=SAFE.l,t=SAFE.t;a+=((hit(10+l,2+t,224+l,96+t)?.6:1)-a)*.07;e=e||document.getElementById('say');if(n--<=0){n=8;R=e?.classList.contains('on')?e.getBoundingClientRect():null}
   let b=R;if(R){const c=(R.left+R.right)/2,h=Math.min(170,(R.right-R.left)/2);b={left:c-h,right:c+h,top:R.top,bottom:R.bottom}}
   w+=((b&&hit(b.left,b.top,b.right,b.bottom)?.3:1)-w)*.2;if(e)e.style.setProperty('--glass',w.toFixed(2));return a}})();
 // ---- one message at a time: a few words in one reserved spot, top centre, under the health bar when there is one ----
@@ -3710,19 +3752,19 @@ const Teach=(()=>{const box=$('teach'),bt=box.querySelector('button');let smash=
     if(tell){let d=0;while(d<21&&!S.riverAt(S.x+d))d+=3;if(d<21){tell=0;t=0;Say.say('Let go just before the water',{pri:4,ms:2200})}}
     if(S.ground||S.wet||!S.riverAt(S.x+S.vx*.1)){RBPrompt(S.wet?hold?'let_go':'hold':null);return dt}
     let u=0,y=S.y,vy=S.vy;while(y>0&&u<3){vy-=(hold?DEFAULTS.diveGravity:DEFAULTS.gravity)/60;y+=vy/60;u+=1/60}
-    if(hold){RBPrompt(u<.24?'let_go':'hold');return dt*(u<.4?.35:1)}if(S.vy<3&&u>.42)RBPrompt('hold');else RBPrompt(null);return dt*(S.vy<3&&u>.42?.6:1)};
+    if(hold){RBPrompt(u<.24?'let_go':'hold');return dt*(u<.4?.5:1)}if(S.vy<3&&u>.42)RBPrompt('hold');else RBPrompt(null);return dt*(S.vy<3&&u>.42?.75:1)};
   const LAVA={id:'lava',n:2,water:1},fireAt=x=>{const R=S_&&S_.riverAt(x);return !!R&&!!R.q.fire};let S_=null,fell=0;
   const lava=(S,dt,hold)=>{S_=S;if(tell){tell=0;Say.say('Hold and dive into the fire',{pri:4,ms:2600})}
     if(S.wet){RBPrompt(hold?'let_go':'hold');return dt}if(S.ground||S.burn>0){RBPrompt(null);return dt}
     let u=0,y=S.y,vy=S.vy,x=S.x;while(y>0&&u<2.5){vy-=(hold?DEFAULTS.diveGravity:DEFAULTS.gravity)/60;y+=vy/60;x+=S.vx/60;u+=1/60}
-    if(!fireAt(x)||S.vy>5){RBPrompt(null);return dt}RBPrompt('hold');return hold?dt*.8:dt*.4};
+    if(!fireAt(x)||S.vy>5){RBPrompt(null);return dt}RBPrompt('hold');return hold?dt*.9:dt*.55};
   const lit={ram:()=>Spot.show('boss','Empty this bar to win',2,()=>Say.say('Catch up and crash into him',{pri:2,ms:2000}))};
   // Four things are only explained in the moment they happen: a coin comes into view, momentum drops, a perfect dive fills a dot, the dots are full
   let top=0,dived=0,full=0,noted=0;const dots_=()=>window.RBHud?.[2]||3;const notes=S=>{const d=knows();
     // a note counts as read only after it has been up for a second
     if(noted){const up=$('say').classList.contains('on')&&$('say').textContent=='Collect the drachmas';if(!up)noted=0;else if(performance.now()-noted>1000){noted=0;learn('coins')}}if(!practice&&!tipsOn()||!d.dive||!col||S.boss||S.wet||RBPromptOn()||document.body.classList.contains('felled')||performance.now()<slowTill+600)return;
-    if(!d.coins&&S.coinList?.some(o=>!o.hit&&o.x>S.x+5&&o.x<S.x+22)){if(noted)return;if(Say.say('Collect the drachmas',{pri:3,ms:2400}))noted=performance.now();return}
-    top=Math.max(top-.0005,S.momentum);if(!d.speed&&top-S.momentum>.07){learn('speed');return Spot.show('momentum','You lost some momentum',2.1,()=>Spot.show('momentum','At zero, you stop rolling',2.1))}
+    if(0&&S.coinList?.some(o=>!o.hit&&o.x>S.x+5&&o.x<S.x+22)){if(noted)return;if(Say.say('Collect the drachmas',{pri:3,ms:2400}))noted=performance.now();return}
+    top=Math.max(top-.0005,S.momentum);if(!d.speed&&top-S.momentum>.07){learn('speed');return Spot.show('momentum','At zero momentum, you stop rolling',2)}
     if(full&&S.mult<2)full=0;   // already lost again: the next time it fills
     if(full&&S.ground&&!noted){full=0;learn('mult');return Spot.show('mult','Drachmas are worth '+({2:'double',3:'triple',4:'four times as much',5:'five times as much'}[S.mult]||'more')+' now',2.3)}
     if(dived&&S.mult<2&&!S.chain)dived=0;   // nothing lit to point at: wait for the next dive
@@ -3737,20 +3779,20 @@ const Teach=(()=>{const box=$('teach'),bt=box.querySelector('button');let smash=
     frame(S,dt,hold){
       // said only when the stone is really going to hit the building
       if(smash&&S.ruins){const R=S.ruins.find(o=>!o.hit&&o.x>S.x);if(R&&R.x-S.x<S.vx*.9&&R.x-S.x<30){const u=(R.x-S.x)/Math.max(8,S.vx),y=S.ground?S.h(S.x):S.y+S.vy*u-(hold?DEFAULTS.diveGravity:DEFAULTS.gravity)*u*u/2;if(y<S.h(R.x)+(R.h||6)*.85&&Say.say('Smash through it',{pri:3,ms:1500}))smash=0}}
-      $('say').style.top=(col?S.boss?(innerHeight<520?54:72)+SAFE.t:14+SAFE.t:under()+6)+'px';if(S.intro||S.over)return dt;if(Spot.on){Spot.tick(dt);return dt*.13}
+      $('say').style.top=(col?S.boss?(innerHeight<520?54:72)+SAFE.t:14+SAFE.t:under()+6)+'px';if(S.intro||S.over)return dt;if(Spot.on){Spot.tick(dt);return dt*.55}
       if(!practice&&tipsOn()&&col&&!S.boss&&!knows().lava&&(!cur||cur.id=='perfect')&&(tries.lava||0)<3){S_=S;let d=4;while(d<24&&!fireAt(S.x+d))d+=2;if(d<24){q=[];cur=LAVA;got=t=gap=0;fell=0;show();tell=1}}
       if(cur===LAVA&&S.boss){RBPrompt(null);cur=null;show()}
-      if(!cur||cur.id=='perfect'){notes(S);if(Spot.on)return dt*.13}
+      if(!cur||cur.id=='perfect'){notes(S);if(Spot.on)return dt*.55}
       if(!cur)return dt;
-      t+=dt;if(gap>0&&(gap-=dt)<=0&&lit[cur.id]){lit[cur.id]();return dt*.13}
+      t+=dt;if(gap>0&&(gap-=dt)<=0&&lit[cur.id]){lit[cur.id]();return dt*.55}
       if(cur.id=='ram'&&t>12&&t-dt<=12)Say.say('Dive to catch up',{pri:3,ms:2200});
       if(t>(cur.id=='dive'?60:34)){tries[cur.id]=(tries[cur.id]||0)+1;next();return dt}
       if(cur.id=='water')return water(S,dt,hold);if(cur.id=='lava')return lava(S,dt,hold);
-      if(cur.id=='dive'||cur.id=='perfect'){const r=guide(S,dt,hold,cur.id=='dive'?got<2?.28:.5:.65);if(r.dived&&cur?.id=='dive')step();return r.dt}
+      if(cur.id=='dive'||cur.id=='perfect'){const r=guide(S,dt,hold,cur.id=='dive'?got<1?.42:.65:.85);if(r.dived&&cur?.id=='dive')step();return r.dt}
       return dt},
     // the hand-placed track says which piece the stone is on
     step(e){if(e.phase!='in')return;if(e.step=='ruin')smash=1;else if(e.step=='water'&&(practice||tipsOn()&&!knows().water)){q=[];cur=LS('water');got=t=gap=0;sank=0;show();tell=1}},
-    event(e){const first=(id,s)=>{if(tipsOn()&&!practice&&!knows()[id]&&Say.say(s,{pri:3,ms:1900}))learn(id)};if(e.type=='airpay'&&knows().dive)first('air','Long jump: bonus drachmas');else if(e.type=='ruin'&&knows().dive)setTimeout(()=>{if(!full&&!Spot.on)first('ruin','Buildings are full of drachmas')},120);
+    event(e){const first=(id,s)=>{if(tipsOn()&&!practice&&!knows()[id]&&Say.say(s,{pri:3,ms:1900}))learn(id)};if(e.type=='airpay'&&knows().dive)first('air','Long jump: bonus drachmas');;
       if(e.type=='clean')sinks=0;if(e.type=='splash'&&!cur&&!practice&&tipsOn()&&col&&!col.S.boss&&(S_=col.S,fireAt(S_.x))){if(++sinks==2){sinks=0;const d=knows();delete d.lava;put('learned',d)}}else if(e.type=='splash'&&!cur&&!practice&&tipsOn()&&col&&!col.S.boss&&++sinks==2){sinks=0;q=[];cur=LS('water');got=t=gap=0;sank=1;show();tell=1}if(e.type=='perfect')dived=1;else if(e.type=='mult'&&!knows().mult)full=1;if(!cur)return;const c=cur.id,k=e.type;if(c=='water'){if(k=='clean'){Say.prompt(null);Say.say('Good skip!',{pri:4,ms:1000});step()}else if(k=='splash'&&!sank){sank=1;RBPrompt(null);Spot.show('momentum','Sinking slows you down',2)}return}if(c=='lava'){if(k=='ignite'){RBPrompt(null);Say.clear();Say.say('The fire throws you high',{pri:4,ms:1600});step()}return}if(c=='perfect'&&k=='perfect'){Say.prompt(null);Say.say('Perfect!',{pri:3,ms:900});step()}
       else if(c=='ram'&&k=='ram')step();else if(c=='read'&&k=='dodge')step()},
     power(){},
@@ -3800,6 +3842,20 @@ function tutorial(from,done){if(typeof from=='function'){done=from;from=null}if(
   else{practice.at='boss';kit.give('bolt+wings');start({level:levelOf('charon')})}}
 
 
+// A critically damped spring: starts gently, stops gently, never overshoots. Same result at any screen rate.
+function camSpring(o,n,to,w,dt){const u=n+'_',q=Math.exp(-w*dt),j=o[n]-to,m=((o[u]||0)+w*j)*dt;o[u]=((o[u]||0)-w*m)*q;o[n]=to+(j+m)*q}
+// Sideways: no lag at a steady pace. When the pace jumps, the stone drifts a little on screen instead of the whole world jerking.
+function camSide(o,x,dt){if(o.sx==null||Math.abs(x-o.px)>4+dt*90){o.sx=o.px=x;o.sv=null;return x}if(dt<1e-5)return o.sx;const w=5,v=(x-o.px)/dt;o.px=x;o.sv??=v;const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;let p=x-v*dt;for(let i=0;i<n;i++){p+=v*h;o.sv+=(2*w*(v-o.sv)+w*w*(p-o.sx))*h;o.sx+=o.sv*h}return o.sx=Math.max(x-3,Math.min(x+3,o.sx))}
+// Height and zoom together. The view opens early for a flight that is going to be high, closes slowly afterwards, and lets small hops happen on screen.
+const camMax=(a,b,s)=>{const d=a-b;return Math.abs(d)>=s?Math.max(a,b):Math.max(a,b)+(s-Math.abs(d))**2/(4*s)};
+window.RBCamera=(cam,q,dt)=>{const{y,vy,v0,base,top,most,ground}=q;
+  if(cam.pk==null)cam.pk=y;const rise=Math.min(9,vy>0?vy*vy/(2*13):0),to=ground?y:y+rise;cam.pk+=(to-cam.pk)*(1-Math.exp(-dt*(to>cam.pk?5:1.5)));
+  const want=Math.max(q.least||0,Math.min(v0*most,camMax(v0,(cam.pk+6)/(1-base),6))*(q.more||1));
+  camSpring(cam,'v',want,want>cam.v?(q.rush?7:2.2):.9,dt);
+  const f=y+.9+Math.max(0,vy)*.12;let b=camMax(-base*cam.v,f+cam.v*top-cam.v,7)+(q.lift||0);if(q.under!=null)b=Math.min(b,q.under);
+  camSpring(cam,'b',b,6.5,dt);
+  const lim=y+.9+cam.v*(top-.13)-cam.v;if(cam.b<lim){cam.b=lim;cam.b_=Math.max(cam.b_||0,0)}};   // the last guard: the stone never leaves the top of the picture
+window.RBPace=(o,dt)=>{if(!(dt>0))return 0;if(o.fr==null||Math.abs(dt-o.fr)>o.fr*.3){o.far=(o.far||0)+1;if(o.fr==null||o.far>6){o.fr=dt;o.far=0}return dt}o.far=0;o.fr+=(dt-o.fr)*.08;return o.fr};
 window.__game={get S(){return S},get kit(){return kit},collect,get col(){return col},shop,start,step(dt,h){hold=h;update(dt)},draw,view,get cam(){return cam}};
 run=null;playing=false;$('boss').hidden=$('menu').hidden=$('hud').hidden=true;plateT=0;// ---- never an empty screen ----
 // Watches the picture while something should be on it. First it quietly puts things right. If that doesn't help within a few seconds,

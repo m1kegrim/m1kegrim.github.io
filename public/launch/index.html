@@ -371,7 +371,7 @@ a{color:var(--ink)}
             </ul>
           </div>
           <ul class="entry-tags"><li>Fusion 360</li><li>CFD</li><li>Arduino</li></ul>
-          <figure class="entry-shot"><img src="img/sees.jpg" alt="White airship envelope floating near a ceiling with a small blue 3D-printed gondola hanging below" loading="lazy" style="object-position:50% 35%"></figure>
+          <figure class="entry-shot" data-gallery="sees"><img src="img/sees.jpg" alt="White airship envelope floating near a ceiling with a small blue 3D-printed gondola hanging below" loading="lazy" style="object-position:50% 35%"><figcaption>Indoor flight test, gondola below.</figcaption></figure>
         </li>
         <li class="entry">
           <div class="entry-meta"><span class="code">FAIRING SEP</span><span class="date">Jun 2025 to present</span></div>
@@ -526,6 +526,18 @@ a{color:var(--ink)}
     { img:'img/impeller-drawing.png', fit:'contain', pad:true, bg:'#FFFFFF', zoom:true, cap:'Drawing with GD&T. Tap to enlarge.',
       alt:'Engineering drawing of the centrifugal impeller: isometric, side, and detail views plus a dimensioned section view with GD&T callouts, a 75 mm base diameter, and notes specifying Inconel 718' }
   ];
+  const SEES_MEDIA = [
+    { img:'img/sees.jpg', pos:'50% 53%', zoom:true, cap:'Indoor flight test, gondola below. Tap to enlarge.',
+      alt:'White airship envelope floating near a ceiling with a small blue 3D-printed gondola hanging below' },
+    { img:'img/sees-prototype.jpg', pos:'50% 100%', zoom:true, cap:'The airship prototype afloat.',
+      alt:'Side view of the white airship prototype floating in a conference room with its gondola below and team members nearby' },
+    { img:'img/sees-gondola-wiring.jpg', pos:'50% 40%', zoom:true, cap:'Soldering motor leads on the gondola.',
+      alt:'Hands soldering a wire on an open 3D-printed gondola packed with electronics, with a propeller arm on each side' },
+    { img:'img/sees-gondola-print.jpg', fit:'contain', pad:true, bg:'#0B1019', zoom:true, cap:'3D-printed gondola part with line eyelets.',
+      alt:'Gray 3D-printed gondola part with a pointed nose, three eyelets on each side, and two round cutouts' },
+    { img:'img/sees-agu.jpg', pos:'50% 50%', zoom:true, cap:'With our poster at the 2025 AGU Fall Meeting.',
+      alt:'Michael and three teammates standing beside their Titan airship research poster at the 2025 AGU Fall Meeting' }
+  ];
   const EXTRA = {
     'PRE-LAUNCH': {
       body:'I design, test, and build hardware that flies. Each event in this ascent is a project, and they get bigger the higher you go. Press Launch, scroll, or turn on Autopilot to fly through it.',
@@ -556,8 +568,7 @@ a{color:var(--ink)}
       ],
       tools:'CAD, 3D printing, environmental and drop testing' },
     'STAGE SEP': {
-      img:'img/sees.jpg', pos:'50% 30%', cap:'Indoor flight test of our airship, gondola slung under the envelope.',
-      imgAlt:'White airship envelope floating near a ceiling with a small blue 3D-printed gondola hanging below',
+      media: SEES_MEDIA,
       details:[
         'Selected as 1 of 80 from 3,000 applicants for the NASA SEES program.',
         'Led a 5-person mechanical team and designed the gondola, thrust-vectoring propulsion, and a helium clamp that held loss under 10% per day.',
@@ -1164,7 +1175,7 @@ a{color:var(--ink)}
 
   let activeIdx = -1, swapTimer = 0;
   const cardGal = makeGallery($('cMedia'), $('cImg'), $('cCap'));
-  const LOG_MEDIA = { psp: PSP_MEDIA, impeller: IMPELLER_MEDIA };
+  const LOG_MEDIA = { psp: PSP_MEDIA, impeller: IMPELLER_MEDIA, sees: SEES_MEDIA };
   document.querySelectorAll('[data-gallery]').forEach(logFig => {
     const list = LOG_MEDIA[logFig.dataset.gallery]; if (!list) return;
     const logGal = makeGallery(logFig, logFig.querySelector('img'), logFig.querySelector('figcaption'));

@@ -99,6 +99,13 @@ a{color:var(--ink)}
 .card-media{margin:-20px -22px 0;width:calc(100% + 44px);max-width:calc(100% + 44px);aspect-ratio:2/1;position:relative;overflow:hidden;background:#0D1524;border-bottom:1px solid var(--edge)}
 .card-media img,.card-media svg,.card-media video{display:block;width:100%;height:100%;object-fit:cover}
 .card-media .fit-contain,.entry-shot .fit-contain{object-fit:contain}
+.card-media img.zoomable,.entry-shot img.zoomable{cursor:zoom-in}
+.card-media img.fit-pad,.entry-shot img.fit-pad{box-sizing:border-box;padding-bottom:26px}
+.zoom{border:0;padding:0;margin:auto;background:transparent;max-width:none;max-height:none;overflow:visible}
+.zoom::backdrop{background:rgba(5,8,14,.92)}
+.zoom img{display:block;max-width:96vw;max-height:90vh;width:auto;height:auto;background:#fff;cursor:zoom-out}
+.zoom button{appearance:none;position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;background:rgba(5,8,14,.78);border:1px solid var(--edge);color:var(--ink);font-family:var(--mono);font-size:18px;line-height:1;cursor:pointer}
+.zoom button:hover,.zoom button:focus-visible{color:var(--amber)}
 .gal-nav{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;background:rgba(5,8,14,.78);border:1px solid var(--edge)}
 .gal-nav[hidden]{display:none}
 .gal-nav button{appearance:none;background:none;border:0;color:var(--ink);width:32px;height:30px;padding:0;cursor:pointer;font-family:var(--mono);font-size:15px;line-height:1}
@@ -349,6 +356,7 @@ a{color:var(--ink)}
             </ul>
           </div>
           <ul class="entry-tags"><li>Turbomachinery</li><li>CFD</li><li>FEA</li></ul>
+          <figure class="entry-shot" data-gallery="impeller"><img src="img/impeller-cad.jpg" alt="CAD model of a centrifugal impeller with curved, swept blades wrapping around a tapered hub on a circular base" loading="lazy"><figcaption>Impeller model in Fusion 360.</figcaption></figure>
         </li>
         <li class="entry">
           <div class="entry-meta"><span class="code">STAGE 2 BURN</span><span class="date">Jul 2025</span></div>
@@ -512,6 +520,12 @@ a{color:var(--ink)}
     { img:'img/psp.jpg', pos:'50% 28%', cap:'Drilling aluminum hardware in the PSP shop.',
       alt:'Michael in safety glasses drilling an aluminum part clamped in a vise in the Purdue Space Program shop' }
   ];
+  const IMPELLER_MEDIA = [
+    { img:'img/impeller-cad.jpg', fit:'contain', pad:true, bg:'#F2F2F2', zoom:true, cap:'Fusion 360 model. Tap to enlarge.',
+      alt:'CAD model of a centrifugal impeller with curved, swept blades wrapping around a tapered hub on a circular base' },
+    { img:'img/impeller-drawing.png', fit:'contain', pad:true, bg:'#FFFFFF', zoom:true, cap:'Drawing with GD&T. Tap to enlarge.',
+      alt:'Engineering drawing of the centrifugal impeller: isometric, side, and detail views plus a dimensioned section view with GD&T callouts, a 75 mm base diameter, and notes specifying Inconel 718' }
+  ];
   const EXTRA = {
     'PRE-LAUNCH': {
       body:'I design, test, and build hardware that flies. Each event in this ascent is a project, and they get bigger the higher you go. Press Launch, scroll, or turn on Autopilot to fly through it.',
@@ -553,6 +567,7 @@ a{color:var(--ink)}
       ],
       tools:'Fusion 360, CFD, Arduino, 3D printing' },
     'FAIRING SEP': {
+      media: IMPELLER_MEDIA,
       details:[
         'Modeled a Raptor-style turbopump impeller in Fusion 360 with design guidance from my mentor, a SpaceX supply engineer.',
         'Ran CFD and FEA on blade geometry to evaluate pump performance, stress, and manufacturability.',
@@ -636,6 +651,20 @@ a{color:var(--ink)}
 
   const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Full-size viewer for gallery images flagged zoom:true (drawings and CAD that need to be read up close).
+  let zoomDlg = null;
+  function openZoom(it){
+    if (!window.HTMLDialogElement) { window.open(it.img, '_blank', 'noopener'); return; }
+    if (!zoomDlg) {
+      zoomDlg = document.createElement('dialog'); zoomDlg.className = 'zoom';
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00D7'; x.setAttribute('aria-label', 'Close full-size image');
+      zoomDlg.append(document.createElement('img'), x);
+      zoomDlg.addEventListener('click', () => zoomDlg.close());
+      document.body.append(zoomDlg);
+    }
+    const big = zoomDlg.querySelector('img'); big.src = it.img; big.alt = it.alt || '';
+    zoomDlg.showModal();
+  }
   // Photo/video gallery for a figure: reuses its <img> and caption, adds a looping muted video and prev/next controls.
   function makeGallery(fig, imgEl, capEl){
     const vid = document.createElement('video');
@@ -665,12 +694,16 @@ a{color:var(--ink)}
         imgEl.src = it.img; imgEl.alt = it.alt || ''; imgEl.style.objectPosition = it.pos || '50% 50%';
         imgEl.classList.toggle('fit-contain', it.fit === 'contain');
       }
+      imgEl.classList.toggle('zoomable', !!it.zoom && !it.video);
+      imgEl.classList.toggle('fit-pad', !!it.pad && !it.video);
+      fig.style.background = it.bg || '';
       capEl.textContent = it.cap || '';
       count.textContent = (idx + 1) + ' / ' + items.length;
     }
+    imgEl.addEventListener('click', () => { const it = items[idx]; if (it && it.zoom && !it.video) openZoom(it); });
     return {
       show(list){ items = list; idx = 0; nav.hidden = list.length < 2; draw(); },
-      clear(){ if (!items.length) return; items = []; vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true; nav.hidden = true; imgEl.classList.remove('fit-contain'); },
+      clear(){ if (!items.length) return; items = []; vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true; nav.hidden = true; imgEl.classList.remove('fit-contain', 'zoomable', 'fit-pad'); fig.style.background = ''; },
       setVisible(v){ visible = v; if (v) play(); else vid.pause(); }
     };
   }
@@ -1131,12 +1164,13 @@ a{color:var(--ink)}
 
   let activeIdx = -1, swapTimer = 0;
   const cardGal = makeGallery($('cMedia'), $('cImg'), $('cCap'));
-  const logFig = document.querySelector('[data-gallery="psp"]');
-  if (logFig) {
+  const LOG_MEDIA = { psp: PSP_MEDIA, impeller: IMPELLER_MEDIA };
+  document.querySelectorAll('[data-gallery]').forEach(logFig => {
+    const list = LOG_MEDIA[logFig.dataset.gallery]; if (!list) return;
     const logGal = makeGallery(logFig, logFig.querySelector('img'), logFig.querySelector('figcaption'));
-    logGal.show(PSP_MEDIA); logGal.setVisible(false);
+    logGal.show(list); logGal.setVisible(false);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => logGal.setVisible(e.isIntersecting)), { threshold: 0.25 }).observe(logFig);
-  }
+  });
   function fillCard(ev){
     $('cCode').textContent = `${ev.code} · ${ev.alt} KM`;
     $('cTime').textContent = fmtT(ev.t);

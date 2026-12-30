@@ -121,7 +121,7 @@ body.urned #shop>div{opacity:0;pointer-events:none}#shop>div{transition:opacity 
 @keyframes fu{from{opacity:0}to{opacity:1}}@keyframes fs{0%{opacity:0;transform:scale(.5)}8%{opacity:.95;transform:scale(1) rotate(5deg)}100%{opacity:.55;transform:scale(1.06) rotate(50deg)}}@keyframes fh{0%{opacity:0;transform:scale(2.1)}100%{opacity:1;transform:none}}@keyframes fd{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
 @media(orientation:portrait){#felled>div{margin:17vh 0 0}#felled u{background:radial-gradient(ellipse 80% 44% at 50% 44%,rgba(16,9,8,.6),rgba(16,9,8,.34) 55%,rgba(16,9,8,0))}}
 @media(max-height:520px){#felled>div{margin-top:15vh}#felled .face{display:none!important}}
-body.felled #say,body.felled #slots,body.felled #boss{visibility:hidden}
+body.mini #say{margin-top:58px;left:0;right:0}@media(max-height:519px){body.mini #say{margin-top:42px}}@media(max-width:699px) and (orientation:portrait){body.mini #say{margin-top:126px}}body.felled #say,body.felled #slots,body.felled #boss{visibility:hidden}
 #seam{display:none;position:fixed;top:0;bottom:0;left:0;right:0;z-index:3;pointer-events:none}body.panning #seam{display:block}#seam i{position:absolute;top:0;bottom:0;right:-26vw;width:52vw;background:linear-gradient(90deg,rgba(24,14,12,0),rgba(24,14,12,.92) 50%,rgba(24,14,12,0))}#seam:before,#seam:after{content:'';position:absolute;top:0;bottom:0;width:26vw}#seam:before{right:100%;background:linear-gradient(90deg,rgba(24,14,12,0),rgba(24,14,12,.92))}#seam:after{left:0;background:linear-gradient(90deg,rgba(24,14,12,.92),rgba(24,14,12,0))}body.panning #shop>*{opacity:var(--in,1)}</style><link rel="stylesheet" href="meta.css"></head><body><script src="splash.js"></script>
 <div id="load"><div class="big">Runaway Boulder</div><div class="bar"><i id="lbar"></i></div></div>
 <canvas id="c" aria-label="Game. Hold the screen or space bar to dive."></canvas>
@@ -754,8 +754,9 @@ function makeKit(seed=1){
   const unlose=S=>{S.over=null;const i=S.events.findIndex(e=>e.type=='lose');if(i>=0)S.events.splice(i,1)};
   function rise(S,T){risen=K.stalls;S.momentum=.4;if(S.over=='lose')unlose(S);S.wet=false;S.ground=false;S.air=0;S.y+=.1;S.vy=13;push(S,8);K.glide=3;ev('unleash',{id:'icarus',name:nameOf('icarus'),x:S.x,y:S.y});ev('phoenix',{x:S.x,y:S.y});for(const q of near(T,S.x,S.y,30)){hit(q,40,'Phoenix',true);burn(q,3)}}
   function aids(S,T,hold,air){const dt=AB_DT;
-    for(const id in AB_AID)if(AB_AID[id]&&lvOf(id)&&(id!='midas'||!special('midas+sun')))fill(id,dt*AB_AID[id]*(1+.1*(lvOf(id)-1))/(foe?1:AB_FILL.calm));
-    if(lvOf('ambrosia')&&full('ambrosia')&&S.momentum<.6&&S.momentum>0&&!S.over){M.ambrosia=0;S.momentum=Math.min(1,S.momentum+.14+.02*lvOf('ambrosia'));ev('unleash',{id:'ambrosia',name:nameOf('ambrosia'),x:S.x,y:S.y});ev('sip',{x:S.x,y:S.y})}
+    // S.tired: the biome says the player is only coasting. Then nothing charges by itself, and Ambrosia waits for the next good dive
+    if(!S.tired)for(const id in AB_AID)if(AB_AID[id]&&lvOf(id)&&(id!='midas'||!special('midas+sun')))fill(id,dt*AB_AID[id]*(1+.1*(lvOf(id)-1))/(foe?1:AB_FILL.calm));
+    if(!S.tired&&lvOf('ambrosia')&&full('ambrosia')&&S.momentum<.6&&S.momentum>0&&!S.over){M.ambrosia=0;S.momentum=Math.min(1,S.momentum+.14+.02*lvOf('ambrosia'));ev('unleash',{id:'ambrosia',name:nameOf('ambrosia'),x:S.x,y:S.y});ev('sip',{x:S.x,y:S.y})}
     if(special('fire+icarus')&&risen!==K.stalls&&(S.momentum<=.02&&!S.over||S.over=='lose'))rise(S,T);
     K.glide=Math.max(0,K.glide-dt);K.gliding=K.glide>0&&air&&!hold;if(K.gliding){S.vy+=5.5*dt;if(S.vy<-5)S.vy+=(-5-S.vy)*Math.min(1,dt*4)}
     const got=S.coins-coin0;if(K.gold>0){K.gold-=dt;if(got>0&&got<400){S.coins+=got;if(S.earned!=null)S.earned+=got}}
@@ -840,7 +841,7 @@ function makeKit(seed=1){
       if(LAND[e.type]){land(S,T,was,Math.max(0,peak-S.y),e.type);peak=S.y}
       if(LAUNCH[e.type]){launch(S,T);spin(S)}}
     if(foe)for(const o of K.owned)for(const id of keys(o))if(id=='hunger')feed(dt*AB_LOAD);else if(id!='fire'&&!(id in AB_AID&&AB_AID[id]))fill(id,dt*AB_LOAD);   // a boss fight: every power loads by itself, so there is one for almost every good dive
-    if(!foe&&S.ruins){const d=dt/(AB_FILL.rest+AB_FILL.each*K.owned.length)/AB_FILL.calm;for(const o of K.owned)for(const id of keys(o))if(id!='fire'&&id!='hunger')fill(id,d)}
+    if(!foe&&S.ruins&&!S.tired){const d=dt/(AB_FILL.rest+AB_FILL.each*K.owned.length)/AB_FILL.calm;for(const o of K.owned)for(const id of keys(o))if(id!='fire'&&id!='hunger')fill(id,d)}
     // letting go of a dive in the air opens her eyes
     const air=!S.ground&&!S.wet;
     if(!foe&&air&&was&&!hold&&dive>.08&&S.vy<0&&lvOf('gaze')&&full('gaze')){const src=stare();const L=near(T,S.x,S.y,foe?16:30);if(L.length){fire('gaze',S.x,S.y);K.ents.push({k:'gaze',x:S.x,y:S.y+1,t:0,life:.5,to:L.map(q=>[q.x,q.y])});for(const q of L)petrify(q,src)}}
@@ -1489,7 +1490,7 @@ const NAME={1:'shallows',2:'styx',3:'phlegethon',4:'tartarus',5:'asphodel',6:'pa
 const PLUNGE=-12,PLUNGE_FIGHT=-9.5,BURN=5.5,ERUPT=11,BURN_PAY=2,VENT_W=2.6,VENT_TOP=17,VENT_VY=15.5;
 const HERD=6,HERD_PACE=18.5,HERD_TIME=11;
 // Miniboss of the Phlegethon: the Hydra. A head crushed cold grows back as two. A head struck while you burn is seared shut for good.
-const HYDRA={hp:170,pace:18.5,gap:5.6,heads:4,most:6,cold:11,base:20,per:.62,grow:2.4,again:2,sear:.085,rear:1.1,lock:.75,snap:.26,low:1.15,sweep:.6,cost:12,coin:5,burst:18,r:3.1};
+const HYDRA={hp:170,pace:18.5,gap:5.6,heads:4,most:6,cold:11,base:20,per:.62,grow:2.4,again:1.5,sear:.085,rear:1.1,lock:.75,snap:.26,low:1.15,sweep:.6,cost:12,coin:5,burst:18,r:3.1};
 function phlegethon(K){const{S,meets,bend,pin,ways,LOW,clean,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,slope,riverAt,go,add,last}=K,vents=[],bulls=[],heads=[];
   Object.assign(S,{vents,bulls,burn:0,plunges:0});
   // hold in from high up: the river swallows you and spits you out alight
@@ -1499,14 +1500,14 @@ function phlegethon(K){const{S,meets,bend,pin,ways,LOW,clean,chunk,grit,tall,bru
       const n=Math.min(5,2+S.plunges),F=flight(S.x,S.y,S.vx,S.vy,.75+rnd()*.35,.9),a=S.coinList.length;lay(F,n,Math.max(2,Math.min(2.8,S.vx*1.3/n)),1,'river',0);for(let i=a;i<S.coinList.length;i++)S.coinList[i].wait=S.t+.05+(i-a)*.05;return true}
     if(!S.burn)S.plunges=0;S.y=.01;fling(Math.max(18,S.vx*(hold?.9:.97)),hold?7.5:Math.max(8.5,Math.min(13,vy*.6)));ev('skip',{fire:1});return true} // it always throws you up again. Only a hard dive sets you alight
   function bull(o){const d=o.x-S.x;if(o.st=='gone'||d>90||d<-60)return;o.t+=DT;o.cd-=DT;
-    if(o.st=='graze'){if(d<64){o.x+=4.4*DT;o.y=h(o.x);o.ph+=4.4*DT/6}if(d<30+o.i*1.5){go(o,'run');o.v=6;if(!o.i)ev('herd',{o})}}
+    if(o.st=='graze'){if(d<64){o.x+=4.4*DT;o.y=h(o.x);o.ph+=4.4*DT/6}if(d<26){for(const b of bulls)if(b.g==o.g&&b.st=='graze'){go(b,'run');b.v=6+(HERD-1-b.i)*1.2;if(!b.i)ev('herd',{o:b})}}}
     else if(o.st=='sink'){o.v*=1-2*DT;o.x+=o.v*DT;o.y-=DT*2.2;if(o.t>1.6)go(o,'gone')}
-    else{const m=slope(o.x),want=(o.st=='stumble'?11:HERD_PACE+(d<4?2:0)+Math.sin(o.ph*.7+o.i*2)*.8)*(1-.18*Math.max(0,m)+.12*Math.max(0,-m)),q=o.i&&bulls.find(b=>b.g==o.g&&b.i==o.i-1),w=want+(q&&q.st!='gone'?Math.max(-6,Math.min(5,(q.x-o.x-6.6)*4)):0);o.v+=Math.max(-24*DT,Math.min(24*DT,w-o.v));o.x+=o.v*DT/Math.hypot(1,m);if(q&&(q.st=='run'||q.st=='stumble')&&o.x>q.x-5.4){o.x+=Math.max(-7*DT,q.x-5.4-o.x);o.v=Math.min(o.v,q.v)}o.y=h(o.x);o.ph+=o.v*DT/6;o.dip=Math.max(0,(o.dip||0)-DT*2.6);
+    else{const m=slope(o.x),want=(o.st=='stumble'?11:HERD_PACE+(d<4?2:0)+Math.sin(o.ph*.7+o.i*2)*.8)*(1-.18*Math.max(0,m)+.12*Math.max(0,-m)),q=o.i&&bulls.find(b=>b.g==o.g&&b.i==o.i-1),w=want+(q&&q.st!='gone'?Math.max(-6,Math.min(5,(q.x-o.x-6.6)*4)):0);o.v+=Math.max(-24*DT,Math.min(24*DT,w-o.v));o.x+=o.v*DT/Math.hypot(1,m);if(q&&(q.st=='run'||q.st=='stumble')&&o.x>q.x-4.6)o.v=Math.max(7,Math.min(o.v,q.v-1.5));o.y=h(o.x);o.ph+=o.v*DT/Math.hypot(1,m)/6;o.dip=Math.max(0,(o.dip||0)-DT*2.6);
       if(o.st=='stumble'&&o.t>.9)go(o,'run');
       if(riverAt(o.x)&&o.y<-.4){go(o,'sink');return}
       if(o.cd<0&&Math.abs(d)<2.4&&S.y-o.y<3.4){
         if(!S.ground&&S.vy<1.5&&S.y-o.y>.9){o.cd=.9;o.dip=1;const g=o.g;g.run=S.t-g.at<2.6?g.run+1:1;g.at=S.t;S.y=Math.max(S.y,o.y+2.3);fling(Math.max(S.vx,22)+.6,9.4+Math.min(2,g.run*.3));S.grace=1;link();const lead=!o.i&&!o.paid,n=lead?5:1+Math.min(2,g.run>>1);if(lead)o.paid=1;toss(o.x+1,o.y+3,n,1,S.vx*1.02,6);S.tally.bulls=(S.tally.bulls||0)+1;ev('back',{o,n:g.run,lead})}
-        else if(S.ground&&d>-.6&&o.st=='run'){o.cd=5;go(o,'stumble');setSpeed(S.speed*.95);o.v=Math.max(o.v,S.speed+4);bruise(.4,'shove');ev('shove',{o})}}}}
+        else if(S.ground&&d>-.6&&o.st=='run'){o.cd=5;go(o,'stumble');setSpeed(S.speed*.95);o.v=Math.max(o.v,S.speed+4);bruise(.45,'shove');ev('shove',{o})}}}}
   // ---- the Hydra: a body that swims under you and surfaces ahead, and the heads it carries ----
   const NECK_MAX=8.2*tall,alive=o=>o.heads.filter(q=>q.st!='seared');
   function spread(o){const L=alive(o);L.forEach((q,i)=>q.want=(i-(L.length-1)/2)*HYDRA.gap*(1+(tall-1)*.5))}
@@ -1545,7 +1546,8 @@ function phlegethon(K){const{S,meets,bend,pin,ways,LOW,clean,chunk,grit,tall,bru
       if(live&&(!near||Math.abs(dx)<Math.abs(near.x-S.x)))near=q;
       if(live&&S.burn>0&&o.cd<.3&&S.t-S.held>(S.erupted??-9)+.02){const e=bend(q.x+.8*tall,o.v,q.y+1*tall,7,1);if(e&&(!o.lean||e<o.lean.e))o.lean={e,x:q.x,y:q.y}} // alight, a dive leans onto a head
       if(!live||stone&&0)continue;
-      if((q.st=='snap'&&D<2.6||q.st=='back'&&q.t<.1&&D<2.6||q.st=='sweep'&&Math.abs(dx)<2&&S.y<2.6)&&!q.bit&&S.vy>-10&&!(S.burn>0)){q.bit=true;const n=Math.min(S.coins,g.cost);S.coins-=n;setSpeed(S.speed*.86);bruise(1,'bite');o.cd=.5;ev('bitten',{o:q,n});continue}
+      if((q.st=='snap'&&D<2.9||q.st=='back'&&q.t<.1&&D<2.9||q.st=='sweep'&&Math.abs(dx)<2&&S.y<2.6)&&!q.bit&&!(S.vy<(S.burn>0?-4:-10)&&(!(S.burn>0)||hold_))){ // fire is no armour: only a dive beats a biting head
+        q.bit=true;const n=Math.min(S.coins,g.cost);S.coins-=n;setSpeed(S.speed*.86);bruise(S.burn>0?1:1,'bite');o.cd=.5;ev('bitten',{o:q,n});continue}
       const hx=2.1*tall,hy=.5*tall,hu=Math.max(0,Math.min(1,(-dx*hx-dy*hy)/(hx*hx+hy*hy))),ex=dx+hx*hu,ey=dy+hy*hu,E=Math.hypot(ex,ey);if(!S.pin&&o.cd<=0&&!S.ground&&(S.burn>0||S.vy<-10)&&E<.95+.65*tall){const at={px:S.x+ex*.6,py:S.y+.9+ey*.6}; // a biting head: only a real dive beats it
         const fresh=S.t-S.held>(S.erupted??-9)+.02,ok=S.burn>0&&fresh&&clean(S.vy,-4); // the fire only bites in a dive begun after the lava threw you
         if(S.burn>0&&!ok){if(S.vy<0&&hold_){o.cd=.8;S.vy=7;S.grace=1;o.jolt=S.t;o.jx=q.x;o.hard=.45;ev('glance',{o,x:q.x,y:q.y,clean:false})}continue}
@@ -1575,11 +1577,11 @@ function phlegethon(K){const{S,meets,bend,pin,ways,LOW,clean,chunk,grit,tall,bru
 const CHAIN_Y=17,CHAIN_L=11,CHAIN_GAP=35,REACH_C=3.6,REACH_A=7.5,SWING=1.35,GOOD=[.36,1.1],PIT=-9,THROW=19.5,THROW_COST=4,WHEEL_R=4.6,WHEEL_TURNS=2.1,WHEEL_PAY=40;
 // Miniboss: Alecto, one of the three Furies. She hangs in the air where a good swing would send you. She heats a chain with her torch, or stoops at you while you swing.
 const FURY={hp:230,base:16,per:.75,cost:12,coin:5,burst:20,r:3.1,again:3,tell:.9,burn:.75,light:.6,brand:1.15,fall:14,scorch:6};
-function tartarus(K){const{S,meets,bend,pin,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,riverAt,go}=K,chains=[],birds=[],jars=[];let hold_=false;
+function tartarus(K){const{S,feed,meets,bend,pin,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,riverAt,go}=K,chains=[],birds=[],jars=[];let hold_=false;
   const brands=[];Object.assign(S,{chains,birds,jars,brands,hang:null,slung:0,swings:0});
   // The way the stone was flying fades into the swing, so the chain takes it up without a jerk.
   const place=(H)=>{const o=H.o,k=H.t*Math.exp(-H.t/.075);S.x=o.x+Math.sin(H.th)*H.r+(H.cx||0)*k;S.y=o.y+H.up-Math.cos(H.th)*H.r-.9+(H.cy||0)*k};
-  function grab(o){if(S.t-(S.fresh??-9)<3)S.lazy=0;const dx=S.x-o.x,up=o.wheel?0:Math.max(0,S.y+.9+5.5-o.y),dy=o.y+up-(S.y+.9),v=Math.max(23,Math.min(30,S.speed+1)),r=o.wheel?WHEEL_R:Math.max(6.5,Math.min(CHAIN_L+1,Math.hypot(dx,dy)));
+  function grab(o){feed();const dx=S.x-o.x,up=o.wheel?0:Math.max(0,S.y+.9+5.5-o.y),dy=o.y+up-(S.y+.9),v=Math.max(23,Math.min(30,S.speed+1)),r=o.wheel?WHEEL_R:Math.max(6.5,Math.min(CHAIN_L+1,Math.hypot(dx,dy)));
     S.hang={o,up,th:o.wheel?Math.atan2(dx,dy):Math.max(-1.15,Math.min(.5,Math.atan2(dx,dy))),r0:Math.hypot(dx,dy),r:Math.hypot(dx,dy),R:r,v,dir:1,t:0,turn:0,half:0};S.ground=S.wet=false;S.air=0;S.roll=0;S.slung=0;o.t=0;o.held=true;ev(o.wheel?'wheel':'grab',{o})}
   function release(why){const H=S.hang,o=H.o,th=o.wheel?((H.th+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI:H.th,ok=H.dir>0&&th>GOOD[0]&&th<GOOD[1]&&!why;S.hang=null;S.lastC=o;o.held=false;o.t=0;o.used=S.t;S.idle=S.t;
     const v=H.v*(ok?1.06:H.dir>0?1:.95)+(ok?1:0),up=H.dir>0?Math.max(-.2,Math.min(1.1,th)):0;fling(Math.max(ok?21:17,v*Math.cos(up*.75)),ok?8.5+Math.min(4.5,(th-GOOD[0])*7.5):Math.max(3,Math.min(9,12*Math.sin(up))));S.grace=1;S.slung=ok?2:1;
@@ -1638,10 +1640,11 @@ function tartarus(K){const{S,meets,bend,pin,chunk,grit,tall,bruise,ev,link,pay,t
     bot(n,sig,lag){const R=riverAt(S.x);if(S.hang){const H=S.hang;return!(H.dir>0&&(H.o.wheel?H.turn>(n*sig>1.6?.8:9)&&Math.sin(H.th)>.4&&Math.cos(H.th)>.3:H.th>.7+n*sig*.22-lag*2))}if(!R||!R.q.pit||S.ground)return null;
       const c=chains.find(c=>c.x>S.x-REACH_C&&(!c.used||S.t-c.used>1.5));if(!c)return false;const B=S.boss;if(B&&S.slung==2&&B.st!='hurt'&&B.x>S.x-1&&B.x-S.x<27&&S.vy>-6&&n*sig<1.1)return B.y<S.y-1&&B.x-S.x<9;const t=Math.max(0,(c.x-S.x-1.2+n*sig*.8)/S.vx-lag),yh=S.y+.9+S.vy*t-17*t*t,lo=c.wheel?4:c.y-CHAIN_L-1;return t<.1?true:yh>=lo&&(yh<c.y-5||t<.2)}}}
 /*5 The Asphodel Meadows: long open hills, the fastest ground in the run. Speed itself pays: over FLOW the flowers shed gold, and the drifting dead rise as you pass.*/
+const BOAR={T:1.35,near:15,run:10,trot:2.6,low:3.3,bag:9}; // a mad boar on the open meadow: the same rule as the ghouls
 const FLOW=26.5,FLOW_EVERY=.3,FLOW_BOOST=3.2,WAKE=17,DEER_PACE=25.5,DEER_TIME=14,DEER_BAG=14;
 // Miniboss: Orion, still driving over the meadow the beasts he killed in life. He keeps out of reach: knock his own quarry into him. His club comes back along the ground, so be in the air.
 const CLUB_FALL=.7,HERD_IN=12,HUNT={hp:290,gap:23,base:12,per:.6,every:1.65,throwEvery:3.9,tell:.8,cost:12,coin:3,burst:20,fast:18.5,ram:28,bare:1.5},AIM_Y=2;
-function asphodel(K){const{S,meets,bend,pin,fair,LOW,HIGH,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,h,slope,riverAt,go}=K,shades=[],deer=[];let drip=0,hold_=false,wake=0;
+function asphodel(K){const{S,ways,meets,bend,pin,fair,LOW,HIGH,chunk,grit,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,h,slope,riverAt,go}=K,shades=[],deer=[];let drip=0,hold_=false,wake=0;
   Object.assign(S,{shades,deer,flow:0,club:null});
   function run(o,want){const m=slope(o.x);o.v+=Math.max(-24*DT,Math.min(34*DT,want*(1-.12*Math.max(0,m)+.1*Math.max(0,-m))-o.v));o.x+=o.v*DT/Math.hypot(1,m);o.y=h(o.x);o.ph+=o.v*DT/6.4}
   function throwAt(o,B){const T=.45+Math.max(0,B.x-o.x)/75;o.B=B;o.T0=T;o.vx=B.v+(B.x-o.x)/T;o.vy=(B.y+5*tall-o.y)/T+11*T;o.a=0}
@@ -1651,9 +1654,12 @@ function asphodel(K){const{S,meets,bend,pin,fair,LOW,HIGH,chunk,grit,tall,bruise
     const B=S.boss;if(o.game&&B&&B.kind=='orion'&&(above&&v0>=HUNT.fast&&(o.hold||v0>25)||v0>=HUNT.ram)){o.pow=v0+(o.hold?5:0);o.ok=!!(above&&o.hold);throwAt(o,B);go(o,'shot');toss(o.x,o.y+2,HUNT.coin,1,S.vx,7);ev('shot',{o,...o.at})}
     else{o.vx=S.vx+3;o.vy=above?4.5:7;go(o,'flung');if(o.game||!o.bag){toss(o.x,o.y+2,1,1,S.vx,7);if(o.game)ev('short',{o})}else{toss(o.x,o.y+2,o.bag,2,S.vx*1.02,9);link();S.tally.deer=(S.tally.deer||0)+1;ev('stag',{o,n:o.bag*2})}}}
   function beast(o){const d=o.x-S.x;if(o.st=='gone'||d>100)return;o.t+=DT;
-    if(o.st=='graze'){if(d<34){go(o,'run');o.v=9;ev('flush',{o})}}
-    else if(o.st=='run'){if(o.mad){o.v=Math.max(7,S.vx-HERD_IN);o.x+=(S.vx-HERD_IN)*DT;o.y=h(o.x);o.ph+=o.v*DT/6.4}else run(o,o.game?Math.max(11,S.vx-8.5):DEER_PACE-.25*o.t);if(!o.game&&(o.drop=(o.drop||0)+DT)>.45&&o.bag>4&&d<26){o.drop=0;o.bag--;S.loose.push({x:o.x-1,y:o.y+2.4,vx:o.v*.5,vy:7,v:1,t:0,ph:rnd()*9})}
-      if(!o.pin&&o.game&&!o.mad&&d>-3&&d<16&&S.boss)bend(o.x,o.v,o.y+2,5);if(!o.pin&&!S.pin&&meets(o.x,o.y,o.y+2,1.7))struck(o);else if(d<-12||!o.game&&o.t>DEER_TIME)go(o,'gone')}
+    if(o.st=='graze'&&o.mad){const T=d/(S.vx+BOAR.run);if(S.boss&&d>50)o.st='gone';else if(S.boss||d<BOAR.near){o.mad=0;o.v=4;o.bag=0;go(o,'away')} // no fair moment came: he turns and makes off
+      else{if(d<75){o.x-=BOAR.trot*DT;o.y=h(o.x);o.ph+=BOAR.trot*DT/2.6}if(T<BOAR.T&&(o.look=(o.look||0)-DT)<=0){o.look=.07;if(ways(T,LOW(BOAR.low))>1){o.v=BOAR.trot;go(o,'run');ev('charge',{o})}}}}
+    else if(o.st=='graze'){if(d<75){o.x+=1.8*DT;o.y=h(o.x);o.ph+=1.8*DT/3}if(d<34){go(o,'run');o.v=9;ev('flush',{o})}}
+    else if(o.st=='run'){if(o.mad&&!o.game){o.v=Math.min(BOAR.run,o.v+40*DT);o.close=S.vx+o.v;o.x-=o.v*DT;o.y=h(o.x);o.ph+=o.v*DT/5} // he runs at you over the ground
+      else if(o.mad){const z=HERD_IN;o.v=Math.max(7,Math.abs(S.vx-z));o.x+=(S.vx-z)*DT;o.y=h(o.x);o.ph+=o.v*DT/6.4}else run(o,o.game?Math.max(11,S.vx-8.5):DEER_PACE-.25*o.t);if(!o.game&&!o.mad&&(o.drop=(o.drop||0)+DT)>.45&&o.bag>4&&d<26){o.drop=0;o.bag--;S.loose.push({x:o.x-1,y:o.y+2.4,vx:o.v*.5,vy:7,v:1,t:0,ph:rnd()*9})}
+      if(!o.pin&&o.mad&&!o.game&&d>-2&&d<14)bend(o.x,S.vx-o.close,o.y+2,6);if(!o.pin&&o.game&&!o.mad&&d>-3&&d<16&&S.boss)bend(o.x,o.v,o.y+2,5);if(!o.pin&&!S.pin&&meets(o.x,o.y,o.y+2,1.7))struck(o);else if(d<-12||!o.game&&o.t>DEER_TIME)go(o,'gone')}
     else if(o.st=='shot'){const B=o.B;
       if(o.on>0){o.on-=DT;o.x=B.x+o.ox;o.y=B.y+o.oy;if(o.on<=0){o.vx=B.v*.35;o.vy=4;go(o,'flung')}} // it stays on him for a moment, so you see what hurt him, and then drops
       else{const r=Math.max(.05,o.T0-o.t),live=!B.T.dead,ty=B.y+AIM_Y*tall; // it homes on his ribs, not on the air above his head
@@ -1687,6 +1693,7 @@ function asphodel(K){const{S,meets,bend,pin,fair,LOW,HIGH,chunk,grit,tall,bruise
   return{
     beat(b,at){if(b=='shades')for(let i=0;i<7;i++)shades.push({x:at.top+10+i*2.3+rnd()*1.2,y:0,k:i%3,st:'stare',t:rnd()*5,ph:rnd()*9,vx:0,vy:0});
       if(b=='deer')deer.push({k:1,x:at.top+3,y:0,v:0,st:'graze',t:0,ph:rnd()*6,a:0,bag:DEER_BAG});
+      if(b=='boar')deer.push({k:0,mad:1,x:at.top,y:h(at.top),v:0,st:'graze',t:0,ph:rnd()*6,a:0,bag:BOAR.bag});
       if(b=='orion'){const o={kind:'orion',name:'Orion',x:at.top+4,y:0,v:0,ph:0,st:'wait',t:0,next:1.2,aim:3.4,hp:HUNT.hp*RM.mini,max:HUNT.hp*RM.mini};o.T={x:0,y:0,r:3,vx:0,boss:true,dead:false,biome:orion,hurt:n=>hurt(o,n)};S.bosses.push(o)}},
     lines(){for(const o of[...shades,...deer,...S.bosses])if(!o.R&&o.y==0)o.y=h(o.x)},
     step(hold){hold_=hold;
@@ -1703,7 +1710,7 @@ function asphodel(K){const{S,meets,bend,pin,fair,LOW,HIGH,chunk,grit,tall,bruise
         const d=q.x-S.x;if(!q.hit&&Math.abs(d)<2&&Math.abs(S.y+.9-q.y)<2.4){q.hit=true;const n=Math.min(S.coins,HUNT.cost);S.coins-=n;setSpeed(S.speed*.86);bruise(.9,'club');ev('clubbed',{o:q,n})}if(d<-22)S.club=null}},
     marks(){const L=[];for(const o of deer)if(o.st=='run'&&o.x>S.x-2&&o.x<S.x+34)L.push({x:o.x,v:o.v,y:o.y+1.4,r:1.7});return L}}}
 /*6 The House of Hades: bronze doors that only speed opens, still pools of Lethe that make you forget your powers if you sink, and Persephone's pomegranates, six to a branch.*/
-const DOOR_H=9,DOOR_V=18,DOOR_COIN=3,FORGET=5;
+const DOOR_H=9,DOOR_V=20,DOOR_COIN=3,FORGET=5;
 // Miniboss: Minos, who judges the dead with the golden scales. Fall on the empty pan: the harder you come down, the harder his side is thrown. He empties his urn at you: white lots pay, black ones condemn.
 const JUDGE={hp:180,pace:19,arm:6.2,base:9,per:1.9,again:3,tell:.8,cost:12,white:8,burst:22,coin:5,lift:1.2,wave:15};
 function palace(K){const{S,hasty,meets,bend,pin,fair,LOW,HIGH,clean,chunk,grit,glance,tall,bruise,ev,link,pay,toss,fling,setSpeed,rnd,snap,lay,flight,h,slope,riverAt,go}=K,doors=[],lots=[],trees=[],waves=S.waves,guests=[];let hold_=false;
@@ -1756,7 +1763,7 @@ function palace(K){const{S,hasty,meets,bend,pin,fair,LOW,HIGH,clean,chunk,grit,g
     boss:minos,
     step(hold){hold_=hold;if(S.forget>0&&(S.forget-=DT)<=0){S.forget=0;ev('recall')}
       for(const o of guests)guest(o);for(const o of doors)servant(o);
-      for(const o of doors){if(o.hit){o.t+=DT;continue}if(Math.abs(o.x-S.x)<1.2&&S.y<o.y+DOOR_H){o.hit=true;o.t=0;if(S.speed>=DOOR_V){o.g.n++;o.open=1;toss(o.x+1.5,o.y+2.5,DOOR_COIN+o.g.n-1,1,S.vx*1.04,7);link();ev('door',{o,n:o.g.n});if(o.g.n==o.g.all){const n=pay(12);S.tally.halls=(S.tally.halls||0)+1;ev('hall',{o,n})}}else{o.open=1;setSpeed(S.speed*.72);snap('door');bruise(.7,'door');ev('barred',{o})}}else if(S.x>o.x+2)o.hit=true,o.t=9,o.over=1}
+      for(const o of doors){if(o.hit){o.t+=DT;continue}if(Math.abs(o.x-S.x)<1.2&&S.y<o.y+DOOR_H){o.hit=true;o.t=0;if(S.speed>=DOOR_V){o.g.n++;o.open=1;toss(o.x+1.5,o.y+2.5,DOOR_COIN+o.g.n-1,1,S.vx*1.04,7);link();ev('door',{o,n:o.g.n});if(o.g.n==o.g.all){const n=pay(12);S.tally.halls=(S.tally.halls||0)+1;ev('hall',{o,n})}}else{o.open=1;setSpeed(S.speed*.72);snap('door');if(!o.g.sore)bruise(.7,'door');o.g.sore=1;ev('barred',{o})}}else if(S.x>o.x+2)o.hit=true,o.t=9,o.over=1}
 
       for(let i=lots.length;i--;){const o=lots[i];o.t+=DT;o.a+=DT*9;o.x+=(S.vx+o.rel)*DT;const f=(riverAt(o.x)?0:h(o.x))+.75;o.vy-=26*DT;o.y+=o.vy*DT;if(o.y<f){o.y=f;o.vy=Math.max(0,-o.vy*.35)}
         if(Math.abs(o.x-S.x)<1.7&&Math.abs(o.y-S.y-.9)<1.9){lots.splice(i,1);if(o.w)ev('white',{o,n:pay(JUDGE.white,1)});else if(!o.g.hit){o.g.hit=1;const n=Math.min(S.coins,JUDGE.cost);S.coins-=n;setSpeed(S.speed*.87);bruise(.65,'lot');ev('black',{o,n})}}else if(o.x<S.x-20)lots.splice(i,1)}},
@@ -1767,16 +1774,19 @@ const DEFAULTS={gravity:9,diveGravity:34,boost:3,drag:.003};
 const BODY=.95,BEND=8,BEND_FAR=6,BEND_PULL=70,PIN=.05; // how a blow lands: the size of the stone, how a dive leans, how long it sits on the body
 const FLOW_IN=.09,LIFT_T=.12,LIFT_MIN=.1,HILL_W=1.12,HILL_H=1.12,STEEP=1.7,CRUISE=[17.5,18,18.3,18.6,18.8,19],CRUISE_WAIT=.45,CRUISE_PULL=3.2; // no climb is steeper than about 43 degrees; the pace the stone always comes back to, how long after a blow, and how hard
  // seconds to pay out a change of speed; and how far the hill must drop away before the stone leaves it
-const MIN_SPEED=6,START_SPEED=14,MIN_AIR=.25,CLIMB_BRAKE=9,LAND_KEEP=.88,GLANCE_KEEP=.95,GLANCE=.7,PERFECT_ANGLE=.6,PERFECT_SLOPE=-.1,DT=1/120;
+const MIN_SPEED=6,START_SPEED=14,MIN_AIR=.25,CLIMB_BRAKE=9,LAND_KEEP=.88,GLANCE_KEEP=.95,GLANCE=.7,PERFECT_ANGLE=.85,PERFECT_SLOPE=-.05,PERFECT_AIR=.5,CREST=2.6,DT=1/120;
 // A perfect dive is worth two links, and has to be held for DIVE_HOLD: tapping does not count. Sinking costs TOLL coins. Clean skips in a row throw up more coins.
 // Chain: good dives, clean skips and catches add a link. Every LINK links raise what a coin is worth. A bad landing or a sinking breaks it.
-const LINK=[0,3,5,5,4,4,4],DIVE_HOLD=.42,TOLL=4,MULT_MAX=[0,4,3,3,3,4,3],REACH_X=2.1,REACH_Y=2.1;
+const LINK=[0,3,5,5,4,4,4],DIVE_HOLD=.32,TOLL=4,MULT_MAX=[0,4,3,3,3,4,3],REACH_X=2.1,REACH_Y=2.1;
 // Water: let go just before you touch it for a clean skip
 const CLEAN=.2,LATE=.07,CLEAN_POP=9.2,CLEAN_PUSH=1.3,SKIP_SPEED=14,SKIP_ANGLE=.8,SKIP_BOUNCE=.55,SKIP_MIN_VY=4.5,SKIP_KEEP=.93,SPLASH_KEEP=.72,WATER_DRAG=.015,WET_MIN=12,WET_HOP=.35;
 const RAMP_SPEED=24,RAMP_BLEND=.5,RAMP_MIN=22,RAMP_MAX=29;
 // Momentum. Below WIND_TOP a downhill pushes harder and climbs brake less, so a mistake costs a moment and not a stall. Same as the Charon fight.
 const WIND_TOP=24,WIND=11,WIND_CLIMB=.45,ROLL_MAX=3; // rolling longer than ROLL_MAX without flying breaks the chain
 const M_DRAIN_BELOW=12,M_DRAIN=.09,M_FILL_ABOVE=15;
+// Mistakes take the pace away, and the stone can come to a near stop. PACE_LOST: what one bad landing costs of the pace it comes back to, in m/s, by region. A hit costs half as much again, holding on up a hill HOLD_UP a second.
+// The pace comes back by itself at PACE_BACK a second, and a good dive gives nearly all of it back at once. STALL_DRAIN: momentum lost a second when it stands still (none from 12 m/s up).
+const STOP=.7,PACE_LOST=[1.5,2,2.8,4,5,5.5],HOLD_UP=[5,6,7,7.5,8,8],PACE_BACK=[5.5,5.5,4.2,4.1,4,4],IDLE=[14,14,12,11,10,10],TIRED_MOST=2.5,PACE_TIRED=[.8,.8,1,1,1.1,1.2],PACE_MAX=[15,16.5,17.6,18,18.2,18.4],STALL=4,STALL_DRAIN=[.16,.2,.28,.3,.32,.34];
 // Miniboss of The Shallows: Eurynomos, gorged on the coins of the dead. His vulture skin turns a hit from the side, so land on him. He shrinks as they come back out.
 const GLUT={hp:90,size:2.1,pace:17.5,base:15,per:.75,skin:5,cough:.3,burst:12,coin:3,bite:15,again:3.4,hurl:.62,bone:16,bone_y:7.4,crouch:.5,fly:1};
 // Miniboss of the Styx: the shade of Achilles, wading the river he was dipped in. Only the heel can be hurt, and only while it is out of the water.
@@ -1785,6 +1795,8 @@ const GLUT={hp:90,size:2.1,pace:17.5,base:15,per:.75,skin:5,cough:.3,burst:12,co
 const ACH={ready:true,hp:130,pace:20,stride:15,r:3.4,base:21,per:.95,slam:2.2,skin:.3,gap:27,first:.5,again:[.5,.35,.2],aim:.95,ready_:.5,reachT:1.2,stab:.3,stuck:3.2,help:2.2,sink:.55,stampAt:.62,throwAt:.62,wave:17,fast:24,band:6.3,plan:[['stamp','aim','throw','aim'],['throw','aim','stamp','throw','aim'],['throw','stamp','aim']],cost:15,coin:6,burst:15,walk:.4,bare:1.8,reach:2.7,swell:12,soft:.3};
 // He throws at the water ahead of you. The spear stands there, his bare heel just behind it: come down over the shaft and onto the heel. While he walks the heel is hard to hit and hardly hurts.
 // Creatures
+// A ghoul lies in wait. He only leaps when there are at least two ways out: be in the air, or come down on him.
+const GHOUL={from:330,step:[150,210],lead:[10,27],coil:.55,fly:.75,high:4.2,low:2.5,bite:8,bag:8,keep:.9},GUARD=[1,2,5];
 const THIEF_SEE=42,THIEF_TIME=10,THIEF_BAG=12,STRIDE=4.67,LIMP=1.4,RIDERS=3,RIDER_WEIGHT=.7,FARE=7,HAND_COIN=6,HAND_FINE=15,RAIN=4.5,OATH_PAY=2;
 // where the bare heel is through half a walking loop, from his hips and the water (measured off the drawing)
 const HEEL=[[-3.54,-.77],[-4.11,.96],[-2.75,2.48],[-.84,2.2],[1.08,1.02],[2.76,-.55],[3.27,-1.05]],SPEAR=7.18;
@@ -1837,16 +1849,18 @@ const RUIN={a:{w:6,h:6.2,n:16},b:{w:4,h:4.2,n:9}},ruinOf=(lv,k)=>{const q=typeof
 // Air time: after LOFT seconds up, a pot starts to fill and grows faster the longer you stay. Paid on a clean landing, twice over on a perfect one.
 const LOFT=1.3,LOFT_STEP=.38,LOFT_CAP=60;
 // What a dive pays: more for a longer drop and a longer chain, times the multiplier. A plain dive onto a downhill pays a share of it. DIVE_BIG metres of drop pull in every coin in sight.
-const DIVE_PAY=[10,1.8,2.4],DIVE_PLAIN=.25,DIVE_BIG=13,MAGNET=1.1;
-// Rolling without playing: after LAZY_GRACE seconds the momentum runs down, a little in the first places and faster further on. Any real try sets it back.
-const LAZY_PAY=.4,LAZY_GRACE=9,DEPTH={1:0,2:1,5:2,3:3,4:4,6:5},LAZY=[.013,.018,.016,.018,.02,.024],THUD_COST=[0,0,.012,.02,.028,.035];
+// Good dives in a row (hot): the ground shakes ahead of the stone and breaks what stands on it, further each time. SHOCK: reach of the first, more for each after, the most, speed of the wave, seconds the row lasts
+const SHOCK=[18,8,46,22,14],DIVE_PAY=[5,.8,1.2],DIVE_PLAIN=.25,DIVE_BIG=13,MAGNET=1.1;
+// Momentum comes from playing, not from time. An aimed dive, a clean skip, a catch or a blow feeds it for FED seconds; GRACE seconds after the last one it runs down by TIRE a second and the pace drops with it, gently in the first places and harder further on.
+const NEW={grace:4,tire:.05,hold:.25,rest:7}, // until the first good dive of a run that teaches: rolling on by itself ends before the first boss, and every real press rests it a while
+ LAZY_PAY=.4,FED=3.5,DEPTH={1:0,2:1,5:2,3:3,4:4,6:5},GRACE=[9,11,7,7.5,6.5,8],TIRE=[.018,.018,.026,.025,.028,.027],FIGHT_GRACE=12,FIGHT_TIRE=.5,THUD_COST=[.006,.012,.025,.045,.055,.06];
 // Danger past Charon, by DEPTH. HURT is the momentum a creature's hit takes (doors, pits and spears take a share of it), FILL how fast it comes back by itself, HEAL what a perfect dive gives back on top of the usual .08 (the powers patch replaces that number, keep it).
-const HURT=[0,0,.22,.25,.25,.3],FILL=[.12,.12,.04,.034,.029,.022],HEAL=[0,0,.02,.03,.08,.1];
+const DEPTH_=DEPTH;const HURT=[.12,.14,.22,.25,.25,.3],FILL=[.12,.12,.07,.08,.06,.08],HEAL=[0,0,.012,.018,.05,.06];
 // A dare: a rich trail that ends in a gap between two stands of planted spears. Dive into the gap for DARE_PAY; come down on the points and it costs you. Rolling into them only snaps the shafts.
 const DARE_GAP=[0,0,6,5.8,5.6,5.4],DARE_W=3.4,DARE_PAY=[0,0,40,48,56,64],DARES={5:[.5],3:[.27,.72],4:[.27,.72],6:[.27,.5,.74]};
 // A miniboss stays until it is beaten, or for FIGHT seconds. There is ground for all of that; when the fight ends, what is left of it beyond FIGHT_SEE metres is taken out (trim), so the biome ends soon after.
 const BITE={orion:1.95,minos:2,hydra:1.05}; // how much a clean dive takes from each of these, against the others
-const CHUNK=.06,CHUNK_GAP=2,DIVE_CLEAN=-12,MIDDLE=8,LAST=13,EASE=1.25;const FIGHT=80,FIGHT_LEN=2250,FIGHT_SEE=92,RAM_CAP=1/8,capHit=(t,o,n)=>{const M=o.max*RAM_CAP;o.cn=Math.max(0,(o.cn||0)-(t-(o.ct??t))*M/1.2);o.ct=t;n=Math.max(0,Math.min(n,M-o.cn));o.cn+=n;return n},BLOW_FILL=.05; // no single blow takes more than RAM_CAP of the bar
+const CHUNK=.06,CHUNK_GAP=2,DIVE_CLEAN=-12,MIDDLE=8,LAST=13,EASE=1.25;let FIGHT=80,FIGHT_LEN=2250;const FIGHT_SEE=92,RAM_CAP=1/8,capHit=(t,o,n)=>{const M=o.max*RAM_CAP;o.cn=Math.max(0,(o.cn||0)-(t-(o.ct??t))*M/1.2);o.ct=t;n=Math.max(0,Math.min(n,M-o.cn));o.cn+=n;return n},BLOW_FILL=.05; // no single blow takes more than RAM_CAP of the bar
 // How far a miniboss is worn down: 0, 1 or 2. Each third brings something new.
 const third=o=>{const q=o.hp/o.max;return q>2/3?0:q>1/3?1:2};
 // The first dive of a run bursts open like a chest.
@@ -1912,9 +1926,13 @@ function build(L,lv,r){L=[...L];
 // The great strings: a ship's rope on the Styx, the bow of Heracles in the meadow, Persephone's loom. Dive onto one, hold to draw it down, let go to be shot on.
 const STRINGS={2:[.3,.74],5:[.22,.55,.86],6:[.28,.72]},STR={y:3.3,half:4.8,reach:6.4,draw:2.75,time:.5,sweet:.42,slack:1.25,vx:7,vy:14.5,after:8};
 let RM={fill:1,start:1,perfect:1,reach:1,coins:1,mini:1,memory:false};
-function makeCollect(T,seed,opt={}){
+// The same work in small slices, so the next leg can be laid while the stone is rolling without holding up a frame
+function makeCollect(...a){const g=makeSlices(...a);let r;do r=g.next();while(!r.done);return r.value}
+function*makeSlices(T,seed,opt={}){
+  // a leg of the infinite road: starts where the last one ended, and its danger is set by how far the run has come, not by which region it is
+  const LEG=opt.leg||null,DEPTH=LEG?Object.fromEntries([1,2,3,4,5,6].map(q=>[q,LEG.depth])):DEPTH_,STRAIN=LEG?.strain||1,PK=LEG?'cents':'owe';FIGHT=LEG?ROAD.fight:80;FIGHT_LEN=LEG?ROAD.fightLen:2250;
   RM={fill:1,start:1,perfect:1,reach:1,coins:1,mini:1,memory:false,...(opt.mods||(globalThis.RB&&RB.mods))};
-  const rnd=makeRng(seed),lr=makeRng(seed^0x5bd1e995),P=[{x:-60,y:12},{x:-16,y:12},{x:0,y:1}],list=opt.biomes||[opt.level||1],joins=[];let level=list[0];
+  const rnd=makeRng(seed),lr=makeRng(seed^0x5bd1e995),P=LEG?.pre?[{x:LEG.pre[0].x-60,y:LEG.pre[0].y},...LEG.pre,{x:LEG.pre[LEG.pre.length-1].x+ROAD.slope,y:1}]:[{x:-60,y:12},{x:-16,y:12},{x:0,y:1}],list=opt.biomes||[opt.level||1],joins=LEG?.pre?[{x0:P[P.length-2].x,x1:P[P.length-1].x,from:LEG.from,to:list[0],done:false}]:[];let level=list[0];
   const rivers=[],coins=[],lines=[],loose=[],graves=[],thieves=[],elms=[],plutus=[],souls=[],hands=[],wrecks=[],oaths=[],bosses=[],later=[],ramps=[],riders=[],crests=[],ruins=[],strings=[],steps=[],spears=[],dares=[];
   const omens={},omenAt=x=>{let n=list[0];for(const J of joins)if(J.to&&x>J.x0)n=J.to;return omens[n]},at_=x=>{let n=list[0];for(const J of joins)if(J.to&&x>J.x0)n=J.to;return n};let ci=0,open=null;const last=()=>P[P.length-1];
   const cross=(a,b,y)=>a.x+(b.x-a.x)*Math.acos(Math.max(-1,Math.min(1,1-2*(y-a.y)/(b.y-a.y))))/Math.PI;
@@ -1922,7 +1940,7 @@ function makeCollect(T,seed,opt={}){
   const j=v=>v*(.92+rnd()*.16);
   const pluto=lr()<.5?0:1;let nPlutus=0;
   for(const lv of list){level=lv;nPlutus=0;const first=bosses.length,mixed=opt.biomes&&opt.omens!==false,or=makeRng((seed^0x2f6e2b1+lv*7919)>>>0),omen=opt.omen||(mixed&&or()>.33?OMENS[lv][Math.floor(or()*OMENS[lv].length)]:null);omens[lv]=omen;
-    let list_=mixed&&DECK[lv]?deal(lv,or):LEVEL[lv];const teach=opt.teach&&(lv==1||lv==2)&&(typeof opt.teach!='object'||opt.teach[lv]);
+    let list_=LEG?LEG.beats:mixed&&DECK[lv]?deal(lv,or):LEVEL[lv];const teach=opt.teach&&(lv==1||lv==2)&&(typeof opt.teach!='object'||opt.teach[lv]);
     if(teach&&lv==1){for(const[step,pts,k,ruin]of opt.track||TEACH){const x0=last().x;for(const[w,y]of pts)add(w,y);const top=P.slice(-pts.length).reduce((a,q)=>q.y>a.y?q:a).x;if(k)crests.push({x0,top,k});if(ruin)ruins.push({k:ruin,lv,x:P[P.length-2].x,...ruinOf(lv,ruin),id:lr(),hit:false,t:0});steps.push({step,x0,x1:last().x})}const L=LEVEL[1];list_=[...L.slice(0,SHORT1),...L.slice(L.findIndex(b=>b[4]=='glutton'))]}
     if(teach&&lv==2){const x0=last().x;list_=[['shape',[[20,7],[30,.5]],0],['river',150,{calm:1}],['shape',[[20,7],[30,.5]],0],...list_.slice(4)];steps.push({step:'water',x0,x1:1/0,lv})}
     if(opt.teach=='only')list_=teach&&lv==2?list_.slice(0,3):[];
@@ -1955,8 +1973,9 @@ function makeCollect(T,seed,opt={}){
   for(let q=first;q<bosses.length;q++)bosses[q].end=last().x;for(const l of later)if((l[2]=='orion'||l[2]=='minos')&&!l.end)l.end=last().x;later.push([lv,'end',last().x]);
   // Between biomes: one last hill, then a long easy slope where the look changes and the shop can open
   for(const q of steps)if(q.lv==lv)q.x1=last().x;
+  if(LEG){add(...ROAD.crest);joins.push({x0:last().x,x1:last().x+ROAD.slope,from:lv,to:LEG.next,done:false});add(ROAD.slope,1);add(60,8);add(60,1);continue}
   if(opt.biomes){add(17,9.5);const J={x0:last().x,x1:0,from:lv,to:list[joins.length+1]||null,done:false};add(62,1);J.x1=last().x;joins.push(J)}}
-  level=list[0];let endX;if(opt.biomes){endX=joins[joins.length-1].x0+12;add(500,-60)}else{add(20,12);endX=last().x+2;add(500,12)}
+  level=list[0];let endX;if(LEG)endX=1e9;else if(opt.biomes){endX=joins[joins.length-1].x0+12;add(500,-60)}else{add(20,12);endX=last().x+2;add(500,12)}
   const seg=x=>{x=Math.max(P[0].x,Math.min(x,last().x-1));if(P[ci]&&P[ci].x<=x&&P[ci+1]&&P[ci+1].x>x)return ci;if(P[ci+1]&&P[ci+1].x<=x&&P[ci+2]&&P[ci+2].x>x)return ++ci;let a=0,b=P.length-1;while(b-a>1){const m=a+b>>1;P[m].x<=x?a=m:b=m}return ci=a};
   let pk=0,pkN=0;const peak=()=>{if(pkN!=P.length){pkN=P.length;pk=0;for(const q of P)if(q.y>pk)pk=q.y}return pk};
   const h=x=>{const i=seg(x),a=P[i],b=P[i+1];return a.y+(b.y-a.y)*(1-Math.cos(Math.PI*(x-a.x)/(b.x-a.x)))/2};
@@ -1966,6 +1985,11 @@ function makeCollect(T,seed,opt={}){
     points:P,h,slope,riverAt,rivers,lines,coinList:coins,loose,graves,thieves,elms,plutus,souls,hands,wrecks,oaths,bosses,ruins,steps,spears,dares,strings,pull:null,surf:[],bones:[],waves:[],loft:0,pot:0,boss:null,riders,oath:null,rain:0,events:[],over:null,targets:[],tally:{lines:0,bosses:0,thieves:0,riders:0,skips:0,oaths:0}};
   const ev=(type,o)=>S.events.push({type,x:S.x,y:S.y,...o});
   S.y=h(S.x);for(const o of[...souls,...thieves,...plutus,...bosses])if(!o.giant&&!o.kind)o.y=h(o.x);
+  // Where they lie in wait: on open ground before the miniboss, never at the very start, and never beside something else that wants your eye
+  for(const lv of list){if(!GUARD.includes(lv)||opt.teach=='only')continue;const J=joins.findIndex(q=>q.from==lv),x0=J>0?joins[J-1].x1:0,B=bosses.find(o=>o.x>x0),x1=(B?.giant?B.R.lip-60:B?B.x-80:J>=0?joins[J].x0:endX),t0=Math.max(x0+GHOUL.from*(LEG?LEG.first?.8:.3:lv==1?1:.45),...steps.filter(q=>q.lv==lv&&q.x1<1e9).map(q=>Math.min(q.x1+90,q.x0+560)));
+    for(let x=t0;x<x1;x+=GHOUL.step[0]+lr()*(GHOUL.step[1]-GHOUL.step[0]))for(let k=0;k<8;k++){const q=x+k*9;if(q>x1||[-24,-12,0,12].some(u=>riverAt(q+u))||[...ruins,...thieves,...elms,...plutus,...souls,...graves].some(o=>Math.abs(o.x-q)<16)||strings.some(o=>Math.abs(o.x-q)<55))continue;
+      if(lv==5)later.push([5,'beat','boar',{x0:q,top:q}]);else thieves.push({guard:1,x:q,y:0,vx:0,vy:0,st:'lurk',t:0,lean:lr(),bag:GHOUL.bag,drop:0,v:0,ph:0,a:0,hits:0});x=q;break}}
+  for(const o of thieves)if(o.guard)o.y=h(o.x);
   // ---- Lines of coins follow a real flight: float for a while, then dive. So following the coins is good play. ----
   // every trial from one crest shares its glide, so the glide is flown once and each trial starts where its dive begins
   let gl=null;const glide=(x,y,vx,vy)=>{if(gl&&gl.x==x&&gl.y==y&&gl.vx==vx&&gl.vy==vy)return gl;gl={x,y,vx,vy,s:[[x,y,vx,vy,0]],end:false};return gl};
@@ -1979,13 +2003,13 @@ function makeCollect(T,seed,opt={}){
   function lay(F,n,gap,val,kind,tail=3,other){const x_=F.p[0][0];const near=(x,y)=>other&&other.p.some(q=>Math.hypot(q[0]-x,q[1]-y)<4.5);const om=omenAt(x_),L={n:0,got:0,out:0,kind,done:false,x0:0,x1:0,big:om=='hermes'?2:1};lines.push(L);const put=(x,y)=>{const star=om=='tyche'&&L.n==Math.floor(n*.6)&&n>4,c={x,y:y+.9,star,v:val*(star?5:1)+(om=='boreas'&&n>4?1:0),L,hit:false,fake:kind=='false',i:L.n++,ph:lr()*9};coins.push(c);if(!L.x0)L.x0=x;L.x1=x};
     let d=0,px=F.p[0][0],py=F.p[0][1],skip=2.5;for(const[x,y]of F.p){d+=Math.hypot(x-px,y-py);px=x;py=y;if(d>=skip&&L.n<n&&!near(x,y)){d-=skip;skip=gap;put(x,Math.max(y,riverAt(x)?.6:h(x)))}}
     if(!riverAt(F.x))for(let i=1;i<=tail&&L.n<n;i++)if(!near(F.x+i*gap*.8,h(F.x+i*gap*.8)))put(F.x+i*gap*.8,h(F.x+i*gap*.8));return L}
-  function dare(x){const D=DEPTH[at_(x)],g=DARE_GAP[D],a=x-g-DARE_W,b=x+g+DARE_W;if(ruins.some(o=>o.x>a-6&&o.x<b+6)||riverAt(a)||riverAt(b))return;const q={x,g,t:0,done:0};dares.push(q);
+  function dare(x){const D=DEPTH[at_(x)],g=DARE_GAP[D]||6,a=x-g-DARE_W,b=x+g+DARE_W;if(ruins.some(o=>o.x>a-6&&o.x<b+6)||riverAt(a)||riverAt(b))return;const q={x,g,t:0,done:0};dares.push(q);
     for(const s of[-1,1])for(let i=0;i<6;i++){const u=x+s*(g+.4+i*(DARE_W-.8)/5);spears.push({x:u,y:h(u),q,lean:(lr()-.5)*.34,k:lr(),s:.85+lr()*.4,hit:false,t:0,vx:0,vy:0,a:0})}}
   const spearAt=x=>dares.find(q=>!q.done&&Math.abs(x-q.x)>q.g&&Math.abs(x-q.x)<q.g+DARE_W);S.spearAt=spearAt;
   function snapSpears(x,r,hard){for(const o of spears)if(!o.hit&&Math.abs(o.x-x)<r){o.hit=true;o.t=0;o.y=h(o.x);o.vx=S.vx*(.5+lr()*.5);o.vy=4+lr()*(hard?9:5);ev('spear',{o,hard})}}
   // what a hit takes from the momentum: k is the share of a full blow
-  function bruise(k,why){const n=HURT[DEPTH[level]]*k;if(!n)return;S.momentum-=n;S.sore=1;ev('hurt',{n,why})}
-  for(const c of crests){let low=null,high=null;
+  function bruise(k,why){if(S.ward>0)return;const n=HURT[DEPTH[level]]*k*STRAIN;if(!n)return;S.momentum-=n;S.sore=1;S.hot=Math.max(0,(S.hot||0)-1);if(!(S.t-S.slowT<3)){S.slowT=S.t;slow(PACE_LOST[DEPTH[level]]*(why=='shove'?.7:1.5*k))}ev('hurt',{n,why})}
+  yield;for(const c of crests){if(LEG)yield;let low=null,high=null;
     for(const[v,up]of[[21,0],[25,1],[28,1],[23,1],[31,1]]){const g=launch(c.x0,v);if(!g||up&&high)continue;for(let f=.02;f<3.2;f+=.04){const F=flight(g.x,g.y,g.vx,g.vy,f,undefined,1);if(riverAt(F.x)||F.m>-.25||F.off>(c.k=='d'?.56:c.k=='x'&&up?.6:.38))continue;const score=F.off+Math.abs(F.m+.6)*.3;
       if(F.x<c.top+20){if(!low||score-f*.25<low.score)low={...F,g,f,score:score-f*.25}}else if(up&&(!high||score<high.score))high={...F,g,f,score}}}
     for(const q of[low,high])if(q)q.p=flight(q.g.x,q.g.y,q.g.vx,q.g.vy,q.f).p; // the search only needs where it lands, the trail needs the way there
@@ -2000,7 +2024,8 @@ function makeCollect(T,seed,opt={}){
   let raw=false,holding=false;const tall=(opt.upright??globalThis.innerHeight>globalThis.innerWidth)?1.33:1;S.tall=tall;
   const hasty=()=>S.t-S.held-(S.tap3??-9)<1.8; // three presses in a row that fast are not aimed
   const clean=(vy,min=DIVE_CLEAN)=>holding&&S.held>=.12&&vy<min;
-  function chunk(o,hurt){if(!o||o.T.dead||S.t-(o.ck??-9)<CHUNK_GAP)return;o.ck=S.t;const n=o.max*CHUNK*(BITE[o.kind]||1);ev('chunk',{o,n});raw=true;hurt(n);raw=false}
+  function chunk(o,hurt){feed(); // in a fight only a clean dive feeds momentum, a bump does not
+    if(!o||o.T.dead||S.t-(o.ck??-9)<CHUNK_GAP)return;o.ck=S.t;const n=o.max*CHUNK*(BITE[o.kind]||1);ev('chunk',{o,n});raw=true;hurt(n);raw=false}
   // Everything else passes through here. In the last third a miniboss digs in: blows soften whenever the bar runs ahead of a LAST second pace.
   function grit(o,n){if(raw||!o)return n;const f=o.phase||0;if(!f)return n*EASE;const at=f>1?(o.t3??=S.t):(o.t2??=S.t),early=(o.max/3*(3-f-(S.t-at)/(f>1?LAST:MIDDLE))-o.hp)/o.max;return early>0?n*Math.max(.1,1-early/.05):n}
   // Does the stone (radius BODY, middle at y + .9) touch a body that stands from y0 to y1 and is w wide to each side? Gives the point where they meet.
@@ -2013,21 +2038,25 @@ function makeCollect(T,seed,opt={}){
   function pinned(){const P=S.pin;P.t-=DT;S.x+=P.v*DT;S.y=P.get?P.get():Math.max(h(S.x),P.y+(riverAt(S.x)?0:h(S.x)-P.g)-.55*(1-P.t/PIN));S.vx=P.v;S.vy=0;S.speed=P.v;S.air+=DT;S.ground=S.wet=false;if(P.t<=0){S.pin=null;P.then()}}
   // The stone meets a body: it glances off, and he rocks. Once for each time it comes near.
   function glance(o,x,y,r){const dx=S.x-x,dy=S.y+.9-y,q=Math.hypot(dx,dy);if(q>r+2.5)o.near=false;if(q>r||o.near||S.wet)return;o.near=true;o.rock=S.t;if(!S.ground){S.vy=dy>-r*.35?Math.max(6,-S.vy*.45):Math.min(-5,S.vy*.7);S.vx*=.97;S.grace=1}ev('glance',{o,x:S.x+(x-S.x)*.5,y:S.y+.9+(y-S.y-.9)*.5,clean:false})}
-  const BIOME=typeof phlegethon=='undefined'?{}:{3:phlegethon,4:tartarus,5:asphodel,6:palace},deep={},K={S,hasty,meets,bend,pin,ways,fair,LOW,HIGH,ev,link,bruise,clean,chunk,grit,glance,tall,FIGHT,RAM_CAP,pay,toss:(...a)=>toss(...a),fling:(...a)=>fling(...a),setSpeed:v=>setSpeed(v),rnd:lr,snap,lay,flight,h,slope,riverAt,go:(o,st)=>{o.st=st;o.t=0}};
+  const BIOME=typeof phlegethon=='undefined'?{}:{3:phlegethon,4:tartarus,5:asphodel,6:palace},deep={},K={S,hasty,meets,bend,pin,ways,fair,LOW,HIGH,ev,link,bruise,clean,chunk,grit,glance,tall,FIGHT,RAM_CAP,feed,pay,toss:(...a)=>toss(...a),fling:(...a)=>fling(...a),setSpeed:v=>setSpeed(v),rnd:lr,snap,lay,flight,h,slope,riverAt,go:(o,st)=>{o.st=st;o.t=0}};
   for(const n of list)if(BIOME[n])deep[n]=BIOME[n](K);S.deep=deep;S.marks=()=>[...(deep[level]?.marks?.()||[]),...strings.filter(o=>o.x>S.x+2&&o.x<S.x+34).map(o=>({x:o.x,y:o.y+STR.y,v:0,r:4.5}))];
   for(const l of later){const[n,f,...a]=l,q=bosses.length;deep[n]?.[f]?.(...a,bosses);if(l.end)for(let i=q;i<bosses.length;i++)bosses[i].end=l.end}for(const n in deep)deep[n].lines?.();
   coins.sort((a,b)=>a.x-b.x);
   // ---- Money ----
-  let part=0,doze=0;const idle=n=>{if(!(S.lazy>LAZY_GRACE))return n;doze+=n*LAZY_PAY;const q=Math.floor(doze+1e-6);doze-=q;return q};const nyx=n=>{if(S.omen!='nyx')return n;part+=n*NYX_PAY;const q=Math.floor(part+1e-6);part-=q;return q};
-  function pay(v,flat){S.owe=(S.owe||0)+(nyx((flat?v:idle(v*S.mult))*(S.burn>0&&!flat?BURN_PAY:1)))*RM.coins;const n=Math.floor(S.owe+1e-6);S.owe-=n;if(S.oath)S.oath.pot+=n;else{S.coins+=n;S.earned+=n}return n}
+  let part=0,doze=0;const idle=n=>{if(!(S.lazy>GRACE[DEPTH[level]]))return n;doze+=n*LAZY_PAY;const q=Math.floor(doze+1e-6);doze-=q;return q};const nyx=n=>{if(S.omen!='nyx')return n;part+=n*NYX_PAY;const q=Math.floor(part+1e-6);part-=q;return q};
+  function pay(v,flat){S[PK]=(S[PK]||0)+(S.rich||1)*(nyx((flat?v:idle(v*S.mult))*(S.burn>0&&!flat?BURN_PAY:1)))*RM.coins;const n=Math.floor(S[PK]+1e-6);S[PK]-=n;if(S.oath)S.oath.pot+=n;else{S.coins+=n;S.earned+=n}return n}
   function magnet(){S.magnet=MAGNET;ev('magnet')}
-  function link(n=1){if(S.t-(S.fresh??-9)<3)S.lazy=0;S.chain+=n;S.combo=S.chain;const m=Math.min(MULT_MAX[level],1+Math.floor(S.chain/LINK[level]));if(m>S.mult){S.mult=m;ev('mult',{m});magnet()}S.best=Math.max(S.best,S.mult)}
+  function feed(){S.lazy=0;S.fedT=S.t}
+  // was it the finger that did this? A press that was held a little, just now, and not one of a drumroll
+  const acted=()=>S.held>.12&&S.held<3&&S.rel<.9&&!hasty();
+  function link(n=1){if(!S.boss&&acted())feed();S.chain+=n;S.combo=S.chain;const m=Math.min(MULT_MAX[level],1+Math.floor(S.chain/LINK[level]));if(m>S.mult){S.mult=m;ev('mult',{m});magnet()}S.best=Math.max(S.best,S.mult)}
   function snap(why){if(S.mult>1)ev('snap',{why,m:S.mult});if(RM.memory&&S.mult>2){S.mult=Math.ceil(S.mult/2);S.chain=S.combo=(S.mult-1)*LINK[level]}else{S.chain=S.combo=0;S.mult=1}}
   function midas(){if(S.omen=='midas'&&S.mult<2){S.mult=2;S.chain=S.combo=LINK[level]}} // the multiplier never drops under two
   const toss=(x,y,n,v,vx,pow=9,flat)=>{for(let i=0;i<n;i++)loose.push({flat,x:x+(lr()-.5)*2,y:y+.5,vx:vx+(lr()-.4)*pow,vy:5+lr()*pow,v,t:0,ph:lr()*9})};
   S.toss=toss;S.resume=v=>setSpeed(v);
   // Speed never jumps. What a landing, a blow or a push gives or takes is owed, and paid out over the next moments.
-  S.owe=0;const setSpeed=s=>{const v=Math.hypot(S.vx,S.vy)||1;S.owe=Math.max(MIN_SPEED,s)-v;S.speed=v;if(s<v-.5)S.slipT=S.t};
+  S.owe=0;const least=()=>S.boss?MIN_SPEED:STOP,slow=n=>{if(!S.boss)S.slump=Math.min(PACE_MAX[DEPTH[level]],(S.slump||0)+n)};
+  const setSpeed=s=>{const v=Math.hypot(S.vx,S.vy)||1;S.owe=Math.max(least(),s)-v;S.speed=v;if(s<v-.5)S.slipT=S.t};
   function fling(vx,vy){const was=Math.max(MIN_SPEED,S.vx);S.owe=vx-was;S.vx=was;S.vy=vy;S.speed=Math.hypot(vx,vy);S.ground=S.wet=false;S.skipped=true;S.air=0;S.up=true}
   const go=(o,st)=>{o.st=st;o.t=0};
   function fall(o){o.vy-=26*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;if(o.y<=h(o.x)){o.y=h(o.x);if(o.vy<0)return true;skim(o)}return false}
@@ -2055,7 +2084,15 @@ function makeCollect(T,seed,opt={}){
   }
   // A body thrown by the boulder: takes its direction and speed, bounces off the slope it lands on, rolls, slides, lies still, gets up.
   function throwBody(o,above){o.vx=Math.max(16,S.vx)*(above?.98:1.08)+2+lr()*2;o.vy=(above?4:9)+S.speed*.12+lr()*2;o.av=-(above?13:8)-lr()*4;o.a=o.a||0;o.y=Math.max(o.y,h(o.x)+.1);o.bounce=0;S.grace=1;go(o,'hit')}
-  function strike(o,above){o.above=above;const n=o.bag;o.bag=0;o.hits=1;throwBody(o,above);if(n)toss(o.x+1,o.y+2.6,n,3,S.vx*1.02,9);link(2);setSpeed(S.speed+2.5);S.momentum=Math.min(1,S.momentum+.2);S.tally.thieves++;ev('flat',{o,n,above})}
+  function strike(o,above){o.above=above;const n=o.bag;o.bag=0;o.hits=1;throwBody(o,above);if(n)toss(o.x+1,o.y+2.6,n,3,S.vx*1.02,9);link(2);setSpeed(S.speed+2.5);if(above)S.momentum=Math.min(1,S.momentum+.2);S.tally.thieves++;ev('flat',{o,n,above})}
+  function lurk(o,d){const g=GHOUL,st=o.st;if(st!='lurk'&&st!='coil'&&st!='leap')return false;
+    if(d>-2&&d<16)bend(o.x,st=='leap'?S.vx-o.d0/g.fly:0,o.y+2.4,5);
+    if(meets(o.x,o.y+.2,o.y+2.7,1)&&!S.pin&&!S.ground&&S.vy<2&&S.y>o.y+.8){o.guard=0;strike(o,true);return true}
+    if(st=='lurk'){o.y=h(o.x);const v=Math.max(10,S.vx)*g.coil;if(S.boss||d<v+g.lead[0]-3){o.v=0;go(o,'cower')}else if(d<v+g.lead[1]&&(o.look=(o.look||0)-DT)<=0){o.look=.07;if(ways(g.coil+g.fly,LOW(g.low))>1){go(o,'coil');ev('coil',{o})}}}
+    else if(st=='coil'){o.y=h(o.x);if(o.t>=g.coil){o.d0=d;go(o,'leap');ev('leap',{o})}}
+    else{const u=Math.min(1,o.t/g.fly);o.x=S.x+o.d0*(1-u);const G=riverAt(o.x)?0:h(o.x),y=G+4*g.high*u*(1-u);o.vy=(y-o.y)/DT;o.y=y;
+      if(u==1){if(S.y-G<g.low&&!S.wet&&!S.hang&&!S.pull){const n=Math.min(S.coins,g.bite);S.coins-=n;setSpeed(S.speed*g.keep);snap('bite');bruise(1,'ghoul');go(o,'burrow');ev('mauled',{o,n})}else{o.v=5;go(o,'cower')}}}
+    return true}
   function tumble(o){o.vy-=26*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;o.a+=o.av*DT;if(riverAt(o.x)&&o.y<0){go(o,'sink');return}const g=h(o.x);if(o.y>g)return;o.y=g;const m=slope(o.x),q=Math.hypot(1,m),nx=-m/q,ny=1/q,vn=o.vx*nx+o.vy*ny,vt=o.vx*ny-o.vy*nx;if(vn>=0)return;
     const out=-vn>5&&o.bounce<3?-vn*.42:0,t=vt*(out?.8:.92);o.bounce++;o.vx=t*ny+out*nx;o.vy=-t*nx+out*ny;o.av=-Math.max(3,Math.abs(t)*.55);ev('bounce',{o});if(!out){o.v=t;go(o,'down')}}
   function knocked(o,then){if(o.st=='down'){const s=Math.sign(o.v)||1;o.v=s*Math.max(0,Math.abs(o.v)-17*DT);o.x+=o.v*DT;o.y=h(o.x);if(riverAt(o.x)&&o.y<0)return go(o,'sink');const flat=-Math.PI/2-2*Math.PI*Math.round((-Math.PI/2-o.a)/(2*Math.PI)+(-.25));o.lie??=flat;o.a+=(o.lie-o.a)*(1-Math.exp(-DT*11));if(!o.v&&o.t>.75){o.a-=o.lie+Math.PI/2;o.lie=null;go(o,'rise')}}
@@ -2119,7 +2156,7 @@ function makeCollect(T,seed,opt={}){
     if(!o.T.dead&&(o.x>o.R.x1-14||S.x>o.R.x1-50||o.clock>FIGHT+15&&o.st!='aim'&&o.st!='stab')){S.boss=null;o.T.dead=true;go(o,'fall');o.left=true;ev('away',{o})}}
   // ---- The great strings ----
   function catchString(o,hold){const v=Math.hypot(S.vx,S.vy);o.t=0;o.hit++;if(!hold){o.u=.35;fling(Math.max(S.vx,21)+.6,9.5);S.grace=1;ev('strum',{o});return}
-    S.pull={o,v:Math.max(24,Math.min(31,S.vx+3)),x0:S.x,y0:S.y,t:0};S.air=0;S.roll=0;S.up=true;S.lazy=0;ev('string',{o})}
+    S.pull={o,v:Math.max(24,Math.min(31,S.vx+3)),x0:S.x,y0:S.y,t:0};S.air=0;S.roll=0;S.up=true;feed();ev('string',{o})}
   function pull(hold){const Q=S.pull,o=Q.o,g=STR;Q.t+=DT;const u=Math.min(1,Q.t/g.time),e=1-(1-u)**2;o.u=e;S.x=Q.x0+(o.x-Q.x0)*e;S.y=Q.y0+(o.y+g.y-g.draw-Q.y0)*e;S.vx=6;S.vy=0;S.speed=Q.v;S.air=0;
     if(hold&&Q.t<g.slack)return;const late=Q.t-g.time*.8,ok=late>=0&&late<g.sweet;S.pull=null;o.t=0;o.shot=e;fling(Q.v+(ok?g.vx:e*3),g.after+(g.vy-g.after)*(ok?1:e*.55));S.grace=1;S.up=true;
     if(ok){link(2);S.momentum=Math.min(1,S.momentum+.1);S.tally.strings=(S.tally.strings||0)+1;const F=flight(S.x,S.y,S.vx,S.vy,1.1,3),a=coins.length;lay(F,9,3.2,1,'high',0);for(let i=a;i<coins.length;i++)coins[i].wait=S.t+.04+(i-a)*.05}ev('twang',{o,clean:ok,late:late>=g.sweet})}
@@ -2128,8 +2165,8 @@ function makeCollect(T,seed,opt={}){
   // bad(height over the ground, height) says what the blow would catch, t seconds from now. No blow goes unless at least two of the six get by.
   function ways(t,bad,w=.2){let n=0;for(const a of[0,1])for(const k of[.75,1.25,99]){let x=S.x,y=S.y,vx=S.vx,vy=S.vy,s=S.speed,g=S.ground,ok=true;
     for(let u=0;u<t+w&&ok;u+=1/60){const d=1/60,hold=u<.3?S.held>0&&S.rel==0:(u<k?a:1-a),G=hold?T.diveGravity:T.gravity,R=riverAt(x);
-      if(g){const an=Math.atan(slope(x));s+=(-G*Math.sin(an)-T.drag*s*s)*d;s=Math.max(s,MIN_SPEED);if(s<WIND_TOP&&an<0)s+=WIND*d;vx=s*Math.cos(an);vy=s*Math.sin(an)-G*d*Math.cos(an)**2;x+=vx*d;y+=vy*d;const f=h(x);if(vy>slope(x)*vx+1e-3)g=false;else y=f}
-      else{vy-=G*d;x+=vx*d;y+=vy*d;const f=R?0:h(x);if(y<=f&&vy<0){y=f;if(R)vy=hold?7:Math.max(8.5,-vy*.55);else{const b=Math.atan(slope(x));s=Math.max(MIN_SPEED,vx*Math.cos(b)+vy*Math.sin(b));g=true}}}
+      if(g){const an=Math.atan(slope(x));s+=(-G*Math.sin(an)-T.drag*s*s)*d;s=Math.max(s,least());if(s<WIND_TOP&&an<0)s+=WIND*d;vx=s*Math.cos(an);vy=s*Math.sin(an)-G*d*Math.cos(an)**2;x+=vx*d;y+=vy*d;const f=h(x);if(vy>slope(x)*vx+1e-3)g=false;else y=f}
+      else{vy-=G*d;x+=vx*d;y+=vy*d;const f=R?0:h(x);if(y<=f&&vy<0){y=f;if(R)vy=hold?7:Math.max(8.5,-vy*.55);else{const b=Math.atan(slope(x));s=Math.max(least(),vx*Math.cos(b)+vy*Math.sin(b));g=true}}}
       if(u>t-w&&bad(y-(R?0:h(x)),y))ok=false}
     if(ok)n++}return n}
   function LOW(a=2.6){return q=>q<a}function HIGH(a,b){return q=>q+.9>a&&q+.9<b}
@@ -2166,7 +2203,7 @@ function makeCollect(T,seed,opt={}){
     for(const o of graves){if(Math.abs(o.x-S.x)>40)continue;if(o.fall){o.t+=DT;if(o.t>.12&&!o.next){o.next=1;const q=graves.find(p=>p.g==o.g&&p.i==o.i+1&&!p.hit);if(q&&!q.tomb)topple(q)}continue}
       if(!o.hit&&Math.abs(o.x-S.x)<o.w/2+.6&&S.y<h(o.x)+2.3){if(o.tomb){if(S.speed>=18){topple(o);toss(o.x+2,o.y||h(o.x)+1,8,2,S.vx*.9,9);link();ev('tomb',{o})}else{o.hit=true;o.shut=true;setSpeed(S.speed*.95);ev('shut',{o})}}else{topple(o);setSpeed(S.speed+.4)}}}
     // Eurynomos looks up, hugs the sack, leans back, bolts. Hit him and he is thrown the way you were going, tumbles, slides, gets up and limps off.
-    for(const o of thieves){const d=o.x-S.x;if(d>80||d<-70||o.st=='gone')continue;o.t+=DT;const dy=S.y-o.y,touch=Math.abs(d)<2.5&&dy<4&&dy>-3,up=o.st=='gnaw'||o.st=='notice'||o.st=='snatch'||o.st=='run'||o.st=='cower'&&o.t<.25;
+    for(const o of thieves){const d=o.x-S.x;if(d>80||d<-70||o.st=='gone')continue;o.t+=DT;if(o.guard&&lurk(o,d))continue;const dy=S.y-o.y,touch=Math.abs(d)<2.5&&dy<4&&dy>-3,up=o.st=='gnaw'||o.st=='notice'||o.st=='snatch'||o.st=='run'||o.st=='cower'&&o.t<.25;
       if(up&&touch){strike(o,S.vy<-9&&dy>1.2);continue}
       if(o.st=='gnaw'){if(d<THIEF_SEE)go(o,'notice')}
       else if(o.st=='notice'){if(o.t>.24)go(o,'snatch')}
@@ -2185,7 +2222,7 @@ function makeCollect(T,seed,opt={}){
     for(const o of plutus){o.t+=DT;if(!o.hit&&Math.abs(o.x-S.x)<3.5&&S.y<o.y+11){o.hit=true;o.t=0;o.spun=S.y<o.y+3.2?1:.25;S.rain=RAIN;ev('plutus',{o})}}
     for(const o of hands){const d=o.x-S.x;o.t+=DT;if(o.st=='under'){if(d<30&&d>0)go(o,'up')}else if(o.st=='up'&&Math.abs(d)<1.9){const y=S.y+.9;
         if(y>1.9&&y<6.2){go(o,'robbed');ev('coin',{o:{x:o.x,y:3.4},n:pay(HAND_COIN),i:0,big:1})}
-        else if(y<=1.9&&!hold){go(o,'grab');const n=Math.min(S.oath?S.oath.pot:S.coins,HAND_FINE);if(S.oath)S.oath.pot-=n;else S.coins-=n;setSpeed(S.speed*.8);ev('hand',{o,n})}}}
+        else if(y<=1.9&&!hold){go(o,'grab');const n=Math.min(S.oath?S.oath.pot:S.coins,HAND_FINE);if(S.oath)S.oath.pot-=n;else S.coins-=n;setSpeed(S.speed*.85);bruise(.4,'hand');ev('hand',{o,n})}}}
     for(const o of wrecks){if(o.hit){o.t+=DT;continue}if(!S.ground&&S.vy<0&&Math.abs(o.x-S.x)<3.4&&S.y<1.3&&S.y>-.8){o.hit=true;fling(S.vx+1.5,11.5);link();toss(o.x+4,1.5,8,1,S.vx,7);ev('wreck',{o})}}
     for(const o of oaths){o.t+=DT;if(o.st=='wait'&&Math.hypot(o.x-S.x,o.y-S.y-.9)<3){go(o,'sworn');o.pot=0;S.oath=o;ev('swear',{o})}
       if(o.st=='sworn'&&S.x>o.R.x1+.5){S.oath=null;const n=o.pot*OATH_PAY;S.coins+=n;S.earned+=n;S.tally.oaths++;go(o,'kept');ev('kept',{o,n})}}
@@ -2226,21 +2263,26 @@ function makeCollect(T,seed,opt={}){
   function water(R,hold){if(R.q.fire){if(!deep[3].plunge(R,hold))sink();return}const v=Math.hypot(S.vx,S.vy),ang=Math.atan2(-S.vy,S.vx),w=riders.length*RIDER_WEIGHT,B=S.boss,swell=heave();
     if(!hold&&S.rel<(R.q.calm||S.boss?.36:CLEAN)&&S.held>.09&&ang<1.15){R.skips++;S.tally.skips++;const vx=Math.max(18,Math.min(29,S.vx+CLEAN_PUSH+Math.abs(S.vy)*.12));S.y=.01;fling(vx,(swell?ACH.swell:CLEAN_POP)-w+Math.min(1.5,Math.abs(S.vy)*.06));link();ev('clean',{n:R.skips});touch(1);
       S.streak=(S.streak||0)+1;const n=Math.min(5,S.streak),F=flight(S.x,S.y,S.vx,S.vy,.5+lr()*.35,.9);const a=coins.length;lay(F,n,Math.max(1.9,Math.min(2.6,F.p.length*DT*S.vx/n)),1,'river',0);for(let i=a;i<coins.length;i++)coins[i].wait=S.t+.05+(i-a)*.05}
-    else if(!hold&&v>=SKIP_SPEED&&ang<(S.boss?1.25:SKIP_ANGLE)){S.y=.01;fling(S.vx*SKIP_KEEP,Math.max(swell?ACH.swell-2:SKIP_MIN_VY,Math.abs(S.vy)*SKIP_BOUNCE)-w*.4);S.streak=0;ev('skip')}
+    else if(!hold&&v>=SKIP_SPEED&&ang<(S.boss?1.25:SKIP_ANGLE)){S.y=.01;fling(S.vx*SKIP_KEEP,Math.max(swell?ACH.swell-2:SKIP_MIN_VY,Math.abs(S.vy)*SKIP_BOUNCE)-w*.4);S.streak=0;if(acted())S.lazy=Math.max(0,(S.lazy||0)-5);ev('skip')}
     else sink()}
   S.step=hold=>{
     if(S.numb>0){S.numb-=DT;if(hold)hold=false;else S.numb=0}
     S.events.length=0;S.t+=DT;if(S.rush>0)S.rush-=DT;const was=S.ground;if(S.over&&S.over!='clear'){if(S.over!='lose'||S.hang)return;const R=riverAt(S.x);if(S.ground&&!R){S.vx*=1-DT*1.6;S.speed=S.vx;S.x+=S.vx*DT;S.y=h(S.x)}else{S.vy=Math.max(R&&S.y<0?-3:-40,S.vy-34*DT);S.vx*=1-DT*(S.y<0?2.5:.4);S.speed=Math.abs(S.vx);S.x+=S.vx*DT;S.y+=S.vy*DT;if(!R&&S.y<=h(S.x)){S.y=h(S.x);S.ground=true}else S.ground=false}return}
-    if(hold){if(S.rel>0||!S.held){S.diveY=S.y;S.tap3=S.tap2;S.tap2=S.tap1;S.tap1=S.t;if(!S.ground&&DEPTH[level]<2)S.lazy=0;S.fresh=S.t}S.pressed=S.t;S.held=S.rel>0?DT:S.held+DT;S.rel=0}else S.rel+=DT;
+    if(hold){if(S.rel>0||!S.held){S.diveY=S.y;S.tap3=S.tap2;S.tap2=S.tap1;S.tap1=S.t;S.fresh=S.t}S.pressed=S.t;S.held=S.rel>0?DT:S.held+DT;S.rel=0}else S.rel+=DT;
     const g=hold?T.diveGravity:T.gravity,R=riverAt(S.x);
-    if(S.pull||S.hang||S.pin)S.owe=0;else if(S.owe){const n=Math.abs(S.owe)<.02?S.owe:S.owe*(1-Math.exp(-DT/FLOW_IN));S.owe-=n;if(S.ground)S.speed=Math.max(MIN_SPEED,S.speed+n);else S.vx=Math.max(3,S.vx+n)}
-    {const c=CRUISE[DEPTH[level]],v=S.ground?S.speed:S.vx;if(v<c&&!S.wet&&!S.pull&&!S.hang&&!S.pin&&!(S.t-(S.bending??-9)<.05)&&S.t-(S.slipT??-9)>CRUISE_WAIT){const n=Math.min(16,(c-v)*CRUISE_PULL+(S.ground?Math.max(0,g*Math.sin(Math.atan(slope(S.x)))):0))*DT;if(S.ground)S.speed+=n;else S.vx+=n}}
+    if(S.pull||S.hang||S.pin)S.owe=0;else if(S.owe){const n=Math.abs(S.owe)<.02?S.owe:S.owe*(1-Math.exp(-DT/FLOW_IN));S.owe-=n;if(S.ground)S.speed=Math.max(least(),S.speed+n);else S.vx=Math.max(3,S.vx+n)}
+    if(S.rel>0&&S.rel<DT*1.5&&S.held>.25&&S.held<3&&S.slump>4&&!hasty())S.lazy=Math.min(S.lazy,GRACE[DEPTH[level]]-3); // slowed right down, a real press is a try, and lets the pace come back
+    {const D=DEPTH[level],low=S.tired=!S.boss&&S.lazy>GRACE[D],up=S.ground&&!S.wet?slope(S.x):0;if(!hold||up<-.05)S.drag=0;if(S.boss)S.slump=0;else if(hold&&up>.12&&(S.drag=(S.drag||0)+DT)>(D<2?.4:.15))slow(HOLD_UP[D]*DT);else if(low&&S.rel>IDLE[D]){if(!S.wet)slow(PACE_TIRED[D]*DT)}else if(low&&S.slump<TIRED_MOST)slow(.4*DT);else S.slump=Math.max(0,(S.slump||0)-PACE_BACK[D]*(low?.6:1)*(S.speed<STALL?1.6:1)*DT);
+      const c=CRUISE[D]-S.slump,v=S.ground?S.speed:S.vx,k=1-Math.min(1,S.slump/CRUISE[D]);if(!S.wet&&!S.pull&&!S.hang&&!S.pin&&!(S.t-(S.bending??-9)<.05)){
+        if(v<c){if(S.t-(S.slipT??-9)>CRUISE_WAIT){const n=Math.min(16,(c-v)*CRUISE_PULL+(S.ground?Math.max(0,g*Math.sin(Math.atan(up)))*k:0))*DT;if(S.ground)S.speed+=n;else S.vx+=n}}
+        else if(S.slump>1&&S.ground&&!(S.rush>0))S.speed-=(v-c)*(1-k)*.8*DT;
+        if(S.ground&&S.speed<STALL&&!S.over){if(!S.stall){S.stall=true;ev('stall')}}else if(S.speed>STALL+3)S.stall=false}else S.stall=false}
     if(S.pin)pinned();else if(S.pull)pull(hold);else if(S.hang)deep[4].swing(hold);else if(S.ground){
       for(const o of ramps)if(!o.used&&S.x>o.x-9&&S.x<o.x){o.used=true;S.owe+=Math.max(RAMP_MIN,S.speed>RAMP_SPEED?Math.min(RAMP_MAX,S.speed):RAMP_SPEED+(S.speed-RAMP_SPEED)*RAMP_BLEND)-S.speed}
       const a=Math.atan(slope(S.x));let s=S.speed;
       s+=(-g*Math.sin(a)-(T.drag*(S.rush>0?.4:1)+(S.wet?WATER_DRAG:0))*s*s)*DT;
-      if(hold&&a>.08)s-=CLIMB_BRAKE*DT;if(s<WIND_TOP&&!S.wet){if(a<0)s+=WIND*DT;else if(!hold)s+=g*Math.sin(a)*WIND_CLIMB*DT}if((S.roll+=DT)>ROLL_MAX&&S.roll<=ROLL_MAX+DT&&S.chain)snap('roll');
-      s=Math.max(s,S.wet?WET_MIN:MIN_SPEED);
+      if(hold&&a>.08)s-=CLIMB_BRAKE*DT;if(s<WIND_TOP&&!S.wet){if(a<0)s+=WIND*DT;else if(!hold)s+=g*Math.sin(a)*WIND_CLIMB*(1-Math.min(1,S.slump/CRUISE[DEPTH[level]]))*DT}if((S.roll+=DT)>ROLL_MAX&&S.roll<=ROLL_MAX+DT&&S.chain)snap('roll');
+      s=Math.max(s,S.wet?WET_MIN:least());
       const vx=s*Math.cos(a),vy=s*Math.sin(a)-g*DT*Math.cos(a)*Math.cos(a);
       S.x+=vx*DT;const m=slope(S.x),fy=S.y+vy*DT,bed=h(S.x);S.y=S.wet?Math.max(bed,bed+(S.y-bed)*Math.exp(-DT/.09)):bed;S.speed=s;
       if(vy>m*vx+1e-4&&!S.wet&&fy+vy*LIFT_T-g*LIFT_T*LIFT_T/2-h(S.x+vx*LIFT_T)>LIFT_MIN&&fy+vy*.03>h(S.x+vx*.03)+.004){S.ground=false;S.air=0;S.vx=vx;S.vy=vy;S.y=Math.max(fy,S.y);S.up=false}
@@ -2259,33 +2301,36 @@ function makeCollect(T,seed,opt={}){
       else if(S.y<=hh){
         const m=slope(S.x),b=Math.atan(m),off=Math.abs(b-Math.atan2(S.vy,S.vx));
         const pts=S.air>.5&&spearAt(S.x),gap=S.air>.6&&dares.find(q=>!q.done&&Math.abs(S.x-q.x)<=q.g);
-        let s=Math.max(S.vx*Math.cos(b)+S.vy*Math.sin(b),(off<GLANCE||m<PERFECT_SLOPE&&off<1?GLANCE_KEEP:S.skipped||S.air<.75?.92:LAND_KEEP)*Math.hypot(S.vx,S.vy));
+        // coming down on the very top of a hill, just short of the slope behind it, is as good as on the slope
+        const m1=Math.min(m,slope(S.x+CREST)),off1=m1<m?Math.min(off,Math.abs(Math.atan(m1)-Math.atan2(S.vy,S.vx))):off,good=S.air>PERFECT_AIR&&hold&&S.held>DIVE_HOLD&&m1<PERFECT_SLOPE&&off1<PERFECT_ANGLE*RM.perfect&&!hasty()&&!(lesson_&&S.x<360&&!(S.air>.6&&S.held>.42&&m<-.1&&off<.6));
+        let s=Math.max(S.vx*Math.cos(b)+S.vy*Math.sin(b),(good||off<GLANCE||m<PERFECT_SLOPE&&off<1?GLANCE_KEEP:S.skipped||S.air<.75?.92:LAND_KEEP)*Math.hypot(S.vx,S.vy));
         if(S.air>MIN_AIR){
           if(pts){pts.done=2;snapSpears(S.x,2.6,1);s*=.84;snap('spears');bruise(1,'spears');ev('spiked');touch(0)}
-          else if(S.air>.6&&hold&&S.held>DIVE_HOLD&&m<PERFECT_SLOPE&&off<PERFECT_ANGLE*RM.perfect){link(2);S.rush=2.4;s+=(level==5?FLOW_BOOST:0)+T.boost*1.5*(1+.2*Math.min(S.chain-1,5));S.momentum=Math.min(1,S.momentum+.08);S.momentum=Math.min(1,S.momentum+HEAL[DEPTH[level]]*RM.fill);{const drop=Math.max(0,S.diveY-hh);S.big=drop>DIVE_BIG;const n=pay(Math.round(DIVE_PAY[0]+DIVE_PAY[1]*drop+DIVE_PAY[2]*Math.min(S.chain,10)));if(S.big)magnet();ev('perfect',{n,drop})}touch(2)}
-          else if(!S.skipped&&S.air>.75&&(m>.05&&off>GLANCE||off>.9)){if(S.grace)ev('land');else{snap('thud');S.momentum-=THUD_COST[DEPTH[level]];S.slipT=S.t;ev('thud')}touch(0)}
-          else{ev('land');const dove=hold&&S.held>.2&&m<-.05;if(dove&&S.air>.6){s+=1.2;S.rush=Math.max(S.rush||0,1.2)}if(dove&&S.air>.6){const n=pay(Math.round((DIVE_PAY[0]+DIVE_PAY[1]*Math.max(0,S.diveY-hh))*DIVE_PLAIN));S.lazy=0;ev('pay',{n,x:S.x,y:hh,dive:1})}touch(dove?1:.35)}}
-        if(gap&&!pts&&hold&&S.held>.2){gap.done=1;const n=pay(DARE_PAY[DEPTH[level]]);S.momentum=Math.min(1,S.momentum+.15);link();magnet();snapSpears(S.x,14,1);ev('dare',{n,x:S.x,y:hh})}
+          else if(good){link(2);S.hot=S.t-(S.hotT??-99)<SHOCK[4]?(S.hot||0)+1:1;S.hotT=S.t;if(!S.boss)S.wave={x:S.x,x0:S.x,R:Math.min(SHOCK[2],SHOCK[0]+SHOCK[1]*(S.hot-1)),n:S.hot,t:0};S.rush=2.4;S.slump*=.15;s+=(level==5?FLOW_BOOST:0)+T.boost*1.5*(1+.2*Math.min(S.chain-1,5));S.momentum=Math.min(1,S.momentum+.05);S.momentum=Math.min(1,S.momentum+HEAL[DEPTH[level]]*RM.fill);{const drop=Math.max(0,S.diveY-hh);S.big=drop>DIVE_BIG;const n=pay(Math.round(DIVE_PAY[0]+DIVE_PAY[1]*drop+DIVE_PAY[2]*Math.min(S.chain,10)));if(S.big)magnet();ev('perfect',{n,drop,hot:S.hot})}touch(2)}
+          else if(!S.skipped&&S.air>.75&&(m>.05&&off>GLANCE||off>.9)){if(S.grace)ev('land');else{snap('thud');S.hot=Math.max(0,(S.hot||0)-1);S.momentum-=THUD_COST[DEPTH[level]]*STRAIN;slow(PACE_LOST[DEPTH[level]]);S.slipT=S.t;if(hold&&S.held>.2&&!hasty())S.lazy=Math.min(S.lazy,Math.max(0,GRACE[DEPTH[level]]-(DEPTH[level]<2?5:2.5)));ev('thud')}touch(0)} // a dive that comes down wrong was still a try: it holds the drain off for a moment, and longer early on
+          else{ev('land');const dove=hold&&S.held>.2&&m<-.05;if(dove&&S.air>.6){s+=1.2;S.rush=Math.max(S.rush||0,1.2)}if(dove&&S.air>.6){const n=pay(Math.round((DIVE_PAY[0]+DIVE_PAY[1]*Math.max(0,S.diveY-hh))*DIVE_PLAIN));if(!hasty()){feed();S.slump*=.5}ev('pay',{n,x:S.x,y:hh,dive:1})}touch(dove?1:.35)}}
+        if(gap&&!pts&&hold&&S.held>.2){gap.done=1;const n=pay(DARE_PAY[DEPTH[level]]||12);S.momentum=Math.min(1,S.momentum+.15);link();magnet();snapSpears(S.x,14,1);ev('dare',{n,x:S.x,y:hh})}
         if(false&&!S.opened&&list[0]==1&&level==1&&S.t>1.5&&S.air>.6&&S.pressed!=null){S.opened=S.t;S.poured=1;pay(OPENING,1);ev('opening',{n:OPENING,x:S.x,y:hh})}
-        if(S.air>MIN_AIR)S.grace=0;{const on=Math.max(MIN_SPEED,S.vx/Math.cos(b));S.owe+=Math.max(s,MIN_SPEED)-on;S.speed=on} S.y=hh;S.ground=true;S.skipped=false;S.vx=S.speed*Math.cos(b);S.vy=S.speed*Math.sin(b);
+        if(S.air>MIN_AIR)S.grace=0;{const on=Math.max(least(),S.vx/Math.cos(b));S.owe+=Math.max(s,least())-on;S.speed=on} S.y=hh;S.ground=true;S.skipped=false;S.vx=S.speed*Math.cos(b);S.vy=S.speed*Math.sin(b);
       }
     }
     if(S.ground&&dares.length)for(const o of spears)if(!o.hit&&Math.abs(o.x-S.x)<1.1){snapSpears(S.x,1.1);break}
     for(const o of spears)if(o.hit&&o.t<4){o.t+=DT;o.vy-=26*DT;o.x+=o.vx*DT;o.y+=o.vy*DT;o.a-=o.vx*.5*DT;if(o.y<h(o.x)+.15&&o.vy<0){o.y=h(o.x)+.15;o.vy=0;o.vx*=1-6*DT}}
+    if(S.wave){const w=S.wave;w.t+=DT;w.x+=(SHOCK[3]+S.vx)*DT;for(const L of[graves,ruins,wrecks,hands,thieves])for(const o of L){if(o.x<w.x0-3||o.x>w.x)continue;const e=L==thieves?o.guard?/lurk|coil/.test(o.st)&&'low':o.st=='run'&&'hit':L==hands?o.st=='up'&&'hit':!o.hit&&'hit';if(e=='low')go(o,'cower');else if(e)struckByWave.push(o)}while(struckByWave.length){const o=struckByWave.pop(),q=S.getTargets().find(q=>q.o==o);q?.hurt(99)}if(w.x-w.x0>w.R)S.wave=null}
     if(S.opened&&!S.poured&&S.t-S.opened>.75){S.poured=1;magnet()}
     if(S.sore>0)S.sore-=DT*1.6;aloft();money();life(hold,S.ground&&!was);
     for(const q of steps){const a=S.x>=q.x0&&S.x<q.x1;if(a!=!!q.on){q.on=a;ev('teach',{step:q.step,phase:a?'in':'out'})}}
-    for(const J of joins)if(!J.done&&S.x>J.x0+(J.to?4:0)){J.done=true;if(J.to){level=S.level=J.to;S.omen=omens[level];S.mult=Math.min(S.mult,MULT_MAX[level]);S.chain=S.combo=(S.mult-1)*LINK[level]}ev('join',{J})}
+    for(const J of joins)if(!J.done&&S.x>J.x0+(J.to?4:0)){J.done=true;if(J.to){level=S.level=J.to;S.lazy=Math.min(S.lazy,-5);S.omen=omens[level];S.mult=Math.min(S.mult,MULT_MAX[level]);S.chain=S.combo=(S.mult-1)*LINK[level]}ev('join',{J})}
     if(S.x>endX&&!S.over){S.over='clear';ev('clear')}
     const s=S.speed;
-    if(s<M_DRAIN_BELOW)S.momentum-=M_DRAIN*(M_DRAIN_BELOW-s)/(M_DRAIN_BELOW-MIN_SPEED)*DT;
-    S.lazy=(S.lazy||0)+DT;if(S.lazy>LAZY_GRACE)S.momentum-=LAZY[DEPTH[level]]*DT;
-    else if(s>M_FILL_ABOVE)S.momentum=Math.min(1,S.momentum+FILL[DEPTH[level]]*DT);
+    if(s<M_DRAIN_BELOW)S.momentum-=S.boss||S.hang||S.pull||S.pin?M_DRAIN*Math.min(1,(M_DRAIN_BELOW-s)/(M_DRAIN_BELOW-MIN_SPEED))*DT:STRAIN*STALL_DRAIN[DEPTH[level]]*((M_DRAIN_BELOW-s)/M_DRAIN_BELOW)**2*DT;
+    {const green=level==1&&!!steps[0]&&steps[0].lv!=2&&!S.boss&&S.fedT==null,q=S.boss?FIGHT_GRACE:green?NEW.grace:GRACE[DEPTH[level]],w=S.lazy??=-5;S.lazy=w+DT;if(green&&S.rel>0&&S.rel<DT*1.5&&S.held>NEW.hold&&!hasty())S.lazy=Math.min(S.lazy,NEW.grace-NEW.rest);if(S.lazy>q){S.momentum-=(green?NEW.tire:TIRE[DEPTH[level]]*STRAIN*(S.boss?FIGHT_TIRE:1))*DT;if(w<=q)ev('tired')}}
+    if(s>M_FILL_ABOVE&&S.t-(S.fedT??0)<FED)S.momentum=Math.min(1,S.momentum+FILL[DEPTH[level]]/STRAIN*DT);if(LEG?.hunger&&!S.boss&&!(S.ward>0))S.momentum-=LEG.hunger*DT;
     if(S.momentum<=0&&!S.over){S.momentum=0;S.over='lose';ev('lose')}
   };
   // Things abilities can hit. They pay a small flat amount, outside the chain.
   const tg=(o,r,up,f)=>{const q=o.T||(o.T={o,r,boss:false,hp:6,dead:false,hurt(n){if(q.dead)return;q.hp-=n;if(q.hp<=0){q.dead=true;f(o)}}});q.x=o.x;q.y=(o.y>-50&&o.st?o.y:Math.max(0,h(o.x)))+up;return q};
-  const near=o=>o.x>S.x-14&&o.x<S.x+36;
+  const lesson_=!!(opt.teach&&(opt.teach===true||opt.teach[1]||opt.teach=='only')&&list[0]==1);const struckByWave=[];const near=o=>o.x>S.x-14&&o.x<S.x+36;
   // What the button should be doing right now: 'hold', 'let_go', or null when either is fine. Worked out from where the stone would come down.
   let wantT=-1,wantV=null;
   const drop=(g)=>{let x=S.x,y=S.y,vx=S.vx,vy=S.vy,t=0;while(t<4){vy-=g/60;x+=vx/60;y+=vy/60;t+=1/60;const R=riverAt(x),f=R&&!R.q.pit?Math.max(0,h(x)):h(x);if(y<=f&&vy<0)break}const m=slope(x);return{x,y,t,m,off:Math.abs(Math.atan(m)-Math.atan2(vy,vx)),R:riverAt(x)}};
@@ -2332,7 +2377,7 @@ const thump=v=>{tone(130,38,.3,'sine',v);tone(300,80,.08,'square',v*.35)};
 const spray=()=>{};
 // Words are the last resort: the game shows things. One line of at most four words, once each, through the one reserved place (window.RBSay).
 const say=(id,s)=>{if(!learned[id]){learned[id]=1;globalThis.RBSay?.(s,{hold:1})}},plate=()=>{},teach=()=>{};
-const BOSS_SAY={hydra:'Dive into the fire',orion:'Knock beasts into him',fury:'Swing into her',minos:'Hit the empty pan'};
+let inMini_=false;const BOSS_SAY={hydra:'Dive into the fire',orion:'Knock beasts into him',fury:'Swing into her',minos:'Hit the empty pan'};
 const pop=(x,y,s,big,col)=>{s=/[+\u2212\u00d7-]\s?\d+/.exec(s)?.[0];if(!s)return;s=(/[+\u2212\u00d7]\d+/.exec(s)||[''])[0];if(!s||/\u00d7/.test(s)&&big!=2)return; // only what was won or lost, and the chain
   if(/^×/.test(s))y+=6;for(const p of pops)if(Math.abs(p.x-x)<9&&Math.abs(p.y-y)<2.2)y=p.y+2.2;pops.push({x,y,s,big,col:col||PAPER,t:big?1.3:.8})};
 const fly=(x,y,n=1)=>{for(let i=0;i<n;i++)flies.push({x:X?X(x):0,y:Y?Y(y):0,t:-i*.04,b:Math.random()*80-40})};
@@ -2349,7 +2394,7 @@ function event(e){if(e.type=='chunk'){const o=e.o,q=o.heel||(o.kind=='minos'?o.R
   case'mult':pop(S.x,S.y+5,'\u00d7'+e.m,2,GOLD);tone(330,990,.35,'triangle',.16);if(level==1)teach('mult','Coins are worth more','Good dives keep the chain going',2.6);break;
   case'snap':pop(S.x,S.y+4,'Chain broken',1,'#d98d72');tone(320,90,.4,'sawtooth',.09);break;
   case'pay':shower(e.x,e.y+1,e.n);break;case'magnet':if(!globalThis.RBFeel?.coins)ring=1;break;
-  case'perfect':if(e.n)shower(e.x,e.y+1,e.n);chatter=.9;tone(300+50*Math.min(S.chain,8),700+90*Math.min(S.chain,8),.2,'triangle',.12);thump(.14);shake=Math.max(shake,.15);break;
+  case'perfect':if(e.n)shower(e.x,e.y+1,e.n);if(e.hot>1)pop(e.x,e.y+2.4,'Dive \u00d7'+e.hot,e.hot>2?2:0,GOLD);chatter=.9;tone(300+50*Math.min(S.chain,8),700+90*Math.min(S.chain,8),.2,'triangle',.12);thump(.16+.05*Math.min(e.hot||1,5));shake=Math.max(shake,.15+.06*Math.min(e.hot||1,5));break;
   case'opening':flash=.8;shake=.7;thump(.5);spray(e.x,e.y+.6,22,GOLD,15,.14,S.vx*.5);for(let i=0;i<6;i++)tone(330*2**(i*3/12),660*2**(i*3/12),.4,'triangle',.09,i*.06);pop(e.x,e.y+5,'+'+e.n,1,GOLD);break;
   case'dare':shower(e.x,e.y+1,e.n);thump(.4);for(let i=0;i<4;i++)tone(440*2**(i*4/12),880*2**(i*4/12),.35,'triangle',.08,i*.06);break;
   case'spear':if(Math.random()<.5)tone(e.hard?520:340,180,.08,'square',.05);spray(e.o.x,e.o.y+1.2,2,'#a08a5e',6,.09,S.vx*.3);break;
@@ -2376,6 +2421,9 @@ function event(e){if(e.type=='chunk'){const o=e.o,q=o.heel||(o.kind=='minos'?o.R
   case'boned':shake=.7;thump(.4);pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72');break;
   case'bite':shake=.6;thump(.35);pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72');teach('bite','He pounced','When he crouches, be in the air',2.6);break;
   case'gulp':spray(e.o.x,e.o.y,3,GOLD,5,.08);break;
+  case'coil':tone(120,70,.3,'sawtooth',.06);break;
+  case'leap':tone(90,190,.25,'sawtooth',.07);spray(e.o.x,e.o.y+.3,8,'#a79b86',8,.2,0);break;
+  case'mauled':shake=.6;thump(.4);if(e.n)pop(S.x,S.y+4,'\u2212'+e.n,1,'#d98d72');break;
   case'pounce':tone(90,200,.25,'sawtooth',.08);spray(e.o.x,e.o.y+.3,12,'#a79b86',9,.2,0);break;
   case'stomp':shake=Math.max(shake,.3);thump(.25);spray(e.o.x,e.o.y+.2,18,'#a79b86',9,.24,0);break;
   case'join':if(e.J.to){level=e.J.to;const at_=S.joins.indexOf(e.J);gone=e.J.x1+60;nextUp=[level,S.joins[at_+1]?.to].filter(Boolean);learned.clean=0;}onJoin?.({from:e.J.from,to:e.J.to,x:e.J.x0,id:NAME[e.J.to]||null,fromId:NAME[e.J.from]});break;
@@ -2416,7 +2464,7 @@ function update(dt){
   if(nextUp&&S.x>gone){load(base_,nextUp);nextUp=null}
   chatter-=dt;shake*=Math.exp(-dt*6);flash*=Math.exp(-dt*3);ripple*=Math.exp(-dt*4);
   let real=dt;{const to=freeze>0?(view.firm>performance.now()?.12:.35):window.RBSlow?.()??1;if(freeze>0)freeze-=dt;dt*=RBTime(view,to,dt)}
-  acc+=dt;while(acc>=DT){acc-=DT;prev=cur;S.step(S.over?false:hold);if(kit&&!(S.forget>0))kit.step(S,hold,S.getTargets());else if(kit)kit.events.length=0;document.body.classList.toggle('forgot',S.forget>0);cur=snapS();tap&&tap(S.events,S);for(const e of S.events){event(e);RBSound.event(e,S);RBFeel.event(e,S);if(e.clean||e.type=='bossdown'||e.type=='win')window.RBClean=1}if(kit)for(const e of kit.events){RBSound.power(e);RBFeel.power(e,S)}}shake=RBFeel.takeShake(shake);{const z=RBFeel.takeFreeze(freeze);freeze=z>freeze?window.RBClean?(view.firm=performance.now()+110,Math.min(.07,z)):freeze:z;window.RBClean=0};
+  acc+=dt;while(acc>=DT){acc-=DT;prev=cur;S.step(S.over?false:hold);if(kit&&!(S.forget>0))kit.step(S,hold,S.getTargets());else if(kit)kit.events.length=0;document.body.classList.toggle('forgot',S.forget>0);cur=snapS();if(road)roadTick(S.events);tap&&tap(S.events,S);for(const e of S.events){event(e);RBSound.event(e,S);RBFeel.event(e,S);if(e.clean||e.type=='bossdown'||e.type=='win')window.RBClean=1}if(kit)for(const e of kit.events){RBSound.power(e);RBFeel.power(e,S)}if(road)roadStep()}shake=RBFeel.takeShake(shake);{const z=RBFeel.takeFreeze(freeze);freeze=z>freeze?window.RBClean?(view.firm=performance.now()+110,Math.min(.07,z)):freeze:z;window.RBClean=0};
   rot+=S.speed*dt/.85;
   for(const b of bats){b.t-=dt;b.vx+=Math.sin(clock*3+b.p*5)*14*dt;b.vy+=(Math.cos(clock*2.3+b.p*7)*16+3)*dt;b.vy*=1-dt*.8;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y<S.h(b.x)+1.5)b.vy=Math.abs(b.vy)+3}bats=bats.filter(b=>b.t>0);
   for(const p of parts){p.t-=dt;p.vy-=22*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.s*dt}parts=parts.filter(p=>p.t>0);
@@ -2493,6 +2541,9 @@ function eurynomos(o){const st=o.st,T=o.t;if(st=='gone')return;const E='eurynomo
   if(st=='gnaw')put('gnaw',clock*10+o.lean*9,{flip:0});
   else if(st=='notice')put('windup',T/.24*2.4,{flip:0});
   else if(st=='snatch')put('windup',Math.min(5,2.4+T/.34*3.2),{flip:0});                          // sees you, turns, goes
+  else if(st=='lurk')put('crouch',clock*7+o.lean*9,{flip:0,s:1.25});
+  else if(st=='coil'){bloom(o.x,o.y+1.5,3.6,.5,'214,58,36');put('crouch',clock*16,{flip:0,s:1.25,r:tilt+Math.sin(clock*60)*.02})}
+  else if(st=='leap'){bloom(o.x,o.y+1.5,3.6,.5,'214,58,36');put('pounce',T<.12?0:o.vy>-7?1:2,{flip:0,s:1.25,r:-Math.max(-.5,Math.min(.45,o.vy*.028))})}
   else if(st=='run'){put(o.panic?'run':'run_forward',o.ph*8,{r:tilt-.05-.008*o.v});back=1.8}
   else if(st=='cower')put('fright',once(E+'fright',T));
   else if(st=='hit'){const n=o.above?'hit_above':'hit_behind',f=T*ATLAS[E+n].fps*1.6;back=1.2;if(f<8&&o.hits==1)put(n,f,{r:o.a,up:1.83});else cell(E+'tumble',T*14,o.x,o.y+1.83,{flip:1,r:o.a})}
@@ -2704,7 +2755,7 @@ function beastArt(o){if(o.st=='gone')return;
   if(o.mad&&o.st=='run')bloom(o.x,S.h(o.x)+1.5,4,.5,'214,58,36'); // his charge glows red. A beast you knocked at him flies in gold
   if(o.st=='shot')bloom(o.x,o.y+1.4,4.2,.5);
   const n=BEAST[o.k],sh='beast_'+n,st=o.st,air=o.st=='shot'||o.st=='flung'||o.st=='fade',al=o.st=='fade'?1-o.t:1;
-  if(ATLAS[sh]){const L=ATLAS[sh].at.length;if(!air&&!/slide|rise|fade/.test(st)){const q=seat(o,1.2,1.1);return cell(sh,o.st=='graze'?0:o.ph*L,o.x,q.y,{r:q.r})}const F=ATLAS[sh+'_fall'],down=st=='slide'||st=='fade',sl=Math.atan(S.slope(o.x))*.9;
+  if(ATLAS[sh]){const L=ATLAS[sh].at.length;if(!air&&!/slide|rise|fade/.test(st)){const q=seat(o,1.2,1.1);return cell(sh,o.ph*L,o.x,q.y,{r:q.r,flip:!!(o.mad&&!o.game)})}const F=ATLAS[sh+'_fall'],down=st=='slide'||st=='fade',sl=Math.atan(S.slope(o.x))*.9;
     if(F){if(st=='rise')return cell(ATLAS[sh+'_rise']?sh+'_rise':sh+'_fall',ATLAS[sh+'_rise']?Math.min(5.9,o.t/.6*6):9*(1-o.t/.6),o.x,o.y,{r:sl});
       return cell(sh+'_fall',down?(st=='fade'?9:Math.min(9.9,5+o.t*11>8?8+o.t*4%2:5+o.t*11)):o.t<.2?o.t*15:3+o.t*5%2,o.x,o.y,{r:down?sl:0,a:al})}
     return cell(sh,down?3:st=='rise'?3+o.t*6:o.t*9,o.x,o.y,{r:down?sl-.22*Math.min(1,o.t*8):o.a,a:al})}
@@ -2737,7 +2788,7 @@ Object.assign(DEEP_EVENTS,{
   shade(e){spray(e.o.x,e.o.y+2,3,'#dcdcc8',7,.12)},
   flush(e){plateOnce('deer','A stag Orion never caught','Outrun it',2.4)},
   stag(e){shake=.6;thump(.42);pop(e.o.x,e.o.y+5,'Caught +'+e.n,1,GOLD);spray(e.o.x,e.o.y+1.5,16,'#cfcab0',11,.18)},
-  drive(){},skid(e){spray(e.o.x,e.o.y+.2,8,'#cfcab0',6,.16,0)},stampede(e){shake=.45;thump(.35);tone(90,60,.8,'sawtooth',.08)},gored(e){shake=.7;thump(.45);spray(S.x+1,S.y+1,12,'#a79b86',9,.18)},shot(e){shake=.5;thump(.36);spray(e.o.x,e.o.y+1.5,14,'#cfcab0',11,.18)},
+  drive(){},skid(e){spray(e.o.x,e.o.y+.2,8,'#cfcab0',6,.16,0)},charge(e){shake=Math.max(shake,.25);tone(90,60,.5,'sawtooth',.07);spray(e.o.x,e.o.y+.3,8,'#a79b86',7,.18,0)},stampede(e){shake=.45;thump(.35);tone(90,60,.8,'sawtooth',.08)},gored(e){shake=.7;thump(.45);spray(S.x+1,S.y+1,12,'#a79b86',9,.18)},shot(e){shake=.5;thump(.36);spray(e.o.x,e.o.y+1.5,14,'#cfcab0',11,.18)},
   short(e){shake=.2;thump(.18);teach('short','It fell short','Dive onto it, or hit it at full speed',2.4)},
   quarry(e){shake=.75;freeze=.04;thump(.5);spray(e.at.x,e.at.y,28,'#cfcab0',14,.2);pop(e.o.x,e.o.y+11,S.club?'Unarmed':'Hit',1,GOLD)},
   wind(e){tone(200,420,.6,'sawtooth',.06);teach('wind','He throws his club','Be in the air when it comes back',2.6)},
@@ -2817,7 +2868,11 @@ function strikeAt(x,y,r,down){if(clock-redOn<.25)return;const px=X(x);if(px>W-20
 function corners(wx,wy,wr,al=.95){const x=X(wx),y=Y(wy),r=wr*k*(1+.05*Math.sin(clock*9)),q=r*.42;if(x>W-20||x<0)return;if(S.boss?.kind!='hydra')window.RBMark?.('gold',x,W,1);c.save();c.globalAlpha=al;c.lineCap=c.lineJoin='round';for(const[st,lw]of[[INK,7],[GOLD,3.6]]){c.strokeStyle=st;c.lineWidth=lw;c.beginPath();for(const i of[-1,1])for(const j of[-1,1]){c.moveTo(x+i*r,y+j*(r-q));c.lineTo(x+i*r,y+j*r);c.lineTo(x+i*(r-q),y+j*r)}c.stroke()}c.restore()}
 // where a dive would meet the fire: gold corners lying on it, and an arrow down
 function fireMark(x){if(S.h(x)>.1||S.h(x-1.7)>.6||S.h(x+1.7)>.6)return;strikeAt(x,.5,1.7,1)}
-function bossSigns(){const o=S.boss;if(!o||S.over||o.T?.stone>0)return;const h=x=>S.h(x),st=o.st,T=o.t,v=Math.max(8,S.vx),flat=y=>()=>y,on=(x,y=0)=>z=>h(z)+y,known=(learned['hit_'+(o.kind||(o.giant?'giant':'glutton'))]||0)>=3,show=!known||clock-(o.hitAt??=clock-4)>8;
+// The same red for what lies in wait between the bosses: ghouls that leap, boars that charge
+function wildSigns(){if(S.over||S.boss)return;const v=Math.max(8,S.vx),on=y=>z=>S.h(z)+y;
+  for(const o of S.thieves)if(o.guard&&(o.st=='coil'||o.st=='leap')){const left=o.st=='coil'?GHOUL.coil-o.t+GHOUL.fly:GHOUL.fly-o.t,x=S.x+v*Math.max(0,left);redMark(x-2.8,x+2.8,on(.05),on(2.9),left,'low')}
+  for(const o of S.deer||[])if(o.mad&&!o.game&&o.st=='run'&&o.x>S.x-1){const left=(o.x-S.x)/(o.close||HERD_IN),x=S.x+v*left;redMark(x-2.6,x+2.6,on(.05),on(3.2),left,'low')}} // where he will meet you, so the boar itself stays in sight
+function bossSigns(){wildSigns();const o=S.boss;if(!o||S.over||o.T?.stone>0)return;const h=x=>S.h(x),st=o.st,T=o.t,v=Math.max(8,S.vx),flat=y=>()=>y,on=(x,y=0)=>z=>h(z)+y,known=(learned['hit_'+(o.kind||(o.giant?'giant':'glutton'))]||0)>=3,show=!known||clock-(o.hitAt??=clock-4)>8;
   for(const q of S.waves)if(!q.hit&&q.x>S.x-1.5)redMark(q.x-2,q.x+2.4,on(0,.05),on(0,2.4),(q.x-S.x)/JUDGE.wave,'low');
   for(const q of S.bones)if(!q.hit&&q.x>S.x-1.5)redMark(q.x-2.6,q.x+2.6,on(0,GLUT.bone_y-2.4),on(0,GLUT.bone_y+2.4),(q.x-S.x)/GLUT.bone,'high');
   if(o.giant){for(const q of S.surf)if(!q.hit&&q.x>S.x-1.5)q.jav?redMark(q.x-2.5,q.x+2.5,flat(ACH.band-1.7),flat(ACH.band+1.7),(q.x-S.x)/ACH.fast,'mid'):redMark(q.x-2.2,q.x+2.4,flat(.05),flat(2.7),(q.x-S.x)/ACH.wave,'low');
@@ -2860,7 +2915,7 @@ function draw(){
   const vis=(x,p=14)=>x>cam.x-p&&x<cam.x+W/k+p;
   for(const o of S.elms)if(vis(o.x,20))elm(o);for(const o of S.vents||[])if(vis(o.x)&&o.wet)vent(o);for(const o of S.bosses)if(o.giant&&vis(o.x,12))boss_(o,giant);else if(o.kind=='hydra'&&vis(o.x,26))boss_(o,hydra);else if(o.kind=='minos'&&vis(o.x,20))scalePost(o);deepBack(vis);for(const o of S.hands)if(vis(o.x))drowned(o);
   for(const o of S.wrecks)if(vis(o.x)){const t=o.t;sprite(o.hit?'hull_broken':'skiff',0,o.x,(o.hit?-.1:.45)+Math.sin(clock*1.7+o.x)*.1-t*t*1.3,o.hit?.8:1.3,o.hit?-.1-t*.35:.16+Math.sin(clock*1.2)*.03)}
-  const st=3,hs=[];for(let x=-9;x<=W+9;x+=st)hs.push(S.h(cam.x+(x-jx)/k));const gx=i=>i*st-9;
+  const wv=S.wave,lift=x=>{if(!wv)return 0;const q=(x-wv.x+9)/9.6,a=(x-view.x-1.4)/2.4;if(q<=0||q>=1||a<=0||S.riverAt(x))return 0;const u=(wv.x-wv.x0)/wv.R;return(2.3+.6*Math.min(wv.n,5))*(1-u*u*u)*Math.sin(3.1416*q**1.6)**1.5*Math.min(1,a)},gh=wv?x=>S.h(x)+lift(x):S.h,gm=wv?x=>S.slope(x)+(lift(x+.15)-lift(x-.15))/.3:S.slope;const st=3,hs=[];for(let x=-9;x<=W+9;x+=st)hs.push(gh(cam.x+(x-jx)/k));const gx=i=>i*st-9;
   const body=(a,b,lv,wave,n=2)=>{const wy=x=>{const wx=cam.x+(x-jx)/k,d=wx-view.x;return Y(lv+Math.sin(wx*1.1+clock*1.8)*wave+(ripple>.02?Math.sin(d*2.2-clock*14)*.35*ripple*Math.exp(-Math.abs(d)*.16):0))};
     c.beginPath();for(let x=a;x<=b;x+=6)c.lineTo(x,wy(x));c.lineTo(b,wy(b));c.lineTo(b,Y(-4));c.lineTo(a,Y(-4));c.closePath();c.fillStyle=LOOK[n].water;c.fill();
     c.strokeStyle=INK;c.lineWidth=Math.max(1.4,.1*k);c.beginPath();for(let x=a;x<=b;x+=6)c.lineTo(x,wy(x));c.lineTo(b,wy(b));c.stroke()};
@@ -2875,11 +2930,12 @@ function draw(){
   if(J){rock(B);const n=14,x0=J.x0+4,w=(J.x1-J.x0-12)/n;for(let i=0;i<=n;i++){const a=X(x0+i*w),b=i==n?W+9:X(x0+(i+1)*w)+.6;if(b<0||a>W)continue;c.save();c.beginPath();c.rect(a,0,b-a,HT);c.clip();hill();c.globalAlpha=Math.min(1,(i+.5)/n);c.fill();c.restore()}hill()}
   const deep=J?LOOK[A].deep.split(',').map((v,i)=>Math.round(mix(+v,+LOOK[B].deep.split(',')[i],mid))).join(','):L.deep,gd=c.createLinearGradient(0,Y(5),0,Y(5)+17*k);gd.addColorStop(0,`rgba(${deep},0)`);gd.addColorStop(1,`rgba(${deep},.82)`);c.fillStyle=gd;c.fill();
   // the crust: a strip bent along the hill, one slice at a time
-  const strip=(ri,part)=>{if(ri?.width){const q=59.53,sw=24,zz=k/q,H=ri.height*zz;for(let x=-9;x<W+24;x+=sw){const wx=cam.x+(x-jx)/k,u=((wx*q)%ri.width+ri.width)%ri.width,w=sw/zz,y=Y(S.h(wx+sw/2/k))-38*zz,m=S.slope(wx+sw/2/k);const al=part?part(wx):1;if(al<=0||level==4&&Math.max(Math.abs(m),Math.abs(S.slope(wx)),Math.abs(S.slope(wx+sw/k)))>1.8)continue;c.save();c.globalAlpha=al;c.transform(1,-m,0,1,x+sw/2,y);for(let a=0,p=u;a<w-.01;){const n=Math.min(w-a,ri.width-p);c.drawImage(ri,p,38,n,ri.height-38,-sw/2+a*zz,38*zz,n*zz+.7,H-38*zz);a+=n;p=0}c.restore()}}};strip(img['rim_'+A]);if(J)strip(img['rim_'+B],x=>fadeAt(J,x));
+  const strip=(ri,part)=>{if(ri?.width){const q=59.53,sw=24,zz=k/q,H=ri.height*zz;for(let x=-9;x<W+24;x+=sw){const wx=cam.x+(x-jx)/k,u=((wx*q)%ri.width+ri.width)%ri.width,w=sw/zz,y=Y(gh(wx+sw/2/k))-38*zz,m=gm(wx+sw/2/k);const al=part?part(wx):1;if(al<=0||level==4&&Math.max(Math.abs(m),Math.abs(S.slope(wx)),Math.abs(S.slope(wx+sw/k)))>1.8)continue;c.save();c.globalAlpha=al;c.transform(1,-m,0,1,x+sw/2,y);for(let a=0,p=u;a<w-.01;){const n=Math.min(w-a,ri.width-p);c.drawImage(ri,p,38,n,ri.height-38,-sw/2+a*zz,38*zz,n*zz+.7,H-38*zz);a+=n;p=0}c.restore()}}};strip(img['rim_'+A]);if(J)strip(img['rim_'+B],x=>fadeAt(J,x));
   c.lineJoin='round';c.strokeStyle='#d8caa8';c.lineWidth=Math.max(3,.34*k);c.beginPath();hs.forEach((h,i)=>c.lineTo(gx(i),Y(h-.08)));c.stroke();c.strokeStyle=INK;c.lineWidth=Math.max(2,.15*k);c.beginPath();hs.forEach((h,i)=>c.lineTo(gx(i),Y(h)));c.stroke();
   if(kit){kit.under=true;drawKit(c,kit,S,X,Y,k,clock,[]);kit.under=false}if(level<3)flowers();meadow();for(const o of S.vents||[])if(!o.wet&&vis(o.x))vent(o);for(const o of S.bulls||[])if(vis(o.x))bullArt(o);deepFront(vis);for(const o of S.strings)if(vis(o.x,12))stringArt(o);if(window.RBFeel&&!window.RBStill)RBFeel.back({c,X,Y,k,W,H:HT,S,view});for(const o of S.ruins)if(o.q&&vis(o.x,o.hit?60:9))ruinArt(o);for(const o of S.graves)if(vis(o.x)){grave(o);if(o.tomb){if(!o.hit)rays(o.x,S.h(o.x)+1.6,2.2,GOLD,.45)}}
   for(const o of S.plutus)if(vis(o.x))plutus(o);for(const o of S.thieves)if(vis(o.x))eurynomos(o);for(const o of S.bosses)if(!o.dead&&!o.giant&&!o.kind&&vis(o.x))boss_(o,glutton);for(const o of S.souls)if(o.st!='ride'&&vis(o.x))soul(o);for(const o of S.oaths)if(vis(o.x))oathJug(o);
   for(const o of S.spears)if(vis(o.x)&&o.t<3)spearArt(o);
+  roadPaint(vis);
   // coins
   for(const o of S.coinList){if(o.hit||!vis(o.x,2)||o.wait&&S.t<o.wait)continue;const age=o.wait?Math.min(1,(S.t-o.wait)*5):1,flap=o.fake?Math.max(0,Math.sin(clock*2.6+o.ph)-.1):0;
     if(o.fake){const w=.35+.5*Math.abs(Math.sin(clock*24+o.ph))*(flap?1:.25);for(const q of[-1,1])inWorld(o.x+q*.3,o.y,0,()=>poly([0,-.12,q*w,.38,q*(w+.12),-.02,q*w*.6,-.3],'#3a2c40',.05))}
@@ -2895,6 +2951,7 @@ function draw(){
   for(const g of gold){if(g.t>g.w){const x=X(g.x),y=Y(g.y),a=Math.atan2(Y(view.y+.9)-y,X(view.x)-x);c.strokeStyle='rgba(240,190,90,.35)';c.lineWidth=.3*k;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(a)*1.4*k,y-Math.sin(a)*1.4*k);c.stroke()}coin(g.x,g.y,g.r,clock*20+g.p)}
   if(ring>0){c.save();c.globalAlpha=ring*.6;c.strokeStyle=GOLD;c.lineWidth=.16*k;c.beginPath();c.arc(X(view.x),Y(view.y+.9),(2+ring*ring*15)*k,0,7);c.stroke();c.restore()}
   S.under&&S.under(c,X,Y,k);
+  if(!hideStone)roadRing(view.x+off[0],view.y+off[1]+.0,view.R);
   // boulder, and the chain around it: one gold mark per link toward the next step up
   const R=view.R,x=view.x+off[0],y=view.y+off[1],m=96,z=R*k/33*m*.98,fr=((Math.round(rot/6.283*32)%32)+32)%32;
   if(false){c.save();c.globalAlpha=.18+.08*S.mult;const g=c.createRadialGradient(X(x),Y(y),R*k*.6,X(x),Y(y),R*k*(1.5+.4*S.mult));g.addColorStop(0,GOLD);g.addColorStop(1,'rgba(223,162,58,0)');c.fillStyle=g;c.beginPath();c.arc(X(x),Y(y),R*k*3.2,0,7);c.fill();c.restore()}
@@ -2904,7 +2961,7 @@ function draw(){
   if(kit&&typeof drawKitBoulder=='function')drawKitBoulder(c,kit,S,X(x),Y(y),R*k,rot,clock);
   for(const o of S.riders)soul(o);
   night();
-  if(!window.RBStill)RBFeel.draw({c,X,Y,k,W,H:HT,S,view});hud()}
+  if(!window.RBStill)RBFeel.draw({c,X,Y,k,W,H:HT,S,view});hud();roadHud()}
 function layerMist(){const im=img.mist;if(!im?.width)return;const h=HT*.2,w=im.width/im.height*h;if(!(w>=1))return;let x=-(((cam.x*k*.9+clock*14)%w+w)%w);c.globalAlpha=level==2?.4:.28;const sn=v=>Math.round(v*D)/D;for(;x<W;x+=w)c.drawImage(im,sn(x),Y(.2)-h*.55,sn(x+w)-sn(x),h);c.globalAlpha=1}
 function text(s,x,y,size,col=PAPER,al='left',sc=1){c.font=`${size}px "IM Fell English SC","IM Fell English",Georgia,serif`;c.textAlign=al;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=size*.2;c.strokeStyle=INK;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 function box(x,y,w,h){c.fillStyle=PAPER;c.fillRect(x,y,w,h);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(x,y,w,h);c.lineWidth=1;c.strokeRect(x-4,y-4,w+8,h+8)}
@@ -2920,17 +2977,18 @@ function hud(){
   const lvH=window.RBStill||level;
   if(S.intro)return;{const q=RBGlass(X(view.x),Y(view.y+.9),1.1*k);c.globalAlpha=q}const Z=W>=1000&&HT>=640?1.35:1,x=(22+SAFE.l)/Z,y=((HT<520?14:22)+SAFE.t)/Z,b=view.bump||0,lk=LINK[lvH],M=S.momentum,real=Math.min(.1,Math.max(0,clock-(view.hudAt??clock)));view.hudAt=clock;
   if(S.chain>0||S.mult>1||S.burn>0)view.chainT=1;
-  if(lvH>1||M<.8||kit&&run_knows())view.life=1;const chain=view.chainT>0,life=!!view.life,n0=Math.round(shown).toLocaleString('en-US'),need=Math.max(chain?190:0,62+n0.length*15.5,life?128:0);view.hw=(view.hw||need)+(need-(view.hw||need))*Math.min(1,real*12);const bw=view.hw,bh=life||chain?62:50;
+  if(window.RBTired){window.RBTired=0;view.tired=1.8}view.tired=S.boss?0:Math.max(0,(view.tired||0)-real);if(lvH>1||M<.9||view.tired>0||kit&&run_knows())view.life=1;const chain=view.chainT>0,life=!!view.life,n0=Math.round(shown).toLocaleString('en-US'),need=Math.max(chain?190:0,62+n0.length*15.5,life?128:0);view.hw=(view.hw||need)+(need-(view.hw||need))*Math.min(1,real*12);const bw=view.hw,bh=life||chain?62:50;
   if(view.m0==null||M>view.m0)view.m0=M;else view.m0+=(M-view.m0)*Math.min(1,real*2.2);if((view.m1??M)-M>.03)view.hit=1;view.m1=M;view.hit=Math.max(0,(view.hit||0)-real*1.6);
   c.save();c.scale(Z,Z);c.fillStyle=PAPER;box(x,y,bw,bh);
   c.drawImage(img.drachma_spin_2x,0,0,128,128,x+6-b*3,y+6-b*3,38+b*6,38+b*6);const t=(s,x,y,z,al='left',col=INK)=>{c.font=`${z}px "IM Fell English SC",Georgia,serif`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)};
   t(n0,x+50,y+26,32+b*5);if(chain&&bw>170)t('\u00d7'+S.mult*(S.burn>0?BURN_PAY:1),x+180,y+26,S.burn>0?33:30,'right',S.burn>0?'#c4511f':S.mult>1?'#9c3322':'#8a7a62');
   const top=S.mult>=MULT_MAX[lvH],n=top?lk:S.chain%lk;if(chain&&bw>170)for(let i=0;i<lk;i++){c.beginPath();c.arc(x+185-(lk-1-i)*12-5,y+49,4,0,7);c.fillStyle=i<n?'#9c3322':'transparent';c.fill();c.strokeStyle=INK;c.lineWidth=1.3;c.stroke()}
-  const mw=chain?lk>4?84:lk>3?114:128:Math.round(bw-18);window.RBHud=[x*Z,y*Z,lk,mw,Z];if(life){c.fillStyle='#cbb88f';c.fillRect(x+9,y+44,mw,10);c.fillStyle='#e8583c';c.fillRect(x+9,y+44,mw*Math.max(0,view.m0),10);c.fillStyle=view.hit>0&&Math.floor(view.hit*9)%2?'#fff3d0':M<.3?'#b5361f':M<.6?'#b9822a':'#5d8437';c.fillRect(x+9,y+44,mw*Math.max(0,M),10);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(x+9,y+44,mw,10)}c.restore();
+  const mw=chain?lk>4?84:lk>3?114:128:Math.round(bw-18);window.RBHud=[x*Z,y*Z,lk,mw,Z];if(life){c.fillStyle='#cbb88f';c.fillRect(x+9,y+44,mw,10);c.fillStyle='#e8583c';c.fillRect(x+9,y+44,mw*Math.max(0,view.m0),10);c.fillStyle=view.hit>0&&Math.floor(view.hit*9)%2?'#fff3d0':M<.3?'#b5361f':M<.6?'#b9822a':'#5d8437';c.fillRect(x+9,y+44,mw*Math.max(0,M),10);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(x+9,y+44,mw,10);if(view.tired>0){const u=Math.abs(Math.sin(view.tired*5.24));c.globalAlpha*=u;c.strokeStyle='#b5361f';c.lineWidth=2+2*u;c.strokeRect(x+7,y+42,mw+4,14)}}c.restore();
   for(const f of flies){if(f.t<0)continue;const u=f.t*f.t,px=mix(f.x,x+25,u)+f.b*Math.sin(f.t*3.14),py=mix(f.y,y+25,u);c.drawImage(img.drachma_spin_2x,(Math.floor(f.t*20)%12)*128,0,128,128,px-11,py-11,22,22)}
-  c.globalAlpha=1;if(S.boss){const nar=W<700&&HT>W,w=nar?Math.min(360,W-40):Math.min(360,W*.42),x=nar?W/2-w/2:Math.max(W/2-w/2,232+SAFE.l),y=(nar?98:HT<520?14:30)+SAFE.t;{const B=S.boss,f=Math.max(0,B.hp/B.max),n=performance.now();if(bossBar<f){bossBar=f;B._f=f}if(B._f==null)B._f=f;if(B._f-f>.012)B._at=n;B._f=f;if(!(n-(B._at||0)<600))bossBar+=(f-bossBar)*.12}text(S.boss.name||(S.boss.giant?'Achilles':'Eurynomos'),x+w/2,y+4,27,PAPER,'center');c.fillStyle='rgba(31,20,18,.75)';c.fillRect(x,y+22,w,11);c.fillStyle='#f3d98c';c.fillRect(x,y+22,w*bossBar,11);c.fillStyle='#b0432e';c.fillRect(x,y+22,w*Math.max(0,S.boss.hp/S.boss.max),11);c.strokeStyle=PAPER;c.lineWidth=1.5;c.strokeRect(x,y+22,w,11)}else bossBar=1;
+  {const f=!!S.boss;if(f!=inMini_){inMini_=f;document.body.classList.toggle('mini',f)}}c.globalAlpha=1;if(S.boss){const nar=W<700&&HT>W,w=nar?Math.min(360,W-40):Math.min(360,W*.42),x=nar?W/2-w/2:Math.max(W/2-w/2,232+SAFE.l),y=(nar?98:HT<520?14:30)+SAFE.t;{const B=S.boss,f=Math.max(0,B.hp/B.max),n=performance.now();if(bossBar<f){bossBar=f;B._f=f}if(B._f==null)B._f=f;if(B._f-f>.012)B._at=n;B._f=f;if(!(n-(B._at||0)<600))bossBar+=(f-bossBar)*.12}text(S.boss.name||(S.boss.giant?'Achilles':'Eurynomos'),x+w/2,y+4,27,PAPER,'center');c.fillStyle='rgba(31,20,18,.75)';c.fillRect(x,y+22,w,11);c.fillStyle='#f3d98c';c.fillRect(x,y+22,w*bossBar,11);c.fillStyle='#b0432e';c.fillRect(x,y+22,w*Math.max(0,S.boss.hp/S.boss.max),11);c.strokeStyle=PAPER;c.lineWidth=1.5;c.strokeRect(x,y+22,w,11)}else bossBar=1;
   if(S.oath){const s=S.oath.pot+' \u00d7'+OATH_PAY;text(s,W/2,W<640?122:46,34,PALE,'center')}
   c.globalAlpha=1;
+  if(road)return;
   // how far to the end
   let pa=-14,pb=S.endX;for(const J of S.joins||[]){if(J.x0<S.x-(window.RBStill?9:0))pa=J.x1;else{pb=J.x0;break}}const u0=Math.max(0,Math.min(1,(S.x-pa)/Math.max(1,pb-pa)));far=u0<far-.05||S.t<.5?u0:far+(u0-far)*.03;const u=far; // the way shrinks when a miniboss falls, so the bar slides there
   c.fillStyle='rgba(31,20,18,.6)';c.fillRect(0,HT-5,W,5);c.fillStyle=GOLD;c.fillRect(0,HT-5,W*u,5);
@@ -2946,10 +3004,10 @@ function night(){const dt=Math.min(1,Math.max(0,clock-(view.nightAt??clock)));vi
 // pause() freezes it, resume() gives the speed back, never under 24.
 // Collect.play({canvas, level, kit, seed, coins, base, onEnd}). Returns {stop}. Coins go to kit.coins if there is a kit.
 let pre=null;const mark=o=>JSON.stringify([o.biomes,o.omens===false,o.teach||false]),prepare=(o,coins)=>{if(pre&&pre.k==mark(o,coins)&&pre.m==JSON.stringify(RB.mods||0))return;pre=null;const S=makeCollect({...DEFAULTS},(Math.random()*2**32)>>>0,{level:o.biomes[0],coins,...o});pre={k:mark(o,coins),S,m:JSON.stringify(RB.mods||0)}},laid=(o,coins)=>{const p=pre;pre=null;return p&&o.biomes&&o.seed==null&&!o.omen&&p.k==mark(o,coins)&&p.m==JSON.stringify(RB.mods||0)?(p.S.coins=coins,p.S):null};
-function play(o){cv_=o.canvas;
-  load(o.base??'',o.biomes?o.biomes.slice(0,2):[o.level||1]);nextUp=null;const cv=o.canvas;c=cv.getContext('2d');gpat={};calm=matchMedia('(prefers-reduced-motion:reduce)').matches;kit=o.kit||null;level=o.biomes?o.biomes[0]:o.level||1;
+function play(o){cv_=o.canvas;road=null;boonImg??=o.road?Object.assign(new Image(),{src:(o.base??'')+'boons.webp'}):null;
+  if(!o.road)load(o.base??'',o.biomes?o.biomes.slice(0,2):[o.level||1]);nextUp=null;const cv=o.canvas;c=cv.getContext('2d');gpat={};calm=matchMedia('(prefers-reduced-motion:reduce)').matches;kit=o.kit||null;level=o.biomes?o.biomes[0]:o.level||1;
   const size=()=>{D=dpr();W=innerWidth||W||844;HT=innerHeight||HT||390;cv.width=W*D;cv.height=HT*D};size();
-  const start0=kit?kit.coins:o.coins||0;S=laid(o,start0)||makeCollect({...DEFAULTS},o.seed??(Math.random()*2**32)>>>0,{level,biomes:o.biomes,coins:start0,omens:o.omens,omen:o.omen,teach:o.teach});onTeach=o.onTeach||null;if(kit?.reset&&!o.keep)kit.reset();if(o.speed)S.speed=S.vx=o.speed;if(kit?.slam)S.onSlam=(T,v,o)=>S.forget>0?T.hurt?.(v,{src:'Slam'}):kit.slam(T,v,S,o);hold=false;reset();
+  const start0=kit?kit.coins:o.coins||0;S=o.road?roadStart({...o.road,base:o.base??'',seed:o.seed,coins:start0}):laid(o,start0)||makeCollect({...DEFAULTS},o.seed??(Math.random()*2**32)>>>0,{level,biomes:o.biomes,coins:start0,omens:o.omens,omen:o.omen,teach:o.teach});onTeach=o.onTeach||null;if(o.road)level=S.level;if(kit?.reset&&!o.keep)kit.reset();if(o.speed)S.speed=S.vx=o.speed;if(kit?.slam)S.onSlam=(T,v,o)=>S.forget>0?T.hurt?.(v,{src:'Slam'}):kit.slam(T,v,S,o);hold=false;reset();
   S.worth=()=>kit?.worth?.()||0;onJoin=o.onBiome||null;paused=false;tap=o.tap||null;if(!o.quiet)window.RBPlace?.(level);welcome(level);
   let live=true,last=0,end=0,pid=null;
   const down=e=>{if(!live||paused||e.target?.closest?.('button'))return;e.preventDefault?.();pid=e.pointerId??null;hold=true;try{if(!window.RBSound){ac??=new AudioContext();ac.resume()}}catch{}},up=e=>{if(e?.pointerId!=null&&pid!=null&&e.pointerId!=pid)return;hold=false},kd=e=>{if(e.code=='Space'){e.preventDefault();if(!e.repeat)down(e)}},ku=e=>{if(e.code=='Space')up()},no=e=>e.preventDefault();
@@ -2959,7 +3017,90 @@ function play(o){cv_=o.canvas;
   const loop=t=>{if(!live)return;if(window.SAVER&&t-last<30)return void requestAnimationFrame(loop);const dt=RBPace(view,Math.min(.05,(t-last)/1000||0));last=t;requestAnimationFrame(loop);if(!o.manual)try{if(S.shown||here())step(dt);if(!window.RBStill)draw()}catch(e){oops(e);cv.width=cv.width}};if(!o.manual)requestAnimationFrame(loop);
   return{stop,step,draw,settle(){purse=shown=S.coins;flies=[];gold=[]},get S(){return S},hold:v=>hold=v,ready:here,cam:()=>cam,view,spin:v=>{rot=v},rewind:reset,welcome:()=>window.RBPlace?.(level),freeze:v=>{paused=v;hold=false;last=0},revive(){S.over=null;S.momentum=.8;S.wet=false;S.y=Math.max(S.h(S.x),0)+1.3;S.ground=false;S.vy=8;end=0;paused=false;hold=false;S.resume(30);prev=cur=snapS()},pause:v=>{paused=v!==false;if(!paused){hold=false;S.resume(Math.max(24,S.speed))}},resume:()=>{paused=false;hold=false;S.resume(Math.max(24,S.speed))}}}
 
-return{play,prepare,makeCollect,Scenery,load,left:()=>waiting,has:n=>!!LOOK[n],list:()=>Object.keys(LOOK).map(Number)}})();
+// The shock of a good dive: the ground itself lifts in a low wave that runs ahead of the stone
+function waveArt(w){const u=(w.x-w.x0)/w.R,al=Math.max(0,1-u*u),H=(1.3+.3*Math.min(w.n,5))*(1-.4*u),L=8;c.save();c.lineCap='round';c.lineJoin='round';
+  for(const[col,lw,a]of[[INK,.42,al],[GOLD,.24,al]]){c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw*k;c.beginPath();for(let i=0;i<=16;i++){const q=i/16,x=w.x-L*(1-q);c.lineTo(X(x),Y(S.h(x)+H*Math.sin(q*3.14)**2*(.5+q)))}c.stroke()}
+  c.globalAlpha=al*.8;c.strokeStyle=INK;c.lineWidth=.07*k;for(let i=1;i<9;i++){const q=i/9,x=w.x-L*(1-q),y=S.h(x),z=H*Math.sin(q*3.14)**2*(.5+q);c.beginPath();c.moveTo(X(x),Y(y));c.lineTo(X(x+.25),Y(y+z*.85));c.stroke()}c.restore()}
+
+// ---- The endless road ----
+// One region at a time is laid down ahead of the stone, in the same coordinates, and the rules pass from one to the next on the long slope between two regions.
+// Everything a region already has is used; this only deals it out differently and adds set pieces, gifts and markers.
+const ROAD={len:[600,780],first:[430,480],slope:90,crest:[30,17],ahead:280,boss:[2,3],omen:.45,fight:42,fightLen:1250,gift:[330,620,900],heal:[1300,260],legsPerDepth:1.6,strain:.13,eased:2,hunger:.002,GIFT:['heracles','hermes','bough','aeolus','seed'],TIME:{heracles:7,hermes:10,bough:9,aeolus:10}};
+const PIECE={
+  // a tall climb, a very long fall, and a lip that throws you
+  leap:()=>[['shape',{p:[[40,24],[56,2],[17,11.5],[62,.4]],top:2},'b']],
+  // a street of buildings at the foot of a long slope
+  street:()=>[['shape',SHAPE.slide,'l'],['ruin','b'],['ruin','a'],['ruin','b'],H(0,'l',12,14,5),['ruin','b'],['ruin','a']],
+  // short humps, one after another, with a big one to land from
+  drum:()=>[['shape',SHAPE.whoops,'l'],['shape',SHAPE.whoops,'l'],['shape',SHAPE.big,'b']],
+  // every hill higher than the last, and all the way down again
+  stair:()=>[H(0,'l',14,13,6),H(0,'l',16,13,10),H(0,'l',19,15,14),H(0,'b',22,16,18),['shape',{p:[[26,22],[74,.4]],top:0},'b']],
+  // two wide bowls: a dive into each keeps the speed
+  bowls:()=>[['shape',{p:[[26,18],[34,.4],[26,18.5],[34,.4],[22,14],[40,.4]],top:2},'b']]};
+const beatLen=b=>b[0]=='hill'?(b[1]+b[2])*1.12:b[0]=='river'?b[1]+46:b[0]=='shape'?(b[1].p||b[1]).reduce((n,q)=>n+q[0],0)*1.15:b[0]=='ruin'?13:b[0]=='string'?57:21;
+let road=null;
+function roadPlan(n){const r=road.rnd,lv=road.next,all=[1,2,3,4,5,6].filter(q=>q!=lv&&road.past[road.past.length-1]!=q&&(n>1||q!=4)&&(n>2||q!=6)),fresh=all.filter(q=>!road.past.slice(-3).includes(q)),L=fresh.length?fresh:all;
+  road.next=L[Math.floor(r()*L.length)];road.past.push(lv);
+  const boss=n>=road.bossAt,D=DECK[lv],cards=[...D.cards],want=boss?230:n?ROAD.len[0]+r()*(ROAD.len[1]-ROAD.len[0]):ROAD.first[0]+r()*(ROAD.first[1]-ROAD.first[0]);let beats=[H(0,'l')],len=30;
+  const names=Object.keys(PIECE).filter(q=>q!=road.piece&&!(lv==6&&q=='street')),piece=n?road.piece=names[Math.floor(r()*names.length)]:null;let put=!piece||boss&&r()<.5;
+  while(len<want&&(cards.length||!put)){const now=!put&&(len>want*.3||!cards.length);let q;if(now){q=PIECE[piece]();put=true}else{q=cards.splice(Math.floor(r()*cards.length),1)[0];if(n<1&&q.some(b=>b[0]=='river'&&b[1]>120))continue}
+    beats.push(...q);if(!/hill|shape/.test(q[q.length-1][0]))beats.push(H(0,'l'));for(const b of q)len+=beatLen(b)*1.6}
+  if(!put)beats.push(...PIECE[piece]());
+  if(boss){beats.push(...D.end);road.bossAt=n+ROAD.boss[1]+(r()<.4?1:0)}else beats.push(H(0,0));
+  // the danger climbs with every region passed, whichever region it is
+  const depth=Math.min(5,Math.floor(n/ROAD.legsPerDepth)),hard=Math.max(0,n-ROAD.eased),strain=1+ROAD.strain*hard,hunger=ROAD.hunger*hard;
+  const om=n>1&&r()<ROAD.omen?OMENS[lv][Math.floor(r()*OMENS[lv].length)]:null;
+  return{lv,boss,leg:{beats,depth,strain,hunger,next:road.next,first:!n,from:road.past[road.past.length-2]},omen:om}}
+// what belongs to the ground stays behind; every other number the stone and its powers keep goes along
+const LEAVE=new Set(['endX','level','omen','over','plan','feet','shown']);
+function roadPrep(o,pre){const P=roadPlan(road.n);road.n++;const x=pre?pre[pre.length-1].x+ROAD.slope:0;return{P,x,g:makeSlices({...DEFAULTS},Math.floor(road.rnd()*2**32),{level:P.lv,biomes:[P.lv],omens:false,omen:P.omen,leg:{...P.leg,pre}})}}
+const roadLay=(w,ms)=>{const t=performance.now();for(;;){const r=w.g.next();if(r.done){const T=r.value;T.plan=w.P;roadGifts(T,w.x);return T}if(performance.now()-t>ms)return null}};
+// Gifts float where a good arc passes, so taking one is a matter of flying well
+function roadGifts(T,x0){T.gifts=[];const J=T.joins[T.joins.length-1],end=(T.bosses[0]?T.bosses[0].x-60:J.x0-40);
+  for(;road.giftAt<end;){const x=Math.max(road.giftAt,x0+30),L=T.lines.filter(l=>l.n>3&&l.kind!='false'&&l.kind!='river'&&l.kind!='seed'&&l.x0>x-10&&l.x1<end).sort((a,b)=>a.x0-b.x0)[0];if(!L)break;
+    let C=T.coinList.filter(c=>c.L==L).sort((a,b)=>b.y-a.y)[0];if(!C)break;C={x:C.x,y:Math.max(C.y,T.h(C.x)+3.6)};const heal=C.x>=road.healAt,pool=ROAD.GIFT.slice(0,4).filter(k=>k!=road.gift);const id=heal?'seed':road.gift=pool[Math.floor(road.rnd()*pool.length)];
+    T.gifts.push({id,x:C.x,y:C.y+1.1,t:0,hit:false});if(heal){road.heals=(road.heals||0)+1;road.healAt=C.x+ROAD.heal[0]+ROAD.heal[1]*road.heals}road.giftAt=C.x+ROAD.gift[1]+road.rnd()*(ROAD.gift[2]-ROAD.gift[1])}}
+function roadStart(o){const seed=(o.seed??Math.random()*2**32)>>>0,rnd=makeRng(seed^0x51ab3);road={rnd,n:0,past:[],next:rnd()<.5?1:5,bossAt:ROAD.boss[0]+(rnd()<.4?1:0),giftAt:ROAD.gift[0],healAt:ROAD.heal[0],on:null,left:0,best:o.best||0,told:0,o,laid:null,work:null};const T=roadLay(roadPrep(o),1e9);T.coins=o.coins||0;load(o.base??'',[T.plan.lv,road.next]);return T}
+function roadStep(){if(!road||!S||S.over)return;const J=S.joins[S.joins.length-1];
+  // the next leg is laid a little at a time while this one is still being played
+  if(!road.laid&&!S.boss&&J.x0-S.x<ROAD.ahead&&!S.bosses.some(o=>!o.T.dead&&o.x>S.x)){road.work??=roadPrep(road.o,S.points.filter(p=>p.x<=J.x0+.01).slice(-8).map(p=>({x:p.x,y:p.y})));if(road.laid=roadLay(road.work,J.x0-S.x<25?1e9:1.5))road.work=null}
+  if(road.laid&&S.x>=J.x0-.5){const o=S,T=road.laid;road.laid=null;for(const k of Object.keys(o)){const v=o[k];if(!LEAVE.has(k)&&(v===null||typeof v!='object'&&typeof v!='function'))T[k]=v}T.tally=o.tally;T.wave=o.wave;T.worth=o.worth;T.onSlam=o.onSlam;T.shown=true;T.hill0=o.hill0;T.boss=T.pull=T.hang=T.pin=T.oath=null;
+    // what is still flying or falling comes along
+    for(const k of['loose','thieves','ruins','graves'])for(const q of o[k])if(Math.abs(q.x-o.x)<60&&q.st!='gone'&&!q.guard)T[k].push(q);
+    for(const g of o.gifts)if(!g.hit&&g.x>o.x)T.gifts.push(g);S=T;prev=cur=snapS();road.o.onLeg?.(T.plan,road.n-1)}}
+// ---- Gifts of the gods: a few seconds each, one at a time ----
+function roadTick(ev){if(!road||S.over)return;const r=road;
+  for(const g of S.gifts){g.t+=DT;if(!g.hit&&Math.hypot(g.x-S.x,g.y-S.y-.9)<3.3){g.hit=true;g.t=0;roadTake(g.id);r.o.onGift?.(g.id)}}
+  if(!r.on)return;r.left-=DT;const id=r.on;
+  if(id=='heracles'){S.ward=.1;S.slump=0;if(S.mom!=null&&S.momentum<S.mom)S.momentum=S.mom;S.mom=S.momentum;const v=S.ground?S.speed:S.vx;if(v<33&&!S.wet&&!S.hang&&!S.pull&&!S.pin){const n=30*DT;if(S.ground)S.speed+=n;else S.vx+=n}for(const q of S.getTargets())if(q!=S.boss?.T&&q.x>S.x-3&&q.x<S.x+7&&Math.abs(q.y-S.y)<7)q.hurt(99)}
+  else if(id=='hermes'){if(!S.ground&&!S.wet&&!S.hang&&!S.pull&&!S.pin&&!(S.held>0&&S.rel==0)&&S.vy<2)S.vy+=DEFAULTS.gravity*.62*DT;for(const e of ev)if(e.type=='launch'&&S.vy>0)S.vy+=2.6}
+  else if(id=='bough'){S.magnet=Math.max(S.magnet||0,.15);S.rich=2}
+  else if(id=='aeolus')for(const e of ev)if((e.type=='perfect'||e.type=='land'||e.type=='pay')&&S.ground&&!S.wet&&!S.boss&&!riverNear(S.x)){const v=e.type=='perfect'?17:13;S.ground=false;S.air=0;S.up=true;S.vx=Math.max(S.vx,20);S.vy=v;S.y+=.05;S.grace=1;spray(S.x,S.y,8,'#d9e2dc',12,.13);break}
+  if(r.left<=0)roadDrop()}
+const riverNear=x=>{for(let d=0;d<40;d+=8){const R=S.riverAt(x+d);if(R?.q.pit)return true}return false};
+function roadDrop(){if(!road?.on)return;road.on=null;road.left=0;S.rich=1;S.ward=0;S.mom=null}
+function roadTake(id){flash=.7;shake=Math.max(shake,.45);if(id=='seed'){S.momentum=1;S.slump=0;S.lazy=-5;S.fedT=S.t;spray(S.x,S.y+1,18,'#b5361f',13,.16);return}roadDrop();road.on=id;road.left=road.full=ROAD.TIME[id]*(road.o.longer||1);if(id=='bough')S.rain=3.2;if(id=='aeolus'&&S.ground&&!S.wet){S.ground=false;S.air=0;S.up=true;S.vy=15;S.y+=.05;S.grace=1}spray(S.x,S.y+1,22,GOLD,15,.14)}
+// ---- Drawing: the gift in the air, the ring that runs down around the stone, the stones that mark the way ----
+let boonImg=null,steleSheet=null;const boonArt=(id,x,y,r)=>{boonImg??=Object.assign(new Image(),{src:base_+'boons.webp'});if(!boonImg.width)return;c.drawImage(boonImg,ROAD.GIFT.indexOf(id)*160,0,160,160,x-r,y-r,2*r,2*r)};
+function forgeStele(){const s=document.createElement('canvas');s.width=220;s.height=400;const q=s.getContext('2d'),r=i=>hash(i*53+9);q.lineJoin=q.lineCap='round';
+  const slab=()=>{q.beginPath();q.moveTo(30,398);q.lineTo(36,96);q.lineTo(20,92);q.lineTo(24,72);q.lineTo(110,14);q.lineTo(196,72);q.lineTo(200,92);q.lineTo(184,96);q.lineTo(190,398);q.closePath()};
+  slab();q.fillStyle='#b9ac92';q.fill();q.save();slab();q.clip();const g=q.createLinearGradient(0,0,220,0);g.addColorStop(0,'rgba(255,246,220,.35)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,18,14,.5)');q.fillStyle=g;q.fillRect(0,0,220,400);
+  q.strokeStyle='rgba(31,20,18,.8)';q.lineWidth=1.3;for(let y=104;y<398;y+=6){const a=128+r(y)*26;q.beginPath();q.moveTo(a,y);q.lineTo(192,y-3-r(y+1)*3);q.stroke()}for(let i=0;i<26;i++){const x=42+r(i)*96,y=110+r(i+50)*270;q.beginPath();q.moveTo(x,y);q.lineTo(x+7+r(i+9)*15,y-2);q.stroke()}
+  q.fillStyle='#1f1412';q.beginPath();q.moveTo(58,74);q.lineTo(110,38);q.lineTo(162,74);q.closePath();q.globalAlpha=.55;q.fill();q.globalAlpha=1;q.lineWidth=2.4;q.beginPath();q.moveTo(120,300);q.lineTo(134,330);q.lineTo(126,352);q.lineTo(140,398);q.stroke();q.restore();
+  q.strokeStyle=INK;q.lineWidth=5;slab();q.stroke();q.lineWidth=3;q.beginPath();q.moveTo(36,97);q.lineTo(184,97);q.moveTo(24,74);q.lineTo(196,74);q.stroke();q.fillStyle='#e2d5b4';q.strokeRect(48,120,124,92);q.fillRect(48,120,124,92);return s}
+function stele(x,n,gold){if(S.riverAt(x)||!road)return;steleSheet??=forgeStele();const y=S.h(x),H_=gold?7.6:5.6,z=H_*k/400,past=S.x>x;if(gold&&!past)bloom(x,y+4,7,.42+.1*Math.sin(clock*3));c.save();c.translate(X(x),Y(y-.35));c.rotate(-Math.atan(S.slope(x))*.35);c.drawImage(steleSheet,-110*z,-400*z,220*z,400*z);const s=String(n),f=Math.min(44,150/Math.max(3,s.length));c.fillStyle=gold?'#9c3322':INK;c.textAlign='center';c.textBaseline='middle';c.font=`${(gold?f*.85:f)*z*1.35}px "IM Fell English SC",Georgia,serif`;if(gold){c.fillText('Best',0,-262*z);c.fillText(s,0,-216*z)}else c.fillText(s,0,-232*z);c.restore()}
+const metres=()=>Math.max(0,Math.floor(S.x+14));
+function roadPaint(vis){if(!road)return;for(let n=Math.max(1,Math.floor((cam.x+14)/500));n*500<cam.x+W/k+24;n++)if(vis(n*500-14))stele(n*500-14,n*500,false);if(road.best>200&&vis(road.best-14,10))stele(road.best-14,road.best,true);
+  for(const g of S.gifts){if(!vis(g.x,5)||g.hit&&g.t>.35)continue;const u=g.hit?1+g.t*4:1,y=g.y+Math.sin(clock*2.2+g.x)*.28;c.globalAlpha=g.hit?1-g.t/.35:1;if(!g.hit){bloom(g.x,y,4.2,.55);rays(g.x,y,1.9,GOLD,.8)}boonArt(g.id,X(g.x),Y(y),1.75*k*u);c.globalAlpha=1}}
+function roadRing(x,y,R){if(!road?.on)return;const u=Math.max(0,road.left/road.full),col=road.on=='heracles'?'#e8583c':road.on=='aeolus'?'#cfe0dc':road.on=='hermes'?'#f0e3c2':GOLD;const blink=road.left<2&&Math.sin(clock*20)<0?.35:1;c.save();c.globalAlpha=blink;
+  if(road.on=='heracles'){bloom(x,y,5,.5,'232,88,60');c.strokeStyle='rgba(255,226,160,.75)';c.lineWidth=.1*k;for(let i=0;i<9;i++){const a=(hash(i*7+Math.floor(clock*18))-.5)*3,l=3+hash(i+Math.floor(clock*18))*5;c.beginPath();c.moveTo(X(x-1.2),Y(y+a));c.lineTo(X(x-1.2-l),Y(y+a-S.vy/Math.max(8,S.vx)*l));c.stroke()}}
+  c.lineCap='butt';c.strokeStyle='rgba(31,20,18,.75)';c.lineWidth=.42*k;c.beginPath();c.arc(X(x),Y(y),R*1.75*k,0,7);c.stroke();c.strokeStyle=col;c.lineWidth=.24*k;c.beginPath();c.arc(X(x),Y(y),R*1.75*k,-Math.PI/2,-Math.PI/2+Math.PI*2*u);c.stroke();c.restore()}
+function roadHud(){if(!road||S.intro||window.RBStill)return;const Z=W>=1000&&HT>=640?1.35:1,l=SAFE.l,m=metres(),up=HT>W,s=m.toLocaleString('en-US')+' m';if(road.w!=W||!road.b){road.w=W;const e=document.getElementById('menu')?.getBoundingClientRect();road.b=e&&e.width?{left:e.left,top:e.top,width:e.width,height:e.height}:null}const b_=road.b,x=(b_&&b_.width?b_.left:W-58)-12*Z,y=(b_&&b_.width?b_.top+b_.height/2:32),z=(up?26:34)*Z,al='right';
+  const past=road.best>200&&m>road.best;text(s,x,y,z,past?'#f3c75f':PAPER,al);
+  // the ring that fills on the way to the next shop
+  if(road.o.shop){const f=Math.min(1,road.o.shop()),bx=(window.RBHud?window.RBHud[0]:22)+25*Z,by=(window.RBHud?window.RBHud[1]:14)+25*Z;c.save();c.lineWidth=4*Z;c.strokeStyle='rgba(31,20,18,.35)';c.beginPath();c.arc(bx,by,22*Z,0,7);c.stroke();c.strokeStyle=f>=1&&Math.sin(clock*7)>0?'#dfa23a':'#9c3322';c.beginPath();c.arc(bx,by,22*Z,-Math.PI/2,-Math.PI/2+Math.PI*2*f);c.stroke();c.restore()}}
+
+return{play,prepare,makeCollect,road:()=>road,metres,Scenery,load,left:()=>waiting,has:n=>!!LOOK[n],list:()=>Object.keys(LOOK).map(Number)}})();
 
 </script>
 <script>
@@ -3017,18 +3158,18 @@ setInterval(()=>{if(!rested||pan||$('shop').hidden)return;const p=spot();$('ston
 const clearPan=()=>{window.RBStill=0;$('stone').style.opacity='';document.body.classList.remove('panning');hideStone=false;pan&&cancelAnimationFrame(pan.id);pan=null;rested=null;$('stone').hidden=true;$('shop').style.transform=cv.style.transform='';$('shop').style.removeProperty('--in')};
 function shop(next,from){openShop(next);if(!from){clearPan();return}
   panTo(from,spot,1,0,0,-1,rot=>{const p=spot();rested={rot};$('stone').hidden=p.low==2||p.y<4})}
-function leave(next){window.RBStill=0;for(const J of col?.S.joins||[])if(J.done)J.gone=1;if(run)pickAt=run.time-4;$('menu').hidden=false;keepRun(next);const from=rested?spot():null;if(col){col.S.coins=purse=kit.coins;col.settle?.();arrive(next);slots();Teach.enter('roll')}else start({level:next,keep:true,speed:Math.max(24,carry)});if(!from){clearPan();return}
+function leave(next){window.RBStill=0;for(const J of col?.S.joins||[])if(J.done)J.gone=1;if(run)pickAt=run.time-4;$('menu').hidden=false;keepRun(next);const from=rested?spot():null;if(col){col.S.coins=purse=kit.coins;col.settle?.();if(run?.road){RBSound.scene(stageOf(next).id);RBFeel.reset();window.RBNeed?.(stageOf(next).id);slots()}else{arrive(next);slots();Teach.enter('roll')}}else start({level:next,keep:true,speed:Math.max(24,carry)});if(!from){clearPan();return}
   $('shop').hidden=false;const g=()=>col||{cam,view},was=playing;playing=false;
   hideStone=true;goAt=0;$('menu').hidden=true;const go=()=>{const q=g();if(col?!col.ready()&&performance.now()-(goAt||=performance.now())<12000:slowArt()){return requestAnimationFrame(go)}
     if(col){const h=col;if(!h.cam()){h.pause(false);h.step(0);h.pause(true)}try{h.draw()}catch(e){oops(e);return requestAnimationFrame(go)}}else{update(0);draw()}
     if(!(col?col.cam():cam))return requestAnimationFrame(go);
     const cc=()=>col?{cam:col.cam(),view:col.view}:{cam,view};panTo(spot(),()=>ballAt(cc()),0,-1,1,0,()=>{$('shop').hidden=true;$('menu').hidden=false;clearPan();playing=was;if(col)col.pause(false)})};if(col)col.pause(true);go()}
-const layNext=n=>{if($('shop').hidden||practice||col||run?.level!=n)return;if(pan||picking)return void setTimeout(()=>layNext(n),400);const list=[];for(let i=n-1;STAGES[i]?.biome;i++)list.push(STAGES[i].biome);if(list.length)try{Collect.prepare({biomes:list,teach:teachFor(n)},kit.coins)}catch(e){oops(e)}};
+const layNext=n=>{if(run?.road||$('shop').hidden||practice||col||run?.level!=n)return;if(pan||picking)return void setTimeout(()=>layNext(n),400);const list=[];for(let i=n-1;STAGES[i]?.biome;i++)list.push(STAGES[i].biome);if(list.length)try{Collect.prepare({biomes:list,teach:teachFor(n)},kit.coins)}catch(e){oops(e)}};
 {const fresh=new WeakMap(),mark=n=>fresh.set(n,performance.now()),see=l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType==1){if(n.matches('.pg,.rbm-pop'))mark(n);if(n.id=='rbm')pops.observe(n,{childList:true})}},pops=new MutationObserver(see);
   new MutationObserver(see).observe(document.body,{childList:true});const old=document.getElementById('rbm');if(old)pops.observe(old,{childList:true});
   new MutationObserver(()=>{if(!$('shop').hidden)mark($('shop'))}).observe($('shop'),{attributes:true,attributeFilter:['hidden']});
   addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const n=e.target.closest?.('.pg,.rbm-pop,#shop');if(n&&performance.now()-(fresh.get(n)??-1e4)<400){e.stopImmediatePropagation();e.preventDefault()}},true)}
-function openShop(next,shelf){window.loadRest?.();if(next>1&&!practice)put('lessonsDone',1);window.RBNeed?.(stageOf(next).id);if(next>1)try{RBScenes.release('opening');const f=stageOf(next).id+'_in';if(stageOf(next).boss&&hasScene(f))RBScenes.load(f).catch(()=>{})}catch(e){oops(e)}{const b=[];for(let i=next-1;STAGES[i]?.biome;i++)b.push(STAGES[i].biome);if(b.length)try{Collect.load('',b.slice(0,2))}catch(e){oops(e)}}setTimeout(()=>layNext(next),1300);RBSound.scene('shop');playing=false;$('menu').hidden=true;keepRun(next,1);for(const s of STAGES)if(s.boss)s.id==stageOf(next).id?need(s.id):release(s.id);if(stageOf(next).boss)Collect.Scenery.load('bg/',[stageOf(next).id]);try{['fight_fire5','fight_bolt5','sunburst'].forEach(n=>KA(n))}catch{}$('card').hidden=true;$('boss').hidden=true;$('slots').innerHTML='';shopTurn=0;if(!shelf||!kit.unshelf(shelf))kit.visit();document.body.classList.toggle('urned',kit.urns>0&&!practice);draw1(next);$('shop').hidden=false;fitStock();$('shop').scrollTop=0}
+function openShop(next,shelf){window.loadRest?.();if(next>1&&!practice&&!run?.road)put('lessonsDone',1);window.RBNeed?.(stageOf(next).id);if(next>1)try{RBScenes.release('opening');const f=stageOf(next).id+'_in';if(stageOf(next).boss&&hasScene(f))RBScenes.load(f).catch(()=>{})}catch(e){oops(e)}{const b=[];if(run?.road)b.push(...Endless.load());else for(let i=next-1;STAGES[i]?.biome;i++)b.push(STAGES[i].biome);if(b.length)try{Collect.load('',b.slice(0,2))}catch(e){oops(e)}}if(!run?.road)setTimeout(()=>layNext(next),1300);RBSound.scene('shop');playing=false;$('menu').hidden=true;keepRun(next,1);for(const s of STAGES)if(s.boss)s.id==stageOf(next).id?need(s.id):release(s.id);if(stageOf(next).boss)Collect.Scenery.load('bg/',[stageOf(next).id]);try{['fight_fire5','fight_bolt5','sunburst'].forEach(n=>KA(n))}catch{}$('card').hidden=true;$('boss').hidden=true;$('slots').innerHTML='';shopTurn=0;if(!shelf||!kit.unshelf(shelf))kit.visit();document.body.classList.toggle('urned',kit.urns>0&&!practice);draw1(next);$('shop').hidden=false;fitStock();$('shop').scrollTop=0}
 // long words shrink to fit their card, then the pair hints go
 function fitStock(){[...$('own').querySelectorAll('.bd')].forEach((e,i)=>{e.style.marginLeft=e.style.borderLeftStyle='';const p=e.previousElementSibling;if(!(i%2)||p&&e.offsetTop>p.offsetTop+4){e.style.marginLeft='0';e.style.borderLeftStyle='solid'}});{const n=$('stock').children.length;$('stock').style.setProperty('--cols',innerHeight>520&&innerWidth>640?n<=3?n:innerWidth>=880?4:n==4?2:3:n<=(innerWidth<700?4:5)?n:Math.ceil(n/2))}{const K=$('stock'),pf=[...K.querySelectorAll('.pf')];K.style.removeProperty('--pw');for(const e of pf)e.style.removeProperty('height');$('own').classList.remove('tight');if(innerHeight>520&&innerWidth<=640&&$('own').offsetHeight>100)$('own').classList.add('tight');if(innerHeight>520&&innerWidth<=640&&pf.length){const h0=pf[0].offsetHeight,w0=parseFloat(getComputedStyle(K).getPropertyValue('--pw'))||78;for(let z=.94;z>.4&&(K.scrollHeight>K.clientHeight+1||$('go').getBoundingClientRect().bottom>innerHeight-8);z-=.06){K.style.setProperty('--pw',w0*z+'px');for(const e of pf)e.style.setProperty('height',h0*z+'px','important')}}}for(const b of $('stock').children){const t=[...b.querySelectorAll('.tx>span:not(.p)')];const over=()=>b.scrollHeight>b.clientHeight+1;for(let z=13;z>=11&&over();z-=.5)for(const e of t)e.style.fontSize=z+'px';const nm=b.querySelector('.tx b');if(nm&&b.offsetWidth){nm.style.fontSize='';let z=parseFloat(getComputedStyle(nm).fontSize);const wide=()=>nm.scrollWidth>nm.clientWidth+1||nm.getBoundingClientRect().right>b.getBoundingClientRect().right-3;while(z>11&&wide()){z-=.5;nm.style.setProperty('font-size',z+'px','important')}}for(const m of b.querySelectorAll('.mk'))if(over())m.remove()}}
 // ---- how a stall card reads: the picture, a short name, the level as a seal, one line, the price ----
@@ -3049,11 +3190,11 @@ const bestFour=all=>{const F=all.filter(i=>/fuse|bind/.test(i.kind)).sort((a,b)=
   const keep=out.slice(0,4);while(keep.length>4-nf){const j=keep.findLastIndex(i=>i.sold);keep.splice(j<0?keep.length-1:j,1)}
   return[...fz,...st.filter(i=>keep.includes(i))]};
 function draw1(next){keepRun(next);const all=bestFour(kit.shop()),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-  $('pn').textContent=Math.floor(kit.coins).toLocaleString('en-US');{const a=stageOf(next-1),n=a&&run?.level==next&&next>(run.from||1)?a.name:'';$('why').textContent=(n?(a.boss?n+' is beaten. ':'You made it through '+n+'. '):'')+(kit.urns&&run?.minis?.length?' '+({eurynomos:'Eurynomos',achilles:'Achilles',orion:'Orion',hydra:'The Hydra',alecto:'Alecto',minos:'Minos'}[run.minis[run.minis.length-1]]||'The miniboss')+' left you an urn.':'')}$('own').innerHTML='';for(let i=0;i<Math.max((kit.slots||3)+kit.owned.length-kit.used(),kit.owned.length);i++){const o=kit.owned[i],e=el('span',o?shortName(o)+ROMAN[o.lv]:'Empty',o?(o.special?'sp':'')+(o.bound?' bd':''):'no');if(o)e.prepend(icon(o.id,40));$('own').append(e)}for(const id of kit.relics||[]){const e=el('span',RELICS[id].name,'rel');const pc=el('span',null,'pic');pc.style.cssText='width:40px;height:40px;background-image:url(plate_relic_'+id+'.webp);background-size:48px auto';e.prepend(pc);$('own').append(e)}$('own').className=kit.owned.length+(kit.relics||[]).length>3?'many':'';
+  $('pn').textContent=Math.floor(kit.coins).toLocaleString('en-US');{const a=stageOf(next-1),n=!run?.road&&a&&run?.level==next&&next>(run.from||1)?a.name:'';$('why').textContent=(n?(a.boss?n+' is beaten. ':'You made it through '+n+'. '):'')+(kit.urns&&run?.minis?.length?' '+({eurynomos:'Eurynomos',achilles:'Achilles',orion:'Orion',hydra:'The Hydra',alecto:'Alecto',minos:'Minos'}[run.minis[run.minis.length-1]]||'The miniboss')+' left you an urn.':'')}$('own').innerHTML='';for(let i=0;i<Math.max((kit.slots||3)+kit.owned.length-kit.used(),kit.owned.length);i++){const o=kit.owned[i],e=el('span',o?shortName(o)+ROMAN[o.lv]:'Empty',o?(o.special?'sp':'')+(o.bound?' bd':''):'no');if(o)e.prepend(icon(o.id,40));$('own').append(e)}for(const id of kit.relics||[]){const e=el('span',RELICS[id].name,'rel');const pc=el('span',null,'pic');pc.style.cssText='width:40px;height:40px;background-image:url(plate_relic_'+id+'.webp);background-size:48px auto';e.prepend(pc);$('own').append(e)}$('own').className=kit.owned.length+(kit.relics||[]).length>3?'many':'';
   $('stock').innerHTML='';
   all.sort((a,b)=>/fuse|bind/.test(b.kind)-/fuse|bind/.test(a.kind)||0);for(const i of all){if(i.kind=='fuse'&&!i.special&&all.filter(q=>q.kind=='fuse').length>3)continue;const b=el('button',null,'item'+(i.kind=='bind'?' fuse fz':i.kind=='fuse'?' fuse'+(i.special?' fz':''):'')+(i.sold?' sold':''));const iid=i.kind=='level'?i.o.id:i.id,tx=el('span',null,'tx');if(i.kind=='relic'){const im=el('img',null,'pl');im.src='plate_relic_'+iid+'.webp';im.alt='';b.append(im)}else if(PLATES[iid]){const im=el('img',null,'pl');im.src=PLATES[iid]+'.webp';im.alt='';b.append(im)}else if(i.kind=='temper')b.append(el('span',null,'pl temper'));else{const pl=el('span',null,'pl');pl.append(icon(iid,78));b.append(pl)}b.append(tx);tx.append(el('b',i.name));const d=ABILITIES[i.id];if(i.kind=='relic')b.classList.add('relic'),tx.append(el('i','Relic, takes no slot'));if(i.kind=='buy'&&d)tx.append(el('i',d.fires));tx.append(el('span',i.text));
     for(const p of i.sold?[]:i.pairs||[])tx.append(el('span','With '+p.with+': '+p.makes,'mk'));
-    tx.append(el('span',i.sold?'Sold':i.full?'No free slot':i.price+' drachmas','p'));b.item=i;b.dataset.k=i.kind;b.disabled=!i.can;b.onclick=()=>{if(kit.buy(i)){Teach.buy(i);RBSound.ui(i.kind=='fuse'?'fuse':'buy');if(i.kind=='buy')emit('own',{id:i.id});tone(520,1040,.2,'triangle',.12);if(i.kind=='bind'){tone(110,440,.7,'sawtooth',.08);tone(440,1760,.8,'sine',.1)}if(i.kind=='fuse'){emit('fuse',{id:[i.a,i.b].join('+')==i.id?i.id:i.id});tone(110,440,.7,'sawtooth',.08);tone(660,1320,.6,'sine',.1)}draw1(next)}};
+    tx.append(el('span',i.sold?'Sold':i.full?'No free slot':i.price+' drachmas','p'));b.item=i;b.dataset.k=i.kind;b.disabled=!i.can;b.onclick=()=>{if(kit.buy(i)){Teach.buy(i);Endless.bought(i);RBSound.ui(i.kind=='fuse'?'fuse':'buy');if(i.kind=='buy')emit('own',{id:i.id});tone(520,1040,.2,'triangle',.12);if(i.kind=='bind'){tone(110,440,.7,'sawtooth',.08);tone(440,1760,.8,'sine',.1)}if(i.kind=='fuse'){emit('fuse',{id:[i.a,i.b].join('+')==i.id?i.id:i.id});tone(110,440,.7,'sawtooth',.08);tone(660,1320,.6,'sine',.1)}draw1(next)}};
     dressCard(b,i);$('stock').append(b)}
   fitStock();Teach.shop();
   const rp=kit.rerollPrice?kit.rerollPrice():25;$('rr').textContent=rp?'New wares '+rp:'New wares, free';$('rr').disabled=kit.coins<rp;$('rr').classList.toggle('fr',!rp);$('rr').onclick=()=>{if(kit.reroll()&&(RBSound.ui('reroll'),true)){shopTurn++;draw1(next)}};
@@ -3487,7 +3628,7 @@ const arrive=l=>{const id=stageOf(l).id;RBSound.scene(id);RBFeel.reset();window.
   if(run.level!=l||!run.told){run.told=1;run.level=l;emit('biome',{id:stageOf(l).id})}};
 let leftEarly=false;const summary=won=>({...(won?{}:nearNow()),...(leftEarly?{quit:true,why:undefined}:{}),won:!!won,drachmas:run.got,biome:stageOf(run.level).id,time:Math.round(run.time),minibosses:run.minis,bosses:run.bosses,first:kit.first,dealt:Object.entries(run.dealt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,d])=>[n,Math.round(d)])});
 // Saved at every stall, so a phone call or a long day never costs the run
-const keepRun=(next,bare)=>{if(!run||practice)return;run.level=next;run.told=0;put('run',{stage:stageOf(next).id,kit:kit.save(),carry,earned,run,shelf:bare?null:kit.shelf()})};
+const keepRun=(next,bare)=>{if(!run||practice||run.road)return;run.level=next;run.told=0;put('run',{stage:stageOf(next).id,kit:kit.save(),carry,earned,run,shelf:bare?null:kit.shelf()})};
 // a save from an older version may name relics or powers that are gone
 const oldKit=k=>({...k,relics:(k.relics||[]).filter(i=>RELICS[i]),owned:(k.owned||[]).filter(o=>o&&(o.a?ABILITIES[o.a]&&ABILITIES[o.b]&&(!o.special||SPECIALS[o.id]):ABILITIES[o.id]))});
 function continueRun(){try{return carryOn()}catch(e){Guard.note('the saved run',e);RB.save.remove('run');$('shop').hidden=true;begin();return true}}
@@ -3505,12 +3646,12 @@ const nearNow=()=>{try{const B=S&&S.boss,q=col&&col.S;if(B)return{near:Math.max(
   let a=-14,b=q.endX;for(const J of q.joins){if(J.x0<q.x)a=J.x1;else{b=J.x0;break}}const M=q.boss,m=M||q.bosses.find(o=>!o.dead&&o.st!='gone'&&o.x>q.x&&o.x<b);
   if(M)return{near:.8+.2*(1-M.hp/M.max),why:({hydra:'The Hydra',fury:'Alecto',orion:'Orion',minos:'Minos'}[M.kind]||(M.giant?'Achilles':'Eurynomos'))+' stopped you'};
   return{near:Math.max(0,Math.min(.99,m?.8*(q.x-a)/Math.max(1,m.x-a):.95+.05*(q.x-a)/Math.max(1,b-a)))}}catch(e){oops(e);return{}}};
-function ended(won){if(won&&hasScene('ending')&&!run.told2){run.told2=1;return film('ending',()=>ended(true))}addDealt();RB.save.remove('run');RBSound.scene(won?'ending':'menu');put('furthest',Math.max(sv('furthest',0),run.level));const r=summary(won);emit('run_end',r);setTimeout(preLay,1200);
+function ended(won){if(run?.road){addDealt();return Endless.end(leftEarly)}if(won&&hasScene('ending')&&!run.told2){run.told2=1;return film('ending',()=>ended(true))}addDealt();RB.save.remove('run');RBSound.scene(won?'ending':'menu');put('furthest',Math.max(sv('furthest',0),run.level));const r=summary(won);emit('run_end',r);setTimeout(preLay,1200);
   const again=()=>begin({from:stageOf(run.from).id});
   if(meta()?.result)return meta().result({...r,best:sv('furthest',0),damage:r.dealt},again,home);
   card(won?'You escaped!':'You stopped rolling',won?`Time: ${Math.floor(r.time/60)} min ${r.time%60} s`:'Dive on the way down and let go on the way up to keep your momentum.',[['Play again',again],['Menu',home]],r.dealt)}
 // The stone has stopped. Once in a run it may be pushed on.
-function stopped(){if(practice)return;const s=stageOf(run.level),B=S&&S.boss,no=()=>{const c=col;ended(false);c&&(c.stop(),col=null)};put('losses',sv('losses',0)+1);
+function stopped(){if(practice)return;const s=stageOf(run.level),B=S&&S.boss,no=()=>{const c=col;ended(false);c&&(c.stop(),col=null)};if(!run.road)put('losses',sv('losses',0)+1);
   if(run.revived||!meta()?.revive)return no();playing=false;
   meta().revive({left:B?Math.ceil(B.hp/B.max*100):null,time:Math.round(run.time),biome:s.id},()=>revive(),no)}
 function revive(){if(!run||run.revived&&!window.__free)return;run.revived=true;safe=3.5;if(!meta())emit('revive');window.RBSound?.ui?.('revive');
@@ -3572,18 +3713,95 @@ setInterval(()=>{if(kit?.urns>0&&!picking&&!pan&&!filming&&!$('shop').hidden&&!d
 {const s=sv('settings',{})||{},f=s=>{document.body.classList.toggle('plain',!!s.plain);document.body.classList.toggle('bigtext',!!s.bigText)};f(s);RB.on('settings',f)}
 // ---- pause ----
 const live=()=>!filming&&!picking&&(col||playing)&&$('shop').hidden&&$('card').hidden;
-function pause(){if(held||!live()||document.querySelector('#rbm .rbm-pop'))return;held=true;hold=false;col?.freeze(true);window.RBSound?.pause?.(true);window.RBSound?.ui?.('pause');$('pquit').textContent=practice?'Leave practice':'Quit run';$('pskip').hidden=practice||!document.body.classList.contains('teach');$('pause').hidden=false;$('menu').hidden=true}
+function pause(){if(held||!live()||document.querySelector('#rbm .rbm-pop'))return;held=true;hold=false;col?.freeze(true);window.RBSound?.pause?.(true);window.RBSound?.ui?.('pause');$('pquit').textContent=practice?'Leave practice':'Quit run';document.querySelector('#pause .rg')?.remove();if(run?.road&&meta()?.roadGoals){const e=document.createElement('div');e.className='rg';e.id='rbm_';e.append(meta().roadGoals());$('pgo').before(e)}$('pskip').hidden=practice||!document.body.classList.contains('teach');$('pause').hidden=false;$('menu').hidden=true}
 function resume(){if(!held)return;$('pause').hidden=true;$('menu').hidden=false;window.RBSound?.pause?.(false);window.RBSound?.ui?.('resume');
   // a short count, so the thumb is back on the glass before the hill moves
   let n=3;const go=()=>{if(!held)return;if(!n){$('count').textContent='';held=false;last=0;col?.freeze(false);return}$('count').textContent=n--;setTimeout(go,420)};go()}
-const quit=()=>{dropPick();stopFilm();held=false;$('pause').hidden=true;$('menu').hidden=false;$('count').textContent='';window.RBSound?.pause?.(false);if(run)addDealt();if(run&&!practice&&(run.got>0||col&&col.S.coins>0)&&!sv('run')&&meta()?.result){Teach.stop();leftEarly=true;ended(false);leftEarly=false;const c=col;c&&c.stop();col=null;S=null;cam=null;playing=false;$('slots').innerHTML='';$('boss').hidden=$('shop').hidden=$('hud').hidden=$('menu').hidden=true;return}home()};
+const quit=()=>{dropPick();stopFilm();held=false;$('pause').hidden=true;$('menu').hidden=false;$('count').textContent='';window.RBSound?.pause?.(false);if(run)addDealt();if(run&&!practice&&(run.road||run.got>0||col&&col.S.coins>0)&&(run.road||!sv('run'))&&meta()?.result){Teach.stop();leftEarly=true;ended(false);leftEarly=false;const c=col;c&&c.stop();col=null;S=null;cam=null;playing=false;$('slots').innerHTML='';$('boss').hidden=$('shop').hidden=$('hud').hidden=$('menu').hidden=true;return}home()};
 $('menu').onclick=e=>{e.target.blur();pause()};$('pgo').onclick=resume;$('pskip').onclick=()=>{$('teach').querySelector('button').onclick({stopPropagation(){}});resume()};$('pquit').onclick=quit;$('pset').onclick=()=>{$('pause').hidden=true;reading=true;const f=()=>{reading=false;$('pause').hidden=!held};meta()?.settings?meta().settings(f):f()};$('phow').onclick=()=>{$('pause').hidden=true;reading=true;const f=()=>{reading=false;$('pause').hidden=false};meta()?.howTo?meta().howTo(f):f()};
 RB.on?.('reset',()=>{for(const k of['tips','powersMet','seenScenes','learned','seenOpening','knowsDive'])RB.save.remove(k);RB.save.remove('lessonsDone')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(()=>{if(away()&&!RB.native?.ads?.busy?.())pause()},1500)});addEventListener('keydown',e=>{if(e.code=='Escape'&&filming){filming.out?.();return}if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat&&!reading){held?resume():pause()}});
 addEventListener('keydown',e=>{if(e.code!='Escape'||e.repeat||!reading)return;const b=[...document.querySelectorAll('#rbm button')].filter(b=>b.offsetWidth&&/^(Back|Done|Close)$/i.test(b.innerText.trim())).pop();b?.click()});
 const back=()=>{if(held){resume();return true}if(live()){pause();return true}return false};
 const starts=()=>{if(RB.progress)return RB.progress.starts().filter(s=>levelOf(s.id)).map(s=>({id:s.id,name:s.name,open:s.open}));const f=sv('beat',[]);return STAGES.map((s,i)=>({...s,i})).filter(s=>s.biome&&(s.i==0||STAGES[s.i-1].boss)).map(s=>({id:s.id,name:s.name[0].toUpperCase()+s.name.slice(1),open:s.i==0||f.includes(STAGES[s.i-1].id)}))};
-const gate=f=>(...a)=>window.RBReady?RBReady(()=>f(...a)):f(...a);window.RBGame={start:gate(begin),tutorial:(a,b)=>tutorial(a,b),lessons:()=>LESSONS.filter(l=>l.n||l.shop).map(l=>({id:l.id,name:l.name,done:!!knows()[l.id]})),scenes:()=>sceneList(),scene:(i,d)=>playScene(i,d),get cutscenes(){return sceneList()},playCutscene:(i,d)=>playScene(i,d),supports:['numbers','speed','saver'],pause,resume,quit,revive,back,continueRun(...a){if(!sv('run'))return false;gate(continueRun)(...a);return true},starts,saved(){const d=sv('run');return d&&levelOf(d.stage)?{stage:d.stage,name:stageOf(levelOf(d.stage)).name,coins:d.kit?.coins,powers:d.kit?.owned.length}:null},skin:s=>setSkin(s),stages:STAGES.map(s=>s.id)};
+// ---- Infinite: one road without an end. Distance is the score, three goals at a time, and a shop once enough drachmas are in the purse ----
+const Endless=(()=>{
+  const SHOP_AT=[500,700,900,1150,1400,1700,2000,2300],SHOP_MORE=350,SHOP='road'; // 'road': the shop stands on the way once you can pay. 'menu': never in a run, glowing buildings hold the powers
+  // [words, counter, how much, 1 when it adds up over runs]
+  const SETS=[
+    ['Shade',150,['Roll 500 m','dist',500],['Land 3 perfect dives','perfect',3],['Break 5 buildings','ruins',5,1]],
+    ['Wanderer',200,['Catch a gift of the gods','gifts',1],['Land 2 dives in a row','row',2],['Pick up 300 drachmas','coins',300]],
+    ['Ferry Hand',250,['Reach a shop','shops',1],['Spend 40 seconds in the air','air',40,1],['Roll 1,200 m','dist',1200]],
+    ['Goatherd',300,['Stay in the air for 5 seconds','jump',5],['Take 5 full lines of coins','line',5,1],['See 3 regions','regions',3]],
+    ['Runner',350,['Land 3 dives in a row','row',3],['Skip on water 10 times','skips',10,1],['Break 15 buildings','ruins',15,1]],
+    ['Discus Thrower',400,['Beat a miniboss','boss',1,1],['Roll 2,000 m','dist',2000],['Catch 6 gifts','gifts',6,1]],
+    ['Charioteer',450,['Go 600 m without a scratch','clear',600],['Buy 2 powers in one run','buys',2],['Reach a speed of 60','speed',60]],
+    ['Bronze Smith',500,['Pick up 1,500 drachmas','coins',1500],['Land 25 perfect dives','perfect',25,1],['Break 6 buildings as Heracles','smash',6,1]],
+    ['Hoplite',550,['Beat your best distance','record',1],['Land 4 dives in a row','row',4],['Dive through the spears','dare',1,1]],
+    ['Oracle',600,['Roll 3,500 m','dist',3500],['See 5 regions','regions',5],['Stay in the air for 7 seconds','jump',7]],
+    ['Helmsman',650,['Reach 3 shops in one run','shops',3],['Skip on water 40 times','skips',40,1],['Catch 4 gifts in one run','gifts',4]],
+    ['Argonaut',700,['Beat 3 minibosses','boss',3,1],['Go 1,200 m without a scratch','clear',1200],['Break 60 buildings','ruins',60,1]],
+    ['Lion Hunter',800,['Land 5 dives in a row','row',5],['Pick up 4,000 drachmas','coins',4000],['Spend 120 seconds in the air in one run','air',120]],
+    ['King',900,['Roll 5,000 m','dist',5000],['Land 20 perfect dives in one run','perfect',20],['Beat your best distance','record',1]],
+    ['Hero',1000,['Beat 2 minibosses in one run','boss',2],['Buy 6 powers in one run','buys',6],['Dive through the spears 5 times','dare',5,1]],
+    ['Demigod',1200,['Go 2,000 m without a scratch','clear',2000],['See 9 regions','regions',9],['Land 6 dives in a row','row',6]],
+    ['Titan',1500,['Roll 8,000 m','dist',8000],['Beat 10 minibosses','boss',10,1],['Pick up 10,000 drachmas','coins',10000]],
+    ['Olympian',2000,['Roll 12,000 m','dist',12000],['Beat 4 minibosses in one run','boss',4],['Land 100 perfect dives','perfect',100,1]]];
+  const GIFT={heracles:'Heracles: nothing stops you',hermes:'Hermes: long glides',bough:'Golden Bough: double drachmas',aeolus:'Aeolus: bounce off every landing',seed:'Pomegranate: momentum back'};
+  const mem=()=>({best:0,runs:0,set:0,got:{},done:{},...sv('infinite',{})}),keepMem=()=>put('infinite',M);
+  let M=mem(),C=null,E=null;
+  const setAt=n=>{if(n<SETS.length)return SETS[n];const u=1+(n-SETS.length+1)*.5,k=n%3;return['Olympian '+(ROMAN[Math.min(8,n-SETS.length+2)]||'').trim(),2000,['Roll '+num(Math.round(6000*u/500)*500)+' m','dist',Math.round(6000*u/500)*500],[['Land '+Math.round(80*u)+' perfect dives','perfect',Math.round(80*u),1],['Beat '+Math.round(5*u)+' minibosses','boss',Math.round(5*u),1],['Break '+Math.round(80*u)+' buildings','ruins',Math.round(80*u),1]][k],[['Pick up '+num(Math.round(6*u)*1000)+' drachmas','coins',Math.round(6*u)*1000],['Reach 5 shops in one run','shops',5],['Catch 8 gifts in one run','gifts',8]][k]]};
+  const num=n=>Math.floor(n).toLocaleString('en-US');
+  const val=(g,i)=>{const now=C?.[g[1]]||0;return g[3]?(M.got[i]||0)+now-(E?.base[i]||0):now};
+  const goals=()=>{const s=setAt(M.set);return{name:s[0],pay:s[1],list:s.slice(2).map((g,i)=>({text:g[0],n:g[2],v:M.done[i]?g[2]:Math.min(g[2],Math.floor(val(g,i))),done:!!M.done[i]}))}};
+  function check(){let hit=false;const s=setAt(M.set);s.slice(2).forEach((g,i)=>{if(M.done[i]||val(g,i)<g[2])return;M.done[i]=1;hit=true;E.ticks++;E.say.push(['\u2713 '+g[0],'goal'])});
+    if(hit&&[0,1,2].every(i=>M.done[i])){M.set++;M.got={};M.done={};E.base=[0,1,2].map(i=>C[setAt(M.set)[2+i][1]]||0);E.prize+=s[1];E.ranks.push(s[0]);const q=col?.S;if(q&&!q.over){q.coins+=s[1];kit.coins=q.coins;run.got+=s[1];RBFeel.coins?.(q.x,q.y+2,s[1])}else run.got+=s[1];E.say=[['Rank up: '+s[0],'rank']]}
+    if(hit)keepMem()}
+  const target=()=>SHOP_AT[E.shops]??SHOP_AT[SHOP_AT.length-1]+SHOP_MORE*(E.shops-SHOP_AT.length+1);
+  const fill=()=>SHOP=='road'&&E?(col?.S.coins||0)/target():0;
+  function start(){
+    Teach.stop();dropPick();practice=null;RB.progress?.begin({endless:1});kit=makeKit((Math.random()*2**32)>>>0);kit.owned.length=Math.min(kit.owned.length,3);clearPan();M=mem();
+    run=fresh(1);run.road=true;run.told=1;C={regions:1};E={shops:0,base:[0,0,0],ticks:0,prize:0,ranks:[],say:[],hurtAt:0,past:false,coach:!knows().dive,good:0,best0:M.best,sayAt:0};emit('run_start',{from:'endless'});roll()}
+  function roll(){
+    endCol();playing=false;hold=false;S=null;$('card').hidden=$('shop').hidden=true;$('boss').hidden=$('hud').hidden=true;$('plate').style.opacity=0;$('menu').hidden=false;slots();purse=kit.coins;window.loadRest?.();
+    const G=col=Collect.play({canvas:cv,level:1,road:{best:M.best,onGift,shop:SHOP=='road'?fill:null,onLeg(){}},kit,seed:(Math.random()*2**32)>>>0,base:'',tick,tap,after:(cam,S)=>S.look&&S.look(cam),onLose:stopped,onBiome,onEnd(){}});
+    const lv=G.S.level;enter(lv);stretch=biomeLevel(lv);return G}
+  // the music, the pictures kept ready and the name of a region
+  function enter(lv){const id=stageOf(biomeLevel(lv)).id;run.level=biomeLevel(lv);RBSound.scene(id);RBFeel.reset();window.RBNeed?.(id)}
+  function tick(S,dt,h){
+    if(!run)return dt;run.time+=dt;const X=Collect.metres();C.dist=X;C.coins=S.earned;C.clear=Math.max(C.clear||0,X-E.hurtAt);const sp=S.ground?S.speed:Math.hypot(S.vx,S.vy);if(sp>(C.speed||0))C.speed=sp;
+    if(!S.ground&&!S.wet&&!S.hang){C.air=(C.air||0)+dt;E.up=(E.up||0)+dt;if(E.up>(C.jump||0))C.jump=E.up}else E.up=0;
+    if(!E.past&&E.best0>200&&X>E.best0){E.past=true;C.record=1;E.say.unshift(['Your best yet','best']);RBSound.ui?.('fuse')}else if(!E.past&&E.best0<=200&&X>400){E.past=true;C.record=1}
+    if(S.omen!=twist.o||S.level!=twist.l)twist={o:S.omen,l:S.level,t:S.t};if(twist.o&&TWIST[twist.o]&&S.t-twist.t>4.5&&S.t-twist.t<12&&!S.boss&&!E.say.length&&!E['tw'+twist.o]&&RBSay(TWIST[twist.o],{pri:1,ms:2200}))E['tw'+twist.o]=1;
+    {const J=S.joins[S.joins.length-1];if(J&&!J.told&&!S.boss&&J.x0-S.x<75&&ready(S)){J.told=1;RBSay('Shop ahead',{pri:3,ms:2000})}}
+    if((E.look=(E.look||0)-dt)<=0){E.look=.4;check()}
+    if(S.boss&&E.last&&$('say').children[1].textContent==E.last){Say.clear();E.last=''} // a miniboss's name stands where the words are
+    if(E.say.length&&!S.boss&&run.time-E.sayAt>1.7&&!E.coach){const q=E.say.shift();E.sayAt=run.time;E.last=q[0];RBSay(q[0],{pri:3,ms:1700});if(q[1]!='best')RBSound.ui?.(q[1]=='rank'?'fuse':'step_done')}
+    if(safe>0){safe-=dt;S.momentum=Math.max(S.momentum,.55)}
+    // someone who has never dived: the thumb shows when to hold and when to let go, until three dives have come off
+    if(E.coach){const w=S.want;if(w=='hold'&&!h)RBPrompt('hold');else if(w=='let_go'&&h)RBPrompt('let_go');else RBPrompt(null);if(E.good>=3||X>900){E.coach=false;RBPrompt(null);if(E.good>=3)learn('dive')}else if(w=='hold'&&!h&&!S.ground)dt*=.6}
+    if(pickRamp<1){pickRamp=Math.min(1,pickRamp+dt*1.3);dt*=pickRamp}return dt*PACE}
+  const ready=S=>SHOP=='road'&&S.coins>=target();
+  function add(k,n=1){C[k]=(C[k]||0)+n}
+  function tap(ev,S){for(const e of ev){
+      if(e.type=='bossdown'){add('boss');const id=e.o.kind||(e.o.giant?'achilles':'eurynomos'),n=Math.max(300,Math.min(900,Math.ceil((target()-S.coins)/10)*10));S.coins+=n;kit.coins=S.coins;run.got+=n;run.minis.push(id);RBSlowFor(600,.4);RBFelled(id,{wait:450,ms:2600,pay:n});emit('hit',{who:id});emit('miniboss_down',{id});continue}
+      tell(e,S);
+      switch(e.type){case'perfect':add('perfect');E.good++;C.row=Math.max(C.row||0,e.hot||1);break;case'ruin':add('ruins');if(Collect.road()?.on=='heracles')add('smash');break;case'skip':add('skips');break;case'line':add('line');break;case'dare':add('dare');break;
+        case'hurt':case'thud':E.hurtAt=Collect.metres();break}}
+    for(const e of kit.events)tellKit(e)}
+  function onGift(id){add('gifts');RBSay(GIFT[id],{pri:2,ms:1300});RBSound.ui?.(id=='seed'?'revive':'buy');RBSlowFor?.(260,.6);buzz_()}
+  const buzz_=()=>{try{RB.haptics?.('medium')}catch{}};
+  function onBiome(e){if(!e.to||!run)return;const g=col;stretch=biomeLevel(e.to);add('regions');addDealt();
+    if(!ready(g.S)&&!(kit.urns>0)){enter(e.to);g.welcome();return}
+    g.pause();RBPrompt(null);kit.coins=g.S.coins;const from=ballAt({cam:g.cam(),view:g.view});hideStone=true;window.RBStill=e.from;g.draw();E.shops++;add('shops');run.level=stretch;E.next=[e.to,g.S.joins[g.S.joins.length-1].to];shop(stretch,from)}
+  function bought(i){if(run?.road&&C&&/buy|level|fuse|bind/.test(i.kind))add('buys')}
+  function end(quit){
+    RBPrompt(null);C.dist=Collect.metres();C.clear=Math.max(C.clear||0,C.dist-E.hurtAt);check();E.say=[];const G_=goals(),s=setAt(M.set);s.slice(2).forEach((g,i)=>{if(g[3]&&!M.done[i])M.got[i]=(M.got[i]||0)+(C[g[1]]||0)-(E.base[i]||0)});
+    const dist=C.dist,best=M.best,r={endless:true,won:false,quit:!!quit,dist,best,record:dist>best&&best>0,drachmas:run.got,time:Math.round(run.time),minibosses:run.minis,bosses:[],regions:C.regions,dealt:Object.entries(run.dealt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,d])=>[n,Math.round(d)]),ranks:E.ranks,prize:E.prize};
+    M.best=Math.max(best,dist);M.runs++;C=null;keepMem();r.goals=G_;emit('run_end',r);RBSound.scene('menu');run=null;
+    const again=()=>RBGame.endless();if(meta()?.endless)return meta().endless(r,again,home);card(num(dist)+' m','',[['Again',again],['Menu',home]])}
+  return{start,end,ready,bought,goals,fill,load:()=>E.next,get on(){return!!run?.road},best:()=>mem().best,mem,get C(){return C},get E(){return E}}})();
+const gate=f=>(...a)=>window.RBReady?RBReady(()=>f(...a)):f(...a);window.RBGame={start:gate(begin),endless:gate(()=>Endless.start()),endlessInfo:()=>({...Endless.mem(),goals:Endless.goals()}),tutorial:(a,b)=>tutorial(a,b),lessons:()=>LESSONS.filter(l=>l.n||l.shop).map(l=>({id:l.id,name:l.name,done:!!knows()[l.id]})),scenes:()=>sceneList(),scene:(i,d)=>playScene(i,d),get cutscenes(){return sceneList()},playCutscene:(i,d)=>playScene(i,d),supports:['numbers','speed','saver'],pause,resume,quit,revive,back,continueRun(...a){if(!sv('run'))return false;gate(continueRun)(...a);return true},starts,saved(){const d=sv('run');return d&&levelOf(d.stage)?{stage:d.stage,name:stageOf(levelOf(d.stage)).name,coins:d.kit?.coins,powers:d.kit?.owned.length}:null},skin:s=>setSkin(s),stages:STAGES.map(s=>s.id)};
 // ---- what happened, for goals, sound and vibration ----
 const tell=(e,S)=>{Teach.event(e);switch(e.type){
   case'coin':{const v=e.n||e.o?.v||1;run&&(run.got+=v);emit('coin',{value:v});break}
@@ -3792,7 +4010,7 @@ const Teach=(()=>{const box=$('teach'),bt=box.querySelector('button');let smash=
       return dt},
     // the hand-placed track says which piece the stone is on
     step(e){if(e.phase!='in')return;if(e.step=='ruin')smash=1;else if(e.step=='water'&&(practice||tipsOn()&&!knows().water)){q=[];cur=LS('water');got=t=gap=0;sank=0;show();tell=1}},
-    event(e){const first=(id,s)=>{if(tipsOn()&&!practice&&!knows()[id]&&Say.say(s,{pri:3,ms:1900}))learn(id)};if(e.type=='airpay'&&knows().dive)first('air','Long jump: bonus drachmas');;
+    event(e){const first=(id,s)=>{if(tipsOn()&&!practice&&!knows()[id]&&Say.say(s,{pri:3,ms:1900}))learn(id)};if(e.type=='airpay'&&knows().dive)first('air','Long jump: bonus drachmas');if(e.type=='tired'&&!col?.S.boss){window.RBTired=1;if(knows().dive)first('tired','Dive to keep your momentum')}if(e.type=='stall'&&!col?.S.boss){window.RBTired=1;if(knows().dive)first('stall','Let go uphill, dive downhill')}if(e.type=='coil'&&!col?.S.boss)first('coil','Be in the air when it leaps');;
       if(e.type=='clean')sinks=0;if(e.type=='splash'&&!cur&&!practice&&tipsOn()&&col&&!col.S.boss&&(S_=col.S,fireAt(S_.x))){if(++sinks==2){sinks=0;const d=knows();delete d.lava;put('learned',d)}}else if(e.type=='splash'&&!cur&&!practice&&tipsOn()&&col&&!col.S.boss&&++sinks==2){sinks=0;q=[];cur=LS('water');got=t=gap=0;sank=1;show();tell=1}if(e.type=='perfect')dived=1;else if(e.type=='mult'&&!knows().mult)full=1;if(!cur)return;const c=cur.id,k=e.type;if(c=='water'){if(k=='clean'){Say.prompt(null);Say.say('Good skip!',{pri:4,ms:1000});step()}else if(k=='splash'&&!sank){sank=1;RBPrompt(null);Spot.show('momentum','Sinking slows you down',2)}return}if(c=='lava'){if(k=='ignite'){RBPrompt(null);Say.clear();Say.say('The fire throws you high',{pri:4,ms:1600});step()}return}if(c=='perfect'&&k=='perfect'){Say.prompt(null);Say.say('Perfect!',{pri:3,ms:900});step()}
       else if(c=='ram'&&k=='ram')step();else if(c=='read'&&k=='dodge')step()},
     power(){},
@@ -3856,7 +4074,7 @@ window.RBCamera=(cam,q,dt)=>{const{y,vy,v0,base,top,most,ground}=q;
   camSpring(cam,'b',b,6.5,dt);
   const lim=y+.9+cam.v*(top-.13)-cam.v;if(cam.b<lim){cam.b=lim;cam.b_=Math.max(cam.b_||0,0)}};   // the last guard: the stone never leaves the top of the picture
 window.RBPace=(o,dt)=>{if(!(dt>0))return 0;if(o.fr==null||Math.abs(dt-o.fr)>o.fr*.3){o.far=(o.far||0)+1;if(o.fr==null||o.far>6){o.fr=dt;o.far=0}return dt}o.far=0;o.fr+=(dt-o.fr)*.08;return o.fr};
-window.__game={get S(){return S},get kit(){return kit},collect,get col(){return col},shop,start,step(dt,h){hold=h;update(dt)},draw,view,get cam(){return cam}};
+window.__game={get endless(){return Endless},get run(){return run},Collect,get S(){return S},get kit(){return kit},collect,get col(){return col},shop,start,step(dt,h){hold=h;update(dt)},draw,view,get cam(){return cam}};
 run=null;playing=false;$('boss').hidden=$('menu').hidden=$('hud').hidden=true;plateT=0;// ---- never an empty screen ----
 // Watches the picture while something should be on it. First it quietly puts things right. If that doesn't help within a few seconds,
 // it says so, offers Try again, and shows what went wrong so it can be sent on.

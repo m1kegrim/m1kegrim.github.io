@@ -362,6 +362,7 @@
     RB.progress.resume(); var i = C.stages.findIndex(function (s) { return s.id === d.stage; });
     RB.emit('run_end', { won: false, drachmas: r.got || 0, biome: C.stages[Math.max(0, i - 1)].id, time: Math.round(r.time || 0), minibosses: r.minis || [], bosses: r.bosses || [], dealt: [] });
   }
+  function roadGoal(g) { return h('div', { cls: 'goalrow' + (g.done ? ' ok' : '') }, h('span', null, g.text), g.done ? ico('check') : h('div', { cls: 'bar' }, h('i', { style: 'transform:scaleX(' + Math.min(1, g.v / g.n) + ')' }), h('span', null, num(g.v) + ' / ' + num(g.n)))); }
   function goalCard() {
     var x = nextGoal();
     return h('button', { cls: 'goal', type: 'button', onclick: function () { sfx('tap'); tab.goals = 'labors'; go('goals'); } },
@@ -407,10 +408,24 @@
       function start(o, daily) { var P = RB.progress; if (P && P.leaveDaily) { P.leaveDaily(); if (daily) P.setDepth('omen'); } sfx('tap'); closeAll(); if (G) G.start(o || {}); else RB.emit('run_start', o || {}); }
       return h('section', { cls: 'home' + (isNew ? ' first' : '') }, titleArt(), h('img', { cls: 'logo', src: art('logo'), alt: 'Runaway Boulder' }),
         h('div', { cls: 'top' }, !isNew && purse(), btn([ico('settings'), h('span', null, 'Menu'), dot(!isNew && (goalDots().deeds || goalDots().book))], function () { tab.menu = 'settings'; go('menu'); }, 'gear', { 'aria-label': 'Menu' })),
-        h('div', { cls: 'play' }, saved && btn(['Continue', h('small', null, saved.name)], function () { closeAll(); G.continueRun(); }, 'main huge'), btn(saved ? 'New run' : 'Play', function () { begin(); }, saved ? '' : 'main huge'),
+        h('div', { cls: 'play' }, saved && btn(['Continue', h('small', null, saved.name)], function () { closeAll(); G.continueRun(); }, 'main huge'), btn(saved ? 'New run' : 'Play', function () { begin(); }, saved ? '' : 'main huge'), G && G.endless && btn(['Infinite', G.endlessInfo().best > 0 && h('small', null, num(G.endlessInfo().best) + ' m')], function () { sfx('tap'); closeAll(); G.endless(); }, 'huge inf'),
           day && btn([ico('daily'), 'Daily run', dot(P.omenReady())], daily, 'small'), depth && btn([ico('depths'), +depth.id ? depth.name : 'Difficulty'], progressScreen('openDepths'), 'small')),
         !isNew && opened('goals') && goalCard(),
         !isNew && h('nav', { cls: 'nav' }, nav.map(function (n, i) { return btn([ico(n[0]), h('span', null, n[1]), dot(n[3])], n[2], 'tile-btn' + (was && i >= was ? ' fresh' : '')); })));
+    },
+
+    endless: function (r) {
+      showing = true; var paid = r.paid, pay = paid ? paid.drachmas || 0 : r.drachmas, twice = Math.min(pay, C.doubleMax), dbl = st.t.runs >= C.adsFrom && twice > 0 && !r.doubled && adsLeft('double') > 0;
+      var total = pay + (r.doubled ? twice : 0), sum = h('b', null, '+' + num(total)); if (!calm() && r.counted !== total) countUp(sum, r.counted || 0, total); r.counted = total;
+      var short = r.best > 0 && !r.record ? Math.max(1, r.best - r.dist) : 0, top = Math.max(r.best, r.dist);
+      return h('section', { cls: 'result road' }, h('div', { cls: 'paper' }, h('div', { cls: 'tell' }, h('div', { cls: 'big' }, num(r.dist) + ' m'),
+        h('div', { cls: 'way' }, h('u', { style: 'width:' + Math.min(100, r.dist / Math.max(1, top) * 100) + '%' })),
+        h('p', { cls: 'close' }, r.record ? 'Your best yet, by ' + num(r.dist - r.best) + ' m' : short ? num(short) + ' m short of your best' : 'Your first mark on the road'),
+        h('div', { cls: 'total' }, cur(), sum), paid && paid.unlocked && paid.unlocked.length ? h('div', { cls: 'line' }, ico('star'), h('b', null, 'New: ' + paid.unlocked.map(unlockName).filter(Boolean).slice(0, 2).join(', '))) : null),
+        h('div', { cls: 'next' }, h('div', { cls: 'card now' }, r.ranks.length ? h('div', { cls: 'gift' }, 'Rank up: ' + r.ranks[r.ranks.length - 1]) : null, h('div', { cls: 'big' }, 'Next rank: ' + r.goals.name, amount(r.goals.pay)), r.goals.list.map(roadGoal)),
+        h('div', { cls: 'row' }, btn('Again', function () { closeAll(); showing = false; r.again(); }, 'main huge'),
+          dbl && btn(adLabel(['+', num(twice)]), function () { ad('double').then(function (ok) { if (ok && !r.doubled) { r.doubled = true; adUsed('double'); wallet.add(twice, 'double'); sfx('coins'); } paint(); }); }, 'gold', { disabled: !adReady() }),
+          btn('Menu', function () { showing = false; r.home(); })))));
     },
 
     goals: function () {
@@ -661,6 +676,8 @@
       var b = before || {}; if (lastLeft != null && r.left == null && r.near == null) r.left = lastLeft; r = Object.assign({}, r, last || {}, { damage: r.damage || last && last.dealt, again: again, home: home, before: b, farBefore: b['*far'] || 0 }); last = last || r;
       if (r.won) { save.set('escapes', save.get('escapes', 0) + 1); go('escape', r); sfx('reveal_legendary'); buzz('success'); } else { go('result', r); sfx('open'); }
     },
+    endless: function (r, again, home) { r = Object.assign({}, r, { again: again, home: home, paid: last && last.paid }); last = r; go('endless', r); sfx(r.record ? 'reveal_epic' : 'open'); if (r.record) buzz('success'); },
+    roadGoals: function () { var i = window.RBGame.endlessInfo().goals; return h('div', { cls: 'card now' }, h('div', { cls: 'big' }, 'Next rank: ' + i.name, amount(i.pay)), i.list.map(roadGoal)); },
     /* After a boss that isn't the last. info {id, got}: got is what the run picked up so far. on() goes to the shop. rest() saves and leaves; leave it out to hide the button. */
     victory: function (info, on, rest) {
       mount(); var s = C.stages.find(function (x) { return x.id === info.id; }) || { name: 'the boss' }, L = C.stages.filter(function (x) { return live(x.id); }), at = L.findIndex(function (x) { return x.id === info.id; }), sum = h('b', null, num(info.got || 0));

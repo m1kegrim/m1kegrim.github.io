@@ -51,8 +51,8 @@ const EV={
   land:(e,S)=>{const p=blow(S);if(p<.2)return;dust(S.x,top(S.x,S),.7+p);jolt(.1+p*.35);kick(0,.25+p*.7);buzz(p>.5?'medium':'light')},
   thud:(e,S)=>{const p=blow(S);dust(S.x-1,top(S.x,S),1.3+p*.6);crack(S.x,1+p*.8);jolt(.45+p*.3);kick(0,.9+p*.5);stop(.03);buzz('heavy')},
   // a perfect dive: the gold ring opens round the stone, dust kicks up, wider and heavier with the chain and the drop
-  perfect:(e,S)=>{const q=tier(S)/4,u=Math.max(flight(aired),clamp(((e.drop||0)-7)/16,0,1)),y=top(S.x,S);ring(S.x,S.y+.95,2.7+q*1.5+u*1.3);dust(S.x-1,y,1+q*.4+u*.5);if(e.n)coins(S.x,y+.5,e.n,{pow:1+q*.4+u*.3});
-    jolt(.2+q*.25+u*.25);kick(.1,.5+q*.5+u*.5);stop(.03+q*.03+u*.03);buzz(q>.4||u>.3?'heavy':'medium')},
+  perfect:(e,S)=>{const hot=clamp(((e.hot||1)-1)/4,0,1),q=Math.max(tier(S)/4,hot),u=Math.max(flight(aired),clamp(((e.drop||0)-7)/16,0,1)),y=top(S.x,S);ring(S.x,S.y+.95,2.7+q*1.5+u*1.3);dust(S.x-1,y,1+q*.4+u*.5);if(e.n)coins(S.x,y+.5,e.n,{pow:1+q*.4+u*.3});
+    jolt(.2+q*.25+u*.25);kick(.1-hot*.2,.5+q*.5+u*.5+hot*.6);stop(.03+q*.03+u*.03);buzz(q>.4||u>.3?'heavy':'medium')},
   opening:(e,S)=>EV.perfect({drop:12},S),dare:(e,S)=>{EV.perfect({n:e.n,drop:24},S);buzz('success')},
   // big air pays: one sunburst behind the stone 
   airpay:(e,S)=>{const u=flight(e.t||aired);if(u>.25||e.how==2)sun(3.4+u*2.6);if(e.n)coins(S.x,top(S.x,S)+.6,e.n,{pow:1+u*.5});jolt(.12+u*.35);kick(0,.25+u*.6);buzz('success')},

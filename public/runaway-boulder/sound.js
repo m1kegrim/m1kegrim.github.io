@@ -545,7 +545,7 @@ const hitBy=e=>(struckAt=now_(),play)(heavy(e)?'divehit':'knock',{vol:1});
 function gather(i){if(i==0)play('pouch')}
 const EV={
   land:(e,S)=>play('land',{vol:.55+clamp((S.speed||0)/40,0,.7)}),thud:()=>play('thud'),
-  perfect:(e,S)=>{const n=Math.min(8,(S.chain??S.combo??1)-1);play('perfect',{vol:.85+n*.04,rate:1-n*.02});tuned('chord',0,{vol:.7+n*.03})},
+  perfect:(e,S)=>{const n=Math.min(8,(S.chain??S.combo??1)-1);const w=Math.min(4,(e.hot||1)-1);play('perfect',{vol:.85+n*.04+w*.06,rate:1-n*.02-w*.05});tuned('chord',0,{vol:.42+n*.03});if(w>1)play('stomp',{vol:.25+w*.12,rate:.8-w*.04})},
   opening:()=>{play('ruin',{vol:1.1});tuned('airpay',0,{vol:1.1})},dare:(e,S)=>{EV.perfect(e,S);tuned('airpay',0,{vol:1})},
   spear:e=>play('snapwood',{vol:e.hard?.9:.6}),spiked:()=>{play('gutpunch',{vol:.8});play('clang',{vol:.4,rate:1.3})},
   launch:(e,S)=>play('launch',{vol:.5+clamp(((S.speed||0)-14)/18,0,.9)}),

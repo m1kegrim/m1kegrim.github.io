@@ -89,7 +89,7 @@ let run=null;
 if(RB.save&&load('refund',0)){bag+=load('refund',0);store('drachmas',bag);RB.save.remove('refund')}
 // What this run has done so far already counts at the next stall, so a new power can be bought on the run that earned it
 const done=k=>{if(S.best[k])return true;if(!run)return false;const[w,id,n]=k.split('_');return w=='see'?run.seen.includes(id):w=='win'?!!run.bosses[id]:w=='mini'?!!run.minis[id]:w=='third'?(run.bosses[id]?2:run.thirds[id]||0)>=+n:false};
-const keep=()=>{if(run&&RB.mods){const L=RB.mods.locked;for(let i=L.length;i--;){const u=UNLOCKS.find(q=>q.id==L[i]);if(u&&done(u.need))L.splice(i,1)}}store('progress_run',run&&{run,mods:RB.mods})};
+const keep=()=>{if(run&&RB.mods){const L=RB.mods.locked;for(let i=L.length;i--;){const u=UNLOCKS.find(q=>q.id==L[i]);if(u&&done(u.need))L.splice(i,1)}}if(!run?.away)store('progress_run',run&&{run,mods:RB.mods})};
 const P=RB.progress={TREE,STAGES,STARTS,live,DEPTHS,OMENS,PAY,UNLOCKS,
  drachmas:()=>bag,
  addDrachmas(n){bag=Math.max(0,Math.round(bag+n));store('drachmas',bag);emit('drachmas',{total:bag});emit('obols',{total:bag});return bag},
@@ -97,7 +97,7 @@ const P=RB.progress={TREE,STAGES,STARTS,live,DEPTHS,OMENS,PAY,UNLOCKS,
  level:lv,
  price:id=>Math.round(find(id)[0].cost[lv(id)]*TREE_RATE/50)*50,
  levels:()=>Object.values(S.tree).reduce((a,b)=>a+b,0),
- room:()=>S.best.win_hades?99:Math.max(0,OPEN[0]+OPEN[1]*S.runs-P.levels()),                // how many more levels the runs so far have opened
+ room:()=>S.best.win_hades?99:Math.max(0,OPEN[0]+OPEN[1]*(S.runs+(S.away||0))-P.levels()),                // how many more levels the runs so far have opened
  locked(id){const[n,b]=find(id);return b.after&&!S.best[b.after]?99:n.need?Math.max(0,n.need-inBranch(b)):0},          // levels still missing in its branch
  canBuy:id=>id?P.price(id)<=bag&&!P.locked(id)&&P.room()>0:TREE.some(b=>b.nodes.some(n=>P.canBuy(n.id))),
  buy(id){if(!P.canBuy(id))return false;P.addDrachmas(-P.price(id));S.tree[id]=lv(id)+1;save();emit('upgrade',{id,level:lv(id)});return true},
@@ -118,7 +118,7 @@ const P=RB.progress={TREE,STAGES,STARTS,live,DEPTHS,OMENS,PAY,UNLOCKS,
   m.power*=1+P.grudge();m.ram*=1+P.grudge();m.pain*=1-P.grudge();m.locked=UNLOCKS.filter(u=>!S.best[u.need]).map(u=>u.id);return m},
  leaveDaily(){if(S.pick=='omen'){S.pick=S.back||0;save()}},                          // back to the player's own difficulty
  depthName:n=>depthAt(n).name,
- begin(){if(S.pick=='omen'&&!P.omenOpen()){S.pick=0;save()}RB.mods=P.mods();run={minis:{},bosses:{},thirds:{},seen:[],depth:S.pick,seed:S.pick=='omen'?daySeed():null,day:day(),from:P.start()};keep();return RB.mods},
+ begin(o){if(o&&o.endless){const k=S.pick;S.pick=0;RB.mods=P.mods();S.pick=k;run={away:1,minis:{},bosses:{},thirds:{},seen:[],depth:0,seed:null,day:day(),from:P.start()};return RB.mods}if(S.pick=='omen'&&!P.omenOpen()){S.pick=0;save()}RB.mods=P.mods();run={minis:{},bosses:{},thirds:{},seen:[],depth:S.pick,seed:S.pick=='omen'?daySeed():null,day:day(),from:P.start()};keep();return RB.mods},
  // Instead of begin() when a saved run is carried on, also after the app was closed: same depth, same upgrades, everything it had earned
  resume(){const d=load('progress_run',null);if(!d)return P.begin();run=d.run;RB.mods={...BASE(),...d.mods};return RB.mods},
  // Start further down
@@ -144,22 +144,22 @@ const P=RB.progress={TREE,STAGES,STARTS,live,DEPTHS,OMENS,PAY,UNLOCKS,
   const base=L.reduce((s,l)=>s+l[1],0);if(d>0)add('Difficulty '+d,base*DEPTH_PAY*d);let daily=null;if(d=='omen'){S.pick=S.back||0}if(d=='omen'&&(!r.day||r.day==day())){const met=seen.some(id=>{const q=STAGES[at(id)];return q&&q.boss});if(met&&S.omen!=day()){add('Daily run',OMEN_PAY);S.omen=day()}
    const was=score(),n=Math.round(r.drachmas||0);daily={score:n,before:was.today,record:n>was.ever};S.daily={day:day(),best:Math.max(was.today,n)};S.dailyBest=Math.max(was.ever,n)}
   const firsts=[],first=(k,name,n)=>{if(!S.best[k]){S.best[k]=1;firsts.push(k);extra+=n}},F=PAY.first;
-  first('run','First run',F.run);for(const id of seen){const q=STAGES[at(id)];if(q)first('see_'+id,id=='shallows'?'':'First sight of '+q.name,id=='shallows'?0:q.boss?F.boss:F.biome)}
+  if(!r.away)first('run','First run',F.run);for(const id of seen){const q=STAGES[at(id)];if(q)first('see_'+id,id=='shallows'?'':'First sight of '+q.name,id=='shallows'?0:q.boss?F.boss:F.biome)}
   for(const k of ms)first('mini_'+k,(NAMES[k]||k)+', first time',F.mini);
   for(const q of STAGES)if(q.boss){const w=r.bosses[q.id],n=w?3:r.thirds[q.id]||0;for(let i=1;i<=Math.min(2,n);i++)first('third_'+q.id+'_'+i,q.name+', mode '+i+' broken',F.third);if(w)first('win_'+q.id,q.name+' beaten, first time',F.win)}
   if(r.won&&r.first)first('laurel_'+r.first,'Laurel: won with '+((typeof ABILITIES!='undefined'&&ABILITIES[r.first]||{}).name||'a new first power'),PAY.laurel);
-  S.runs++;for(const n of[3,8,20])if(S.runs>=n)first('runs_'+n,'',0);const made=Object.keys(S.made).length;for(const n of[3,8,12])if(made>=n)first('pairs_'+n,'',0);
+  if(r.away)S.away=(S.away||0)+1;else S.runs++;for(const n of[3,8,20])if(!r.away&&S.runs>=n)first('runs_'+n,'',0);const made=Object.keys(S.made).length;for(const n of[3,8,12])if(made>=n)first('pairs_'+n,'',0);
   let opened=null;const lost=STAGES.find(q=>q.boss&&seen.includes(q.id)&&!r.bosses[q.id]);if(Object.keys(r.bosses).length)S.grudge=0;if(lost)S.grudge++;if(r.won&&d!='omen'&&d==S.open)opened=++S.open;
   add('First-time rewards',extra);save();const sum=L.reduce((s,l)=>s+l[1],0);return{drachmas:sum,obols:sum,lines:L,first:firsts.length>0,firsts,unlocked:UNLOCKS.filter(u=>firsts.includes(u.need)).map(u=>u.id),opened,daily}},
  lastPay:null,
  wipe(){S={tree:{},runs:0,grudge:0,open:0,best:{},made:{},from:'shallows',omen:'',pick:0};bag=0;save();store('drachmas',0)}};
 if(RB.on){
- const see=id=>{if(run&&at(id)>=0&&!run.seen.includes(id)){run.seen.push(id);keep()}};
+ const see=id=>{if(run&&!run.away&&at(id)>=0&&!run.seen.includes(id)){run.seen.push(id);keep()}};
  RB.on('biome',e=>see(e.id));RB.on('boss_start',e=>see(e.id));
  RB.on('boss_mode',e=>{if(run&&e.mode>0){run.thirds[e.id]=Math.max(run.thirds[e.id]||0,+e.mode);keep()}});       // mode counts from 0
  RB.on('miniboss_down',e=>{if(run){run.minis[who(e.id)]=1;keep()}});RB.on('boss_down',e=>{if(run){run.bosses[e.id]=1;keep()}});
  RB.on('fuse',e=>{if(e.id&&(typeof SPECIALS=='undefined'||SPECIALS[e.id])&&!S.made[e.id]){S.made[e.id]=1;save()}});
- RB.on('run_end',e=>{if(!run)return;const r=run;run=null;store('progress_run',null);for(const k of e.minibosses||[])r.minis[who(k)]=1;for(const k of e.bosses||[])r.bosses[k]=1;if(e.biome)r.seen.includes(e.biome)||r.seen.push(e.biome);const p=P.lastPay=P.pay({...r,won:e.won,first:e.first,drachmas:e.drachmas});p.depth=r.depth;P.addDrachmas(p.drachmas);emit('run_paid',p)});}
+ RB.on('run_end',e=>{if(!run)return;const r=run;run=null;if(!r.away)store('progress_run',null);for(const k of e.minibosses||[])r.minis[who(k)]=1;for(const k of e.bosses||[])r.bosses[k]=1;if(e.biome)r.seen.includes(e.biome)||r.seen.push(e.biome);const p=P.lastPay=P.pay({...r,won:e.won,first:e.first,drachmas:e.drachmas});p.depth=r.depth;P.addDrachmas(p.drachmas);emit('run_paid',p)});}
 
 // ---- Screens ----
 if(!root.document)return;

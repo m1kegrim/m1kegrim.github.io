@@ -178,3 +178,7 @@
 /* a computer window: pages use the width */
 @media(min-width:1150px){#rbm .body{padding-left:max(24px,calc(50% - 780px));padding-right:max(24px,calc(50% - 780px))}#rbm .packs{grid-template-columns:repeat(5,1fr)}}
 @media(min-width:1700px) and (min-height:850px){#rbm .page>header,#rbm .page>.tabs,#rbm .page>.body>*{zoom:1.7}}
+
+#rbm .road .way{height:12px;border:2px solid var(--ink);background:#cbb88f;margin:4px 0 2px}#rbm .road .way u{display:block;height:100%;background:#9c3322}#rbm .road .tell>.big{font-size:clamp(44px,13vh,84px);line-height:1}#rbm .road .card .big{display:flex;justify-content:space-between;align-items:center;gap:12px}#rbm .road .close{font-size:19px}#rbm .road .card .big{font-size:22px}#rbm .road .card .amt{font-size:20px}#rbm .road .goalrow{margin-top:8px}#rbm .road .goalrow span:first-child{text-align:left}
+#rbm .play .inf small{margin-left:.5em}
+#pause .rg{text-align:left;min-width:min(330px,80vw)}@media(orientation:landscape){#pause>div:has(.rg){grid-template-columns:auto auto;column-gap:30px;padding:16px 28px 20px}#pause>div:has(.rg)>.big{grid-column:1/-1}#pause .rg{grid-column:1;grid-row:2/span 4;align-self:center}#pause>div:has(.rg)>button{grid-column:2;margin:0}}#pause .rg .big{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:22px}#pause .rg .amt{display:inline-flex;align-items:center;gap:4px;font-size:19px}#pause .rg .cur{width:26px;height:26px}#pause .rg .goalrow{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;font-size:17px;margin-top:6px}
